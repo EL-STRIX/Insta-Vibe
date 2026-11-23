@@ -365,7 +365,72 @@ class CollectionPipeline:
                 self.db.commit()
 
         # =====================================================================
-        # Stage 5: finalize & Enqueue AI Analysis
+        # Stage 5: derived_and_statistics (TRD §5.4, Architecture §7)
+        # =====================================================================
+        job.stage = "statistics"
+        if vibe:
+            vibe.stage = "statistics"
+        self.db.commit()
+
+        if collected_posts:
+            from backend.app.db.models.content import Comment
+            from backend.app.db.models.profile import ProfileSnapshot
+            from backend.app.stats import (
+                calculate_baseline_category_scores,
+                calculate_overall_rating,
+                calculate_radar_axes,
+                calculate_vibe_score,
+                compute_profile_facts,
+                determine_archetype,
+                save_all_statistics,
+            )
+
+            snapshot = self.db.scalars(
+                select(ProfileSnapshot).where(ProfileSnapshot.collection_id == collection.id)
+            ).first()
+            comments = list(
+                self.db.scalars(select(Comment).where(Comment.collection_id == collection.id)).all()
+            )
+
+            facts = compute_profile_facts(collected_posts, snapshot, comments)
+            radar = calculate_radar_axes(facts)
+            vibe_score = calculate_vibe_score(radar)
+            archetype = determine_archetype(facts, radar)
+            baselines = calculate_baseline_category_scores(facts, radar)
+            overall_rating, overall_label = calculate_overall_rating(baselines)
+
+            save_all_statistics(
+                self.db,
+                collection.id,
+                facts,
+                radar,
+                vibe_score,
+                archetype,
+                baselines,
+                overall_rating,
+                overall_label,
+            )
+
+            for d_mod in (
+                "likes",
+                "mentions",
+                "locations",
+                "hashtags",
+                "collaboration",
+                "external-links",
+                "analytics",
+                "history",
+            ):
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key=d_mod,
+                    status=ModuleStatus.COMPLETED.value,
+                    sampling={"method": "derived", "timestamp": datetime.now(UTC).isoformat()},
+                )
+            self.db.commit()
+
+        # =====================================================================
+        # Stage 6: finalize & Enqueue AI Analysis
         # =====================================================================
         final_status = JobStatus.PARTIAL.value if had_partial_failure else JobStatus.COMPLETED.value
 
