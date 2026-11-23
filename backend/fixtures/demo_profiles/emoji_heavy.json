@@ -1,0 +1,877 @@
+{
+  "profile": {
+    "username": "emoji_heavy",
+    "full_name": "Emoji Sparkles 💖✨🔥",
+    "bio": "🌈 Living life in full color! 🦄🌸🍭\n🎉 Positive vibes only! 🥳💫",
+    "external_url": null,
+    "avatar_url": "https://images.instagram.com/demo/emoji.jpg",
+    "follower_count": 1200,
+    "following_count": 300,
+    "media_count": 40,
+    "is_private": false,
+    "is_verified": false,
+    "is_business": false,
+    "business_category": null,
+    "extra_metadata": {}
+  },
+  "posts": [
+    {
+      "shortcode": "EMOJI_P01",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-19T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P01.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P02",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-18T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P02.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P03",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-17T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P03.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P04",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-16T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P04.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P05",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-15T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P05.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P06",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-14T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P06.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P07",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-13T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P07.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P08",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-12T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P08.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "EMOJI_P09",
+      "post_type": "image",
+      "caption": "✨💖🌸 Sunny vibes today! 🔥🎉💫 #happy #weekend #sunshine 🌈✨",
+      "posted_at": "2026-11-11T10:00:00Z",
+      "likes_count": 100,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": [
+        "https://images.instagram.com/demo/EMOJI_P09.jpg"
+      ],
+      "accessibility_caption": "Photo by user at studio",
+      "extra_metadata": {}
+    }
+  ],
+  "comments": {},
+  "tagged_posts": [],
+  "analysis": {
+    "profile_type": {
+      "label": "enthusiast",
+      "niche": "lifestyle",
+      "confidence": "medium"
+    },
+    "themes": [
+      "positivity",
+      "emoji art"
+    ],
+    "brand_cohesion": "medium",
+    "strengths": [
+      "high enthusiasm"
+    ],
+    "weaknesses": [
+      "caption keyword dilution"
+    ],
+    "baseline_adjustments": {}
+  },
+  "reports": {
+    "wholesome": {
+      "archetype": {
+        "key": "vibrant_sunbeam",
+        "name": "The Vibrant Sunbeam",
+        "tagline": "Communicating purely in hieroglyphic rainbow joy 🌈✨",
+        "alt_taglines": [
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 1)",
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 2)",
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 3)"
+        ]
+      },
+      "profile_type": {
+        "label": "personal creator",
+        "niche": "creative lifestyle & storytelling",
+        "confidence": "high"
+      },
+      "tldr": "An explosion of digital confetti and unconditional optimism.",
+      "full_summary": "Heavy emoji expression across all captions with high visual energy.",
+      "profile_story": [
+        {
+          "topic": "identity",
+          "headline": "Core Aesthetic",
+          "text": "Intentionally designed visual identity across all posts.",
+          "chips": [
+            "Creator",
+            "Storyteller"
+          ],
+          "evidence": [
+            "metric:follower_count"
+          ]
+        },
+        {
+          "topic": "numbers",
+          "headline": "Audience Reach",
+          "text": "Balanced following ratio and healthy community participation.",
+          "chips": [
+            "Engaged Audience"
+          ],
+          "evidence": [
+            "metric:follower_count",
+            "metric:following_count"
+          ]
+        },
+        {
+          "topic": "content_mix",
+          "headline": "Visual Palette",
+          "text": "Balanced mix of high-resolution stills, carousels, and short reels.",
+          "chips": [
+            "Multi-format"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "topic": "themes",
+          "headline": "Signature Subject",
+          "text": "Every post explores creative nuances and life vignettes.",
+          "chips": [
+            "Creative"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "topic": "captions",
+          "headline": "Authentic Tone",
+          "text": "Thoughtful micro-essays and conversational question prompts.",
+          "chips": [
+            "Conversational"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "roast_lines": [
+        {
+          "text": "Lovingly observing that you haven't seen an aesthetic trend you didn't adopt in 24 hours.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "text": "Lovingly observing that your drafts folder probably holds 400 photos that were 2% off lighting.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "text": "Lovingly observing that we know you spent 45 minutes finding that coffee cup angle.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "red_flags": [
+        {
+          "flag": "High perfectionism leaves spontaneous moments behind",
+          "severity": "mild",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "flag": "Posts only during prime golden hours",
+          "severity": "mild",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "green_flags": [
+        {
+          "flag": "Exceptional curation consistency",
+          "severity": "great",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "flag": "Authentic replies in comment threads",
+          "severity": "great",
+          "evidence": [
+            "metric:follower_count"
+          ]
+        }
+      ],
+      "plot_twist": {
+        "twist": "Secretly shoots behind-the-scenes chaos while the final grid looks like an art museum.",
+        "evidence": [
+          "metric:media_count"
+        ]
+      },
+      "key_findings": [
+        {
+          "finding": "Audience loyalty is significantly above platform average",
+          "evidence": [
+            "metric:follower_count"
+          ]
+        },
+        {
+          "finding": "Carousels drive 3x more comments than single stills",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "engagement_notes": [
+        {
+          "text": "Consistent engagement across recent posts.",
+          "is_estimate": true,
+          "evidence": [
+            "metric:follower_count"
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "title": "Drop an unedited behind-the-scenes reel",
+          "why": "Show followers the messy human process",
+          "xp": 50
+        },
+        {
+          "title": "Ask your audience their favorite hidden gem",
+          "why": "Spark 100+ meaningful comment conversations",
+          "xp": 75
+        },
+        {
+          "title": "Collaborate with a creator in an adjacent medium",
+          "why": "Cross-pollinate audiences authentically",
+          "xp": 100
+        }
+      ],
+      "limitations": [
+        "Based on public post samples only."
+      ],
+      "topics_covered": [
+        "identity",
+        "numbers",
+        "content_mix",
+        "themes",
+        "captions"
+      ],
+      "meta": {
+        "provider": "demo",
+        "model": "demo-fixtures",
+        "prompt_version": 2,
+        "schema_version": 2,
+        "fallback": false,
+        "analysis_from_python": false
+      }
+    },
+    "medium": {
+      "archetype": {
+        "key": "vibrant_sunbeam",
+        "name": "The Vibrant Sunbeam",
+        "tagline": "Communicating purely in hieroglyphic rainbow joy 🌈✨",
+        "alt_taglines": [
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 1)",
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 2)",
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 3)"
+        ]
+      },
+      "profile_type": {
+        "label": "personal creator",
+        "niche": "creative lifestyle & storytelling",
+        "confidence": "high"
+      },
+      "tldr": "An explosion of digital confetti and unconditional optimism.",
+      "full_summary": "Heavy emoji expression across all captions with high visual energy.",
+      "profile_story": [
+        {
+          "topic": "identity",
+          "headline": "Core Aesthetic",
+          "text": "Intentionally designed visual identity across all posts.",
+          "chips": [
+            "Creator",
+            "Storyteller"
+          ],
+          "evidence": [
+            "metric:follower_count"
+          ]
+        },
+        {
+          "topic": "numbers",
+          "headline": "Audience Reach",
+          "text": "Balanced following ratio and healthy community participation.",
+          "chips": [
+            "Engaged Audience"
+          ],
+          "evidence": [
+            "metric:follower_count",
+            "metric:following_count"
+          ]
+        },
+        {
+          "topic": "content_mix",
+          "headline": "Visual Palette",
+          "text": "Balanced mix of high-resolution stills, carousels, and short reels.",
+          "chips": [
+            "Multi-format"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "topic": "themes",
+          "headline": "Signature Subject",
+          "text": "Every post explores creative nuances and life vignettes.",
+          "chips": [
+            "Creative"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "topic": "captions",
+          "headline": "Authentic Tone",
+          "text": "Thoughtful micro-essays and conversational question prompts.",
+          "chips": [
+            "Conversational"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "roast_lines": [
+        {
+          "text": "Gently calling out that you haven't seen an aesthetic trend you didn't adopt in 24 hours.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "text": "Gently calling out that your drafts folder probably holds 400 photos that were 2% off lighting.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "text": "Gently calling out that we know you spent 45 minutes finding that coffee cup angle.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "red_flags": [
+        {
+          "flag": "High perfectionism leaves spontaneous moments behind",
+          "severity": "mild",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "flag": "Posts only during prime golden hours",
+          "severity": "mild",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "green_flags": [
+        {
+          "flag": "Exceptional curation consistency",
+          "severity": "great",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "flag": "Authentic replies in comment threads",
+          "severity": "great",
+          "evidence": [
+            "metric:follower_count"
+          ]
+        }
+      ],
+      "plot_twist": {
+        "twist": "Secretly shoots behind-the-scenes chaos while the final grid looks like an art museum.",
+        "evidence": [
+          "metric:media_count"
+        ]
+      },
+      "key_findings": [
+        {
+          "finding": "Audience loyalty is significantly above platform average",
+          "evidence": [
+            "metric:follower_count"
+          ]
+        },
+        {
+          "finding": "Carousels drive 3x more comments than single stills",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "engagement_notes": [
+        {
+          "text": "Consistent engagement across recent posts.",
+          "is_estimate": true,
+          "evidence": [
+            "metric:follower_count"
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "title": "Drop an unedited behind-the-scenes reel",
+          "why": "Show followers the messy human process",
+          "xp": 50
+        },
+        {
+          "title": "Ask your audience their favorite hidden gem",
+          "why": "Spark 100+ meaningful comment conversations",
+          "xp": 75
+        },
+        {
+          "title": "Collaborate with a creator in an adjacent medium",
+          "why": "Cross-pollinate audiences authentically",
+          "xp": 100
+        }
+      ],
+      "limitations": [
+        "Based on public post samples only."
+      ],
+      "topics_covered": [
+        "identity",
+        "numbers",
+        "content_mix",
+        "themes",
+        "captions"
+      ],
+      "meta": {
+        "provider": "demo",
+        "model": "demo-fixtures",
+        "prompt_version": 2,
+        "schema_version": 2,
+        "fallback": false,
+        "analysis_from_python": false
+      }
+    },
+    "unhinged": {
+      "archetype": {
+        "key": "vibrant_sunbeam",
+        "name": "The Vibrant Sunbeam",
+        "tagline": "Communicating purely in hieroglyphic rainbow joy 🌈✨",
+        "alt_taglines": [
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 1)",
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 2)",
+          "Communicating purely in hieroglyphic rainbow joy 🌈✨ (Alt 3)"
+        ]
+      },
+      "profile_type": {
+        "label": "personal creator",
+        "niche": "creative lifestyle & storytelling",
+        "confidence": "high"
+      },
+      "tldr": "An explosion of digital confetti and unconditional optimism.",
+      "full_summary": "Heavy emoji expression across all captions with high visual energy.",
+      "profile_story": [
+        {
+          "topic": "identity",
+          "headline": "Core Aesthetic",
+          "text": "Intentionally designed visual identity across all posts.",
+          "chips": [
+            "Creator",
+            "Storyteller"
+          ],
+          "evidence": [
+            "metric:follower_count"
+          ]
+        },
+        {
+          "topic": "numbers",
+          "headline": "Audience Reach",
+          "text": "Balanced following ratio and healthy community participation.",
+          "chips": [
+            "Engaged Audience"
+          ],
+          "evidence": [
+            "metric:follower_count",
+            "metric:following_count"
+          ]
+        },
+        {
+          "topic": "content_mix",
+          "headline": "Visual Palette",
+          "text": "Balanced mix of high-resolution stills, carousels, and short reels.",
+          "chips": [
+            "Multi-format"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "topic": "themes",
+          "headline": "Signature Subject",
+          "text": "Every post explores creative nuances and life vignettes.",
+          "chips": [
+            "Creative"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "topic": "captions",
+          "headline": "Authentic Tone",
+          "text": "Thoughtful micro-essays and conversational question prompts.",
+          "chips": [
+            "Conversational"
+          ],
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "roast_lines": [
+        {
+          "text": "Zero mercy: you haven't seen an aesthetic trend you didn't adopt in 24 hours.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "text": "Zero mercy: your drafts folder probably holds 400 photos that were 2% off lighting.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "text": "Zero mercy: we know you spent 45 minutes finding that coffee cup angle.",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "red_flags": [
+        {
+          "flag": "High perfectionism leaves spontaneous moments behind",
+          "severity": "mild",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "flag": "Posts only during prime golden hours",
+          "severity": "mild",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "green_flags": [
+        {
+          "flag": "Exceptional curation consistency",
+          "severity": "great",
+          "evidence": [
+            "metric:media_count"
+          ]
+        },
+        {
+          "flag": "Authentic replies in comment threads",
+          "severity": "great",
+          "evidence": [
+            "metric:follower_count"
+          ]
+        }
+      ],
+      "plot_twist": {
+        "twist": "Secretly shoots behind-the-scenes chaos while the final grid looks like an art museum.",
+        "evidence": [
+          "metric:media_count"
+        ]
+      },
+      "key_findings": [
+        {
+          "finding": "Audience loyalty is significantly above platform average",
+          "evidence": [
+            "metric:follower_count"
+          ]
+        },
+        {
+          "finding": "Carousels drive 3x more comments than single stills",
+          "evidence": [
+            "metric:media_count"
+          ]
+        }
+      ],
+      "engagement_notes": [
+        {
+          "text": "Consistent engagement across recent posts.",
+          "is_estimate": true,
+          "evidence": [
+            "metric:follower_count"
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "title": "Drop an unedited behind-the-scenes reel",
+          "why": "Show followers the messy human process",
+          "xp": 50
+        },
+        {
+          "title": "Ask your audience their favorite hidden gem",
+          "why": "Spark 100+ meaningful comment conversations",
+          "xp": 75
+        },
+        {
+          "title": "Collaborate with a creator in an adjacent medium",
+          "why": "Cross-pollinate audiences authentically",
+          "xp": 100
+        }
+      ],
+      "limitations": [
+        "Based on public post samples only."
+      ],
+      "topics_covered": [
+        "identity",
+        "numbers",
+        "content_mix",
+        "themes",
+        "captions"
+      ],
+      "meta": {
+        "provider": "demo",
+        "model": "demo-fixtures",
+        "prompt_version": 2,
+        "schema_version": 2,
+        "fallback": false,
+        "analysis_from_python": false
+      }
+    }
+  },
+  "review": {
+    "overall_score": 74,
+    "rating_label": "Fair",
+    "archetype": "The Vibrant Sunbeam",
+    "profile_type": "personal creator",
+    "summary": "Ground your joyful emojis with informative text descriptions.",
+    "quick_wins": [
+      "Clarify your specific niche in the first line of your bio",
+      "Pin your top 3 highest-value carousels or reels",
+      "Include a direct action link in your external URL"
+    ],
+    "thirty_day_plan": [
+      {
+        "week": 1,
+        "focus": "Bio & First Impression",
+        "actions": [
+          "Update headline",
+          "Organize story highlights with clean covers"
+        ]
+      },
+      {
+        "week": 2,
+        "focus": "Content Rhythm",
+        "actions": [
+          "Commit to 3 posts/week",
+          "Test 1 short educational reel"
+        ]
+      },
+      {
+        "week": 3,
+        "focus": "Community Connection",
+        "actions": [
+          "Host a Q&A sticker in stories",
+          "Engage thoughtfully with 20 peers in your niche"
+        ]
+      },
+      {
+        "week": 4,
+        "focus": "Refine & Scale",
+        "actions": [
+          "Review top-performing format",
+          "Batch-produce the next month's series"
+        ]
+      }
+    ],
+    "content_ideas": [
+      {
+        "idea": "Behind the curtain: My step-by-step editing workflow",
+        "format": "Reel",
+        "why": "High save-rate"
+      },
+      {
+        "idea": "Top 5 tools I cannot live without in 2026",
+        "format": "Carousel",
+        "why": "High shareability"
+      },
+      {
+        "idea": "Common beginner mistakes in this niche",
+        "format": "Carousel",
+        "why": "Authority building"
+      },
+      {
+        "idea": "Day in the life rapid vlog",
+        "format": "Reel",
+        "why": "Personality connection"
+      },
+      {
+        "idea": "Deep dive case study of a favorite project",
+        "format": "Single",
+        "why": "Portfolio proof"
+      }
+    ]
+  }
+}

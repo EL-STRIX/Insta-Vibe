@@ -31,7 +31,9 @@ class Settings(BaseSettings):
     # Provider & Collection
     DATA_PROVIDER: Literal["instaloader", "demo"] = "instaloader"
     DEMO_MODE: bool = False
+    INSTALOADER_MIN_VERSION: str = "4.14.1"
     INSTALOADER_MAX_CONNECTION_ATTEMPTS: int = Field(default=1, ge=1, le=5)
+    INSTALOADER_REQUEST_TIMEOUT: int = Field(default=15, ge=1)
     REQUEST_DELAY_MIN: int = Field(default=2, ge=0)
     REQUEST_DELAY_MAX: int = Field(default=5, ge=1)
     COOLDOWN_MINUTES: int = Field(default=15, ge=1)
