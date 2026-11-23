@@ -85,6 +85,12 @@ class DemoProvider(DataSourceProvider):
         """Return the capability classification map for all 22 modules."""
         return self.CAPABILITIES.copy()
 
+    def list_available_profiles(self) -> list[str]:
+        """Return list of usernames available in fixtures."""
+        if not self.fixtures_dir.exists():
+            return []
+        return sorted([p.stem for p in self.fixtures_dir.glob("*.json")])
+
     def get_profile(self, username: str) -> ProfileData:
         """Fetch profile metadata from fixture. Raises ProfilePrivate if private."""
         data = self._load_fixture(username)
@@ -382,3 +388,9 @@ class DemoProvider(DataSourceProvider):
                 ],
             },
         )
+
+
+def get_demo_profiles(fixtures_dir: Path | str | None = None) -> list[str]:
+    """Helper to list all demo profile usernames."""
+    provider = DemoProvider(fixtures_dir)
+    return provider.list_available_profiles()

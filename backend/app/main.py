@@ -6,13 +6,19 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
-from fastapi import FastAPI, Request, Response, status
+from fastapi import APIRouter, FastAPI, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.app.api.routes.health import router as health_router
+from backend.app.api.routes import (
+    health_router,
+    media_router,
+    meta_router,
+    profiles_router,
+    vibes_router,
+)
 from backend.app.core.config import get_settings
 from backend.app.core.constants import ErrorCode
 from backend.app.core.exceptions import AppException
@@ -158,9 +164,20 @@ def create_app() -> FastAPI:
         )
 
     # -------------------------------------------------------------------------
-    # Route Registration
+    # Route Registration (API §12: Base path /api/v1 except /health)
     # -------------------------------------------------------------------------
     app.include_router(health_router)
+
+    api_v1_router = APIRouter(prefix="/api/v1")
+    api_v1_router.include_router(vibes_router)
+    api_v1_router.include_router(meta_router)
+    api_v1_router.include_router(media_router)
+    api_v1_router.include_router(profiles_router)
+    app.include_router(api_v1_router)
+
+    # Root-level aliases for utility endpoints
+    app.include_router(meta_router)
+    app.include_router(media_router)
 
     # Static file serving for Frontend (TRD §3, §10)
     frontend_dir = Path("frontend")

@@ -48,6 +48,11 @@ class CollectionPipeline:
     def run(self, job: Job) -> str:
         """Run the collection pipeline for a given collection Job."""
         now = datetime.now(UTC)
+        if not job.collection_id and job.vibe_id:
+            vibe_temp = self.db.scalars(select(Vibe).where(Vibe.id == job.vibe_id)).first()
+            if vibe_temp and vibe_temp.collection_id:
+                job.collection_id = vibe_temp.collection_id
+
         collection = self.col_repo.get_by_id(job.collection_id)
         if not collection:
             job.status = JobStatus.FAILED.value

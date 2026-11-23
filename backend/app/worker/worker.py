@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.app.core.config import get_settings
 from backend.app.core.constants import JobStatus, JobType
 from backend.app.db.models.job import Job
+from backend.app.db.models.vibe import Vibe
 from backend.app.db.session import configure_sqlite_engine, create_db_engine
 from backend.app.worker.claim import claim_next_job
 from backend.app.worker.recovery import recover_stale_jobs, update_job_heartbeat
@@ -114,11 +115,26 @@ class WorkerLoop:
 
                     pipeline = CollectionPipeline(session)
                     pipeline.run(active_job)
-                elif job_type in (JobType.AI_ANALYSIS.value, JobType.AI_REVIEW.value):
+                elif job_type == JobType.AI_ANALYSIS.value:
                     # Stub completion for AI jobs until Phase 7
                     active_job.status = JobStatus.COMPLETED.value
                     active_job.stage = "analysis_complete"
                     active_job.completed_at = datetime.now(UTC)
+                    if active_job.vibe_id:
+                        vibe = session.get(Vibe, active_job.vibe_id)
+                        if vibe:
+                            vibe.status = JobStatus.COMPLETED.value
+                            vibe.stage = "ai_analysis"
+                            vibe.report_state = "ready"
+                    session.commit()
+                elif job_type == JobType.AI_REVIEW.value:
+                    active_job.status = JobStatus.COMPLETED.value
+                    active_job.stage = "review_complete"
+                    active_job.completed_at = datetime.now(UTC)
+                    if active_job.vibe_id:
+                        vibe = session.get(Vibe, active_job.vibe_id)
+                        if vibe:
+                            vibe.review_state = "ready"
                     session.commit()
                 elif job_type == JobType.PURGE.value:
                     active_job.status = JobStatus.COMPLETED.value

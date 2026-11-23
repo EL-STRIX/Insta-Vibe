@@ -14,6 +14,7 @@ os.environ["HASH_SALT"] = "test_salt_secret"
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from backend.app.core.config import get_settings
 from backend.app.db.models import Base
@@ -37,9 +38,25 @@ def client() -> Generator[TestClient, None, None]:
 
 
 @pytest.fixture
+def api_client(db_session: Session) -> Generator[TestClient, None, None]:
+    """Test client connected to the test db_session."""
+    from backend.app.db.session import get_db
+
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db_session
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
 def db_session() -> Generator[Session, None, None]:
     """Create a fresh in-memory SQLite database session with foreign keys enabled."""
-    engine = create_engine("sqlite:///:memory:")
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     configure_sqlite_engine(engine)
     Base.metadata.create_all(engine)
     session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
