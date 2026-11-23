@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     FRONTEND_ORIGIN: str = "http://localhost:8000"
 
     # Database
+    DATABASE_URL: str | None = None
     DATABASE_HOST: str = "localhost"
     DATABASE_PORT: int = 3306
     DATABASE_NAME: str = "instavibe"
@@ -107,7 +108,9 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        """SQLAlchemy MySQL database connection URL."""
+        """SQLAlchemy database connection URL."""
+        if self.DATABASE_URL:
+            return self.DATABASE_URL
         return (
             f"mysql+pymysql://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}@"
             f"{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
