@@ -1,0 +1,416 @@
+"""Collection pipeline orchestrator (Architecture §4.2, TRD §5.4, API §9-10)."""
+
+from __future__ import annotations
+
+import logging
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from backend.app.core.config import get_settings
+from backend.app.core.constants import (
+    Depth,
+    ErrorCode,
+    JobStatus,
+    JobType,
+    Mode,
+    ModuleStatus,
+)
+from backend.app.core.exceptions import (
+    LoginRequired,
+    ProfileNotFound,
+    ProfilePrivate,
+    RateLimited,
+)
+from backend.app.db.models.job import Job
+from backend.app.db.models.profile import Collection, Profile
+from backend.app.db.models.vibe import Vibe
+from backend.app.db.repositories.collection_repository import CollectionRepository
+from backend.app.db.repositories.job_repository import JobRepository
+from backend.app.providers.base import DataSourceProvider
+from backend.app.providers.factory import get_provider
+from backend.app.worker.circuit_breaker import CircuitBreaker
+
+logger = logging.getLogger("instavibe.pipeline.collector")
+
+
+class CollectionPipeline:
+    """Orchestrates the multi-stage Instagram collection pipeline."""
+
+    def __init__(self, db: Session, provider: DataSourceProvider | None = None) -> None:
+        self.db = db
+        self.settings = get_settings()
+        self.col_repo = CollectionRepository(db)
+        self.job_repo = JobRepository(db)
+        self.provider = provider
+
+    def run(self, job: Job) -> str:
+        """Run the collection pipeline for a given collection Job."""
+        now = datetime.now(UTC)
+        collection = self.col_repo.get_by_id(job.collection_id)
+        if not collection:
+            job.status = JobStatus.FAILED.value
+            job.error_code = ErrorCode.INTERNAL_ERROR.value
+            job.error_message = f"Collection {job.collection_id} not found."
+            self.db.commit()
+            return JobStatus.FAILED.value
+
+        profile = self.db.scalars(
+            select(Profile).where(Profile.id == collection.profile_id)
+        ).first()
+        if not profile:
+            job.status = JobStatus.FAILED.value
+            job.error_code = ErrorCode.INTERNAL_ERROR.value
+            job.error_message = f"Profile {collection.profile_id} not found."
+            self.db.commit()
+            return JobStatus.FAILED.value
+
+        vibe = None
+        if job.vibe_id:
+            vibe = self.db.scalars(select(Vibe).where(Vibe.id == job.vibe_id)).first()
+
+        provider = self.provider or get_provider(
+            username=profile.username,
+            demo_mode=self.settings.DEMO_MODE,
+        )
+
+        depth = (
+            vibe.depth
+            if vibe
+            else (job.payload.get("depth", Depth.QUICK.value) if job.payload else Depth.QUICK.value)
+        )
+        mode = Mode.FULL.value if depth == Depth.FULL.value else Mode.STANDARD.value
+        collection.mode = mode
+
+        # Check circuit breaker before hitting live provider
+        if provider.name != "demo":
+            is_active, cooldown_until, reason = CircuitBreaker.is_cooldown_active(self.db)
+            if is_active:
+                logger.warning(
+                    "Collector cooldown active until %s. Aborting live collection.", cooldown_until
+                )
+                job.status = JobStatus.FAILED.value
+                job.error_code = ErrorCode.COOLDOWN_ACTIVE.value
+                job.error_message = (
+                    f"Collector cooldown active until {cooldown_until}. Reason: {reason}"
+                )
+                if vibe:
+                    vibe.status = JobStatus.FAILED.value
+                    vibe.error_code = ErrorCode.COOLDOWN_ACTIVE.value
+                self.db.commit()
+                return JobStatus.FAILED.value
+
+        had_partial_failure = False
+
+        # =====================================================================
+        # Stage 1: resolve_profile
+        # =====================================================================
+        job.stage = "resolve_profile"
+        if vibe:
+            vibe.stage = "resolve_profile"
+        self.db.commit()
+
+        try:
+            profile_data = provider.get_profile(profile.username)
+            # Upsert snapshot
+            self.col_repo.upsert_snapshot(
+                collection.id,
+                {
+                    "full_name": profile_data.full_name,
+                    "biography": profile_data.bio,
+                    "external_url": profile_data.external_url,
+                    "avatar_source_url": profile_data.avatar_url,
+                    "follower_count": profile_data.follower_count,
+                    "following_count": profile_data.following_count,
+                    "media_count": profile_data.media_count,
+                    "is_private": profile_data.is_private,
+                    "is_verified": profile_data.is_verified,
+                    "business_category": profile_data.business_category,
+                    "extra": profile_data.extra_metadata,
+                },
+            )
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="profile",
+                status=ModuleStatus.COMPLETED.value,
+                sampling={
+                    "total": 1,
+                    "collected": 1,
+                    "limit": 1,
+                    "method": "direct",
+                    "timestamp": now.isoformat(),
+                },
+            )
+            self.db.commit()
+        except ProfileNotFound as e:
+            logger.info("Profile '%s' not found.", profile.username)
+            job.status = JobStatus.FAILED.value
+            job.error_code = ErrorCode.NOT_FOUND.value
+            job.error_message = str(e)
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="profile",
+                status=ModuleStatus.FAILED.value,
+                error_message=str(e),
+            )
+            if vibe:
+                vibe.status = JobStatus.FAILED.value
+                vibe.error_code = ErrorCode.NOT_FOUND.value
+                vibe.error_message = str(e)
+            self.db.commit()
+            return JobStatus.FAILED.value
+        except ProfilePrivate as e:
+            logger.info("Profile '%s' is private.", profile.username)
+            job.status = JobStatus.FAILED.value
+            job.error_code = "PROFILE_PRIVATE"
+            job.error_message = str(e)
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="profile",
+                status=ModuleStatus.FAILED.value,
+                error_message=str(e),
+            )
+            if vibe:
+                vibe.status = JobStatus.FAILED.value
+                vibe.error_code = "PROFILE_PRIVATE"
+                vibe.error_message = str(e)
+            self.db.commit()
+            return JobStatus.FAILED.value
+        except (RateLimited, LoginRequired) as e:
+            logger.warning("Profile resolution rate-limited/checkpoint: %s", e)
+            CircuitBreaker.activate_cooldown(
+                self.db,
+                self.settings.COOLDOWN_MINUTES,
+                reason=f"Rate limited during resolve_profile: {e}",
+            )
+            job.status = JobStatus.FAILED.value
+            job.error_code = ErrorCode.RATE_LIMITED.value
+            job.error_message = str(e)
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="profile",
+                status=ModuleStatus.RESTRICTED.value,
+                error_message=str(e),
+            )
+            self._restrict_remaining_modules(collection.id)
+            if vibe:
+                vibe.status = JobStatus.FAILED.value
+                vibe.error_code = ErrorCode.RATE_LIMITED.value
+            self.db.commit()
+            return JobStatus.FAILED.value
+
+        # =====================================================================
+        # Stage 2: collect_posts
+        # =====================================================================
+        job.stage = "collect_posts"
+        if vibe:
+            vibe.stage = "collect_posts"
+        self.db.commit()
+
+        posts_limit = (
+            self.settings.FULL_MAX_POSTS
+            if depth == Depth.FULL.value
+            else self.settings.QUICK_MAX_POSTS
+        )
+        strategy = "balanced" if depth == Depth.FULL.value else "recent"
+
+        collected_posts = []
+        try:
+            raw_posts = provider.fetch_posts(profile.username, limit=posts_limit, strategy=strategy)
+            for p in raw_posts:
+                saved_post = self.col_repo.upsert_post(collection.id, p)
+                collected_posts.append(saved_post)
+
+            reels_count = sum(1 for p in raw_posts if p.post_type == "reel")
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="posts",
+                status=ModuleStatus.COMPLETED.value,
+                sampling={
+                    "total": profile_data.media_count or len(raw_posts),
+                    "collected": len(raw_posts),
+                    "limit": posts_limit,
+                    "method": strategy,
+                    "timestamp": datetime.now(UTC).isoformat(),
+                },
+            )
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="reels",
+                status=ModuleStatus.COMPLETED.value,
+                sampling={
+                    "total": reels_count,
+                    "collected": reels_count,
+                    "limit": posts_limit,
+                    "method": "posts_extraction",
+                    "timestamp": datetime.now(UTC).isoformat(),
+                },
+            )
+            self.db.commit()
+        except (RateLimited, LoginRequired) as e:
+            logger.warning("Rate limit hit during post collection: %s", e)
+            CircuitBreaker.activate_cooldown(
+                self.db,
+                self.settings.COOLDOWN_MINUTES,
+                reason=f"Rate limited during collect_posts: {e}",
+            )
+            if not collected_posts:
+                job.status = JobStatus.FAILED.value
+                job.error_code = ErrorCode.RATE_LIMITED.value
+                job.error_message = str(e)
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="posts",
+                    status=ModuleStatus.RESTRICTED.value,
+                    error_message=str(e),
+                )
+                self._restrict_remaining_modules(collection.id)
+                if vibe:
+                    vibe.status = JobStatus.FAILED.value
+                    vibe.error_code = ErrorCode.RATE_LIMITED.value
+                self.db.commit()
+                return JobStatus.FAILED.value
+
+            had_partial_failure = True
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="posts",
+                status=ModuleStatus.PARTIAL.value,
+                error_message=str(e),
+            )
+            self._restrict_remaining_modules(collection.id)
+
+        # =====================================================================
+        # Stage 3: collect_comments (optional, bounded)
+        # =====================================================================
+        job.stage = "collect_comments"
+        if vibe:
+            vibe.stage = "collect_comments"
+        self.db.commit()
+
+        if collected_posts and not had_partial_failure:
+            comment_post_limit = (
+                self.settings.QUICK_COMMENT_POSTS if depth == Depth.QUICK.value else 10
+            )
+            per_post_limit = self.settings.QUICK_COMMENTS_PER_POST
+            total_comments = 0
+
+            try:
+                for post in collected_posts[:comment_post_limit]:
+                    comments = provider.fetch_comments(post.shortcode, limit=per_post_limit)
+                    for c in comments:
+                        self.col_repo.upsert_comment(collection.id, post.id, c)
+                        total_comments += 1
+
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="comments",
+                    status=ModuleStatus.COMPLETED.value,
+                    sampling={
+                        "posts_sampled": min(len(collected_posts), comment_post_limit),
+                        "collected": total_comments,
+                        "limit": per_post_limit,
+                        "method": "top_posts",
+                        "timestamp": datetime.now(UTC).isoformat(),
+                    },
+                )
+                self.db.commit()
+            except Exception as e:
+                logger.warning("Optional comments collection failed: %s", e)
+                had_partial_failure = True
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="comments",
+                    status=ModuleStatus.RESTRICTED.value,
+                    error_message=str(e),
+                )
+                self.db.commit()
+
+        # =====================================================================
+        # Stage 4: collect_tagged (optional, bounded)
+        # =====================================================================
+        job.stage = "collect_tagged"
+        if vibe:
+            vibe.stage = "collect_tagged"
+        self.db.commit()
+
+        if not had_partial_failure:
+            try:
+                tagged_limit = 10 if depth == Depth.QUICK.value else 20
+                tagged_posts = provider.fetch_tagged(profile.username, limit=tagged_limit)
+                for tp in tagged_posts:
+                    self.col_repo.upsert_tagged_post(collection.id, tp)
+
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="tagged-posts",
+                    status=ModuleStatus.COMPLETED.value,
+                    sampling={
+                        "collected": len(tagged_posts),
+                        "limit": tagged_limit,
+                        "method": "profile_tagged",
+                        "timestamp": datetime.now(UTC).isoformat(),
+                    },
+                )
+                self.db.commit()
+            except Exception as e:
+                logger.warning("Optional tagged posts collection failed: %s", e)
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="tagged-posts",
+                    status=ModuleStatus.SKIPPED.value,
+                    error_message=str(e),
+                )
+                self.db.commit()
+
+        # =====================================================================
+        # Stage 5: finalize & Enqueue AI Analysis
+        # =====================================================================
+        final_status = JobStatus.PARTIAL.value if had_partial_failure else JobStatus.COMPLETED.value
+
+        collection.status = final_status
+        job.status = final_status
+        job.stage = "finalize"
+        job.completed_at = datetime.now(UTC)
+
+        if vibe:
+            vibe.collection_id = collection.id
+            vibe.status = final_status
+            vibe.stage = "finalize"
+
+        # Enqueue ai_analysis job automatically upon collection completion
+        self._enqueue_ai_analysis(collection, vibe)
+
+        self.db.commit()
+        logger.info(
+            "Collection pipeline finished for collection id=%s (status=%s). Enqueued ai_analysis.",
+            collection.id,
+            final_status,
+        )
+        return final_status
+
+    def _restrict_remaining_modules(self, collection_id: int) -> None:
+        """Mark remaining provider-backed modules restricted on circuit breaker trip."""
+        modules = self.col_repo.get_module_results(collection_id)
+        for m in modules:
+            if m.status == ModuleStatus.PENDING.value and m.module_key in (
+                "posts",
+                "reels",
+                "comments",
+                "tagged-posts",
+            ):
+                m.status = ModuleStatus.RESTRICTED.value
+                m.completed_at = datetime.now(UTC)
+
+    def _enqueue_ai_analysis(self, collection: Collection, vibe: Vibe | None) -> Job:
+        """Automatically enqueue the subsequent ai_analysis job."""
+        depth = vibe.depth if vibe else Depth.QUICK.value
+        tone = vibe.tone_requested if vibe else "medium"
+
+        return self.job_repo.create_job(
+            job_type=JobType.AI_ANALYSIS.value,
+            vibe_id=vibe.id if vibe else None,
+            collection_id=collection.id,
+            payload={"depth": depth, "tone": tone},
+        )

@@ -60,6 +60,26 @@ def get_session_factory(engine: Engine | None = None) -> sessionmaker[Session]:
     return sessionmaker(bind=eng, autoflush=False, autocommit=False, expire_on_commit=False)
 
 
+def create_db_engine(url: str | None = None) -> Engine:
+    """Create a database engine with dialect settings and connection pooling."""
+    if url is None:
+        return get_engine()
+    settings = get_settings()
+    connect_args = {}
+    if url.startswith("sqlite"):
+        connect_args["check_same_thread"] = False
+        engine = create_engine(url, connect_args=connect_args)
+        configure_sqlite_engine(engine)
+    else:
+        engine = create_engine(
+            url,
+            pool_pre_ping=True,
+            pool_recycle=3600,
+            echo=settings.APP_ENV == "development",
+        )
+    return engine
+
+
 def get_db() -> Generator[Session, None, None]:
     """FastAPI dependency for obtaining a database session."""
     factory = get_session_factory()

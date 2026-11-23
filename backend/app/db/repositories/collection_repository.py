@@ -6,10 +6,12 @@ from typing import Any
 from sqlalchemy import and_, desc, select
 from sqlalchemy.orm import Session
 
-from backend.app.core.constants import JobStatus
+from backend.app.core.constants import JobStatus, ModuleStatus
+from backend.app.db.models.content import Comment, Post, TaggedPost
 from backend.app.db.models.module_result import ModuleResult
 from backend.app.db.models.profile import Collection, Profile, ProfileSnapshot
 from backend.app.pipeline.registry import create_initial_module_results
+from backend.app.providers.base import CommentData, PostData
 
 
 class ProfileRepository:
@@ -119,3 +121,149 @@ class CollectionRepository:
             .order_by(ModuleResult.module_number)
         )
         return list(self.db.scalars(stmt).all())
+
+    def update_module_status(
+        self,
+        collection_id: int,
+        module_key: str,
+        status: str,
+        payload: dict[str, Any] | None = None,
+        sampling: dict[str, Any] | None = None,
+        error_message: str | None = None,
+    ) -> ModuleResult | None:
+        """Update a module result row for the collection (Database §4.4)."""
+        stmt = select(ModuleResult).where(
+            and_(
+                ModuleResult.collection_id == collection_id,
+                ModuleResult.module_key == module_key,
+            )
+        )
+        row = self.db.scalars(stmt).first()
+        if not row:
+            return None
+
+        row.status = status
+        if payload is not None:
+            row.result_payload = payload
+        if sampling is not None:
+            row.sampling = sampling
+        if error_message is not None:
+            row.error_message = error_message
+        if status in (
+            ModuleStatus.COMPLETED.value,
+            ModuleStatus.PARTIAL.value,
+            ModuleStatus.FAILED.value,
+        ):
+            row.completed_at = datetime.now(UTC)
+
+        self.db.flush()
+        return row
+
+    def upsert_post(self, collection_id: int, p: PostData) -> Post:
+        """Idempotently upsert a post by (collection_id, shortcode)."""
+        stmt = select(Post).where(
+            and_(
+                Post.collection_id == collection_id,
+                Post.shortcode == p.shortcode,
+            )
+        )
+        meta = {
+            "media_urls": p.media_urls,
+            "video_duration": p.video_duration,
+            "is_pinned": p.is_pinned,
+            "tagged_users": p.tagged_users,
+            **p.extra_metadata,
+        }
+        post = self.db.scalars(stmt).first()
+        if not post:
+            post = Post(
+                collection_id=collection_id,
+                shortcode=p.shortcode,
+                post_type=p.post_type,
+                caption=p.caption,
+                posted_at=p.posted_at,
+                likes_count=p.likes_count,
+                comments_count=p.comments_count,
+                views_count=p.views_count,
+                location_name=p.location_name,
+                hashtags=p.hashtags,
+                mentions=p.mentions,
+                thumbnail_source_url=p.media_urls[0] if p.media_urls else None,
+                media_metadata=meta,
+            )
+            self.db.add(post)
+        else:
+            post.post_type = p.post_type
+            post.caption = p.caption
+            post.posted_at = p.posted_at
+            post.likes_count = p.likes_count
+            post.comments_count = p.comments_count
+            post.views_count = p.views_count
+            post.location_name = p.location_name
+            post.hashtags = p.hashtags
+            post.mentions = p.mentions
+            post.thumbnail_source_url = p.media_urls[0] if p.media_urls else None
+            post.media_metadata = meta
+
+        self.db.flush()
+        return post
+
+    def upsert_comment(self, collection_id: int, post_id: int, c: CommentData) -> Comment:
+        """Idempotently upsert a comment by (collection_id, post_id, external_id)."""
+        stmt = select(Comment).where(
+            and_(
+                Comment.collection_id == collection_id,
+                Comment.post_id == post_id,
+                Comment.external_id == c.external_id,
+            )
+        )
+        comment = self.db.scalars(stmt).first()
+        if not comment:
+            comment = Comment(
+                collection_id=collection_id,
+                post_id=post_id,
+                external_id=c.external_id,
+                text=c.text,
+                author_hash=c.author_hash,
+                likes_count=c.likes_count,
+                commented_at=c.posted_at,
+            )
+            self.db.add(comment)
+        else:
+            comment.text = c.text
+            comment.author_hash = c.author_hash
+            comment.likes_count = c.likes_count
+            comment.commented_at = c.posted_at
+
+        self.db.flush()
+        return comment
+
+    def upsert_tagged_post(self, collection_id: int, p: PostData) -> TaggedPost:
+        """Idempotently upsert a tagged post by (collection_id, shortcode)."""
+        stmt = select(TaggedPost).where(
+            and_(
+                TaggedPost.collection_id == collection_id,
+                TaggedPost.shortcode == p.shortcode,
+            )
+        )
+        meta = {
+            "media_urls": p.media_urls,
+            "author_username": p.tagged_users[0] if p.tagged_users else None,
+        }
+        tagged = self.db.scalars(stmt).first()
+        if not tagged:
+            tagged = TaggedPost(
+                collection_id=collection_id,
+                shortcode=p.shortcode,
+                caption=p.caption,
+                posted_at=p.posted_at,
+                metadata_json=meta,
+            )
+            self.db.add(tagged)
+        else:
+            tagged.caption = p.caption
+            tagged.posted_at = p.posted_at
+            tagged.metadata_json = meta
+
+        self.db.flush()
+        return tagged

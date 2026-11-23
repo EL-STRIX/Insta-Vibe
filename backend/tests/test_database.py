@@ -6,9 +6,9 @@ from decimal import Decimal
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 from backend.app.core.constants import (
     AnalysisStageKind,
@@ -22,7 +22,6 @@ from backend.app.core.constants import (
 from backend.app.db.models import (
     AIReport,
     AnalysisStage,
-    Base,
     Collection,
     Comment,
     ExternalLink,
@@ -46,21 +45,6 @@ from backend.app.db.repositories import (
     StageRepository,
     VibeRepository,
 )
-from backend.app.db.session import configure_sqlite_engine
-
-
-@pytest.fixture
-def db_session() -> Session:
-    """Create a fresh in-memory SQLite database session with foreign keys enabled."""
-    engine = create_engine("sqlite:///:memory:")
-    configure_sqlite_engine(engine)
-    Base.metadata.create_all(engine)
-    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-    session = session_factory()
-    try:
-        yield session
-    finally:
-        session.close()
 
 
 def test_alembic_upgrade_and_downgrade(tmp_path):

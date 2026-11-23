@@ -12,7 +12,12 @@ os.environ["DEMO_MODE"] = "true"
 os.environ["DATA_PROVIDER"] = "demo"
 os.environ["HASH_SALT"] = "test_salt_secret"
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
 from backend.app.core.config import get_settings
+from backend.app.db.models import Base
+from backend.app.db.session import configure_sqlite_engine
 from backend.app.main import create_app
 
 
@@ -29,3 +34,17 @@ def client() -> Generator[TestClient, None, None]:
     app = create_app()
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def db_session() -> Generator[Session, None, None]:
+    """Create a fresh in-memory SQLite database session with foreign keys enabled."""
+    engine = create_engine("sqlite:///:memory:")
+    configure_sqlite_engine(engine)
+    Base.metadata.create_all(engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    session = session_factory()
+    try:
+        yield session
+    finally:
+        session.close()
