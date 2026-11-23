@@ -1,0 +1,67 @@
+[
+  {
+    "input_summary": "8,200 followers (band 1k-10k), 24 posts, 3.1 posts per week, 11.4 hashtags per post, top hour 21, median engagement 2.7%, bio 'golden hour chaser | Kolkata | collabs: DM', mostly one-line captions.",
+    "analysis": {
+      "profile_type": {
+        "label": "personal creator",
+        "confidence": "medium",
+        "evidence": ["metric:content_mix", "post:P03"]
+      },
+      "niche": {
+        "primary": "street and golden-hour photography",
+        "secondary": ["travel"],
+        "evidence": ["metric:top_hashtags", "post:P01"]
+      },
+      "audience": {
+        "summary": "Enthusiastic photography admirers with steady comment engagement on scenic frames.",
+        "interaction_quality": "medium",
+        "evidence": ["metric:engagement_rate", "post:P01"]
+      },
+      "content": {
+        "themes": [
+          {"name": "golden hour street photography", "weight": "high", "evidence": ["post:P01", "post:P03"]},
+          {"name": "travel landscapes", "weight": "medium", "evidence": ["post:P07"]}
+        ],
+        "caption_style": "minimal one-line quotes and locations",
+        "formats": "photo dumps and occasional reels",
+        "best_pattern": "warm evening sunlight with location geotag",
+        "weak_pattern": "generic sunset shots with no caption context"
+      },
+      "branding": {
+        "identity": "warm ambient aesthetic photographer",
+        "coherence": "high",
+        "evidence": ["post:P01", "post:P07"]
+      },
+      "bio_review": {
+        "clarity": "clear location and theme; concise collaboration invite",
+        "has_call_to_action": true,
+        "issues": ["lacks portfolio or external gallery link"],
+        "evidence": ["metric:bio_length"]
+      },
+      "hashtag_review": {
+        "summary": "11.4 hashtags per post; 6 of top 8 are generic (#vibes, #instagood)",
+        "generic_share": "high",
+        "evidence": ["metric:hashtags_per_post"]
+      },
+      "engagement_review": {
+        "vs_size_band": "typical",
+        "notes": ["median engagement 2.7% aligns with 1k-10k creator baseline"],
+        "is_estimate": true,
+        "evidence": ["metric:engagement_rate"]
+      },
+      "strengths": [
+        {"text": "Steady cadence of 3.1 posts per week with a disciplined 9 PM posting habit.", "evidence": ["metric:posts_per_week", "metric:top_hour"]},
+        {"text": "Strong visual coherence across 20 of 24 posts adhering to golden-hour warm tones.", "evidence": ["post:P01", "post:P03"]}
+      ],
+      "weaknesses": [
+        {"text": "Heavy reliance on generic hashtags diluting discovery in broad hashtag feeds.", "evidence": ["metric:hashtags_per_post"]},
+        {"text": "One-line minimal captions give the community little reason to comment or reply.", "evidence": ["metric:avg_caption_len"]}
+      ],
+      "score_adjustments": [
+        {"category": "hashtags", "delta": -10, "reason": "High share of generic tags with low niche specificity", "evidence": ["metric:hashtags_per_post"]},
+        {"category": "branding", "delta": 8, "reason": "Distinct and recognizable warm visual palette across the grid", "evidence": ["post:P01", "post:P03"]}
+      ],
+      "limitations": ["Based on 24 sampled posts; impressions and reach not available."]
+    }
+  }
+]

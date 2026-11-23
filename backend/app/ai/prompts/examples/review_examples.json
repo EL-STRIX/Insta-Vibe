@@ -1,0 +1,86 @@
+[
+  {
+    "input_summary": "Review for luna.frames, 8200 followers, 24 posts.",
+    "review": {
+      "profile_type": {
+        "label": "personal creator",
+        "confidence": "medium"
+      },
+      "niche": {
+        "primary": "street and golden-hour photography",
+        "secondary": ["travel"]
+      },
+      "rating": {
+        "overall": 74,
+        "label": "Solid, with clear upside",
+        "categories": {
+          "bio": {"score": 65, "baseline": 65, "reason": "Clear identity and location, but lacks an external portfolio link.", "evidence": ["metric:bio_length"]},
+          "content": {"score": 75, "baseline": 75, "reason": "Consistent themes and photography focus across 24 posts.", "evidence": ["metric:content_mix"]},
+          "consistency": {"score": 78, "baseline": 78, "reason": "Disciplined posting frequency of 3.1 posts per week at 9 PM.", "evidence": ["metric:posts_per_week", "metric:top_hour"]},
+          "engagement": {"score": 72, "baseline": 72, "reason": "Estimated 2.7% engagement matches typical benchmarks for 8k followers.", "evidence": ["metric:engagement_rate"]},
+          "hashtags": {"score": 58, "baseline": 68, "reason": "Over-reliance on generic tags reduces potential reach in target communities.", "evidence": ["metric:hashtags_per_post"]},
+          "interaction": {"score": 70, "baseline": 70, "reason": "Regular comment responses and friendly peer community.", "evidence": ["post:P01"]},
+          "branding": {"score": 84, "baseline": 76, "reason": "Distinctive golden-hour visual coherence across 20 of 24 posts.", "evidence": ["post:P01", "post:P03"]}
+        }
+      },
+      "summary": "luna.frames demonstrates admirable discipline and visual cohesion. Posting 3.1 times a week around 9 PM gives the account steady traction. The primary growth opportunity lies in swapping generic hashtags for targeted local tags and adding context-rich captions that prompt reader discussion.",
+      "strengths": [
+        {"text": "Disciplined posting habit of 3.1 posts per week around 9 PM creates reliable viewer expectations.", "evidence": ["metric:posts_per_week", "metric:top_hour"]},
+        {"text": "Warm aesthetic color grading creates immediate brand recognition across 20 of 24 posts.", "evidence": ["post:P01", "post:P03"]}
+      ],
+      "weaknesses": [
+        {"text": "Using 11.4 hashtags where over half are generic (#vibes, #instagood) limits niche organic discovery.", "evidence": ["metric:hashtags_per_post"]},
+        {"text": "Short captions offer limited narrative hook to encourage meaningful audience replies.", "evidence": ["metric:avg_caption_len"]}
+      ],
+      "improvement_plan": {
+        "quick_wins": [
+          {"title": "Add Portfolio Link", "how": "Include a link in bio to an external photo gallery or preset download.", "why": "Gives engaged viewers a clear next action step beyond browsing.", "impact": "high", "effort": "low", "evidence": ["metric:bio_length"]},
+          {"title": "Niche Hashtag Audit", "how": "Replace broad tags with 5 specific regional tags like #kolkataphotography.", "why": "Connects posts directly with local photography collectors and hubs.", "impact": "high", "effort": "low", "evidence": ["metric:hashtags_per_post"]},
+          {"title": "Add Behind-The-Scenes Captions", "how": "Write 2-3 sentences explaining the camera setup or lighting story on each post.", "why": "Inspires fellow photographers to comment and share techniques.", "impact": "medium", "effort": "medium", "evidence": ["metric:avg_caption_len"]}
+        ],
+        "thirty_day_plan": [
+          {"week": 1, "focus": "Bio & Presentation", "actions": ["Refresh bio copy and insert curated gallery link."]},
+          {"week": 2, "focus": "Hashtag Optimization", "actions": ["Curate 3 distinct tag sets tailored to street, portrait, and sunset themes."]},
+          {"week": 3, "focus": "Storytelling Captions", "actions": ["Test narrative carousel captions on 3 upcoming posts."]},
+          {"week": 4, "focus": "Audience Conversations", "actions": ["Ask a question at the end of each caption to prompt comment threads."]}
+        ],
+        "posting_times": {
+          "best_hours": ["21:00"],
+          "best_days": ["Thursday", "Sunday"],
+          "basis": "Analysis of 24 historical posts with consistent 9 PM engagement peaks.",
+          "enough_data": true
+        },
+        "hashtag_strategy": {
+          "keep": ["#streetphotography", "#goldenhour"],
+          "drop": ["#instagood", "#vibes", "#daily"],
+          "try": ["#kolkatastreets", "#goldenhourphotography", "#streetscenes"],
+          "ideal_count": "5-8 targeted tags per post"
+        },
+        "caption_tips": [
+          {"tip": "Explain the lighting challenge behind each sunset frame.", "why": "Educates fellow creators and sparks camera setting questions."},
+          {"tip": "End with an open question asking readers to guess the location.", "why": "Encourages comment participation from city locals."}
+        ],
+        "content_ideas": [
+          {"idea": "Before vs After Color Grading Carousel", "why": "High save potential among aspiring visual artists."},
+          {"idea": "3 Best Sunset Spots in the City", "why": "Encourages bookmarks and shares among local travelers."},
+          {"idea": "Gear Breakdown for Low Light Streets", "why": "Builds technical credibility and equipment discussion."},
+          {"idea": "Raw vs Finished Frame Reel", "why": "Short video format expands discoverability in the explore grid."},
+          {"idea": "Mini Walking Tour Photo Series", "why": "Strengthens visual narrative and sense of place."}
+        ],
+        "bio_rewrite": {
+          "current": "golden hour chaser | Kolkata | collabs: DM",
+          "suggested": [
+            "Chasing golden hour light across Kolkata streets.\nNew frames every week.\nExplore gallery below ↴"
+          ],
+          "why": "Clarifies your artistic focus and introduces a clear invitation to explore your broader portfolio."
+        }
+      },
+      "limitations": ["Based on public data only; private Instagram Insights are not available."],
+      "meta": {
+        "model": "llama-3.3-70b-versatile",
+        "prompt_version": 2,
+        "fallback": false
+      }
+    }
+  }
+]

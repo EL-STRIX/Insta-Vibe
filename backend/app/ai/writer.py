@@ -1,0 +1,94 @@
+"""Pass 2: Writer implementation for Gen-Z tone vibe check report (AI Analysis §3, §10)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from backend.app.ai.ladder import execute_ladder, load_prompt
+from backend.app.ai.safety import clamp_tone_for_safety
+from backend.app.ai.templates.composer import compose_template_report
+from backend.app.ai.validator import validate_report
+from backend.app.core.config import get_settings
+
+settings = get_settings()
+
+EXAMPLES_DIR = Path(__file__).resolve().parent / "prompts" / "examples"
+
+
+def load_few_shot(filename: str) -> str:
+    path = EXAMPLES_DIR / filename
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            formatted = []
+            for item in data:
+                formatted.append(
+                    f"Example Input:\n{json.dumps(item.get('input', {}), indent=2)}\n"
+                    f"Example Output:\n{json.dumps(item.get('output', {}), indent=2)}"
+                )
+            return "\n\n".join(formatted)
+        except Exception:
+            return ""
+    return ""
+
+
+# Temperature by requested tone (AI Analysis §3.2)
+TONE_TEMPERATURES = {
+    "wholesome": 0.4,
+    "medium": 0.6,
+    "unhinged": 0.8,
+}
+
+
+def run_writer_pass(
+    dossier: dict[str, Any],
+    analysis: dict[str, Any],
+    requested_tone: str = "medium",
+    groq_client: Any = None,
+) -> tuple[dict[str, Any], int, dict[str, int], float]:
+    """Execute Pass 2: Writer pass.
+
+    Returns:
+        (report_dict, ladder_level, token_usage, latency)
+    """
+    system_prompt = load_prompt("writer.txt")
+    few_shot = load_few_shot("writer_examples.json")
+    if few_shot:
+        system_prompt += f"\n\nFew-shot examples for guidance:\n{few_shot}"
+
+    # Safety clamp: if user is possibly minor, clamp 'unhinged' to 'wholesome' or 'medium'
+    is_possible_minor = dossier.get("is_possible_minor", False)
+    effective_tone = clamp_tone_for_safety(requested_tone, is_possible_minor=is_possible_minor)
+    temperature = TONE_TEMPERATURES.get(effective_tone, 0.6)
+
+    facts = dossier.get("facts", {})
+    scores = dossier.get("scores", {})
+    archetype = dossier.get("archetype", {})
+    radar = dossier.get("radar", {})
+    topics_available = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
+
+    user_prompt = (
+        f"<analysis>\n{json.dumps(analysis, indent=2)}\n</analysis>\n\n"
+        f"<facts>\n{json.dumps(facts, indent=2)}\n</facts>\n\n"
+        f"<scores>\n{json.dumps(scores, indent=2)}\n</scores>\n\n"
+        f"<archetype>\n{json.dumps(archetype, indent=2)}\n</archetype>\n\n"
+        f"<radar>\n{json.dumps(radar, indent=2)}\n</radar>\n\n"
+        f"<tone>{effective_tone}</tone>\n\n"
+        f"<topics_available>{json.dumps(topics_available)}</topics_available>\n\n"
+        "Generate the vibe report JSON matching the schema and rules."
+    )
+
+    return execute_ladder(
+        pass_name="writer",
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        dossier=dossier,
+        groq_client=groq_client,
+        validator_fn=validate_report,
+        fallback_fn=lambda: compose_template_report(dossier, tone=effective_tone),
+        temperature=temperature,
+        max_tokens=settings.AI_MAX_OUTPUT_TOKENS_WRITER,
+        analysis_for_validation=analysis,
+    )

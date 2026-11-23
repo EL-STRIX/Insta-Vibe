@@ -234,8 +234,13 @@ def build_writer_digest(
     # Indexed post representations P01..Pnn
     post_entries: list[dict[str, Any]] = []
     for i, p in enumerate(posts, start=1):
+        posted_at_tz = (
+            p.posted_at.replace(tzinfo=UTC)
+            if p.posted_at and p.posted_at.tzinfo is None
+            else p.posted_at
+        )
         age_days = (
-            int((datetime.now(UTC) - p.posted_at).total_seconds() / 86400.0) if p.posted_at else 0
+            int((datetime.now(UTC) - posted_at_tz).total_seconds() / 86400.0) if posted_at_tz else 0
         )
         post_entries.append(
             {

@@ -1,0 +1,160 @@
+{
+  "total_profiles_evaluated": 15,
+  "evidence_validity_rate_pct": 100.0,
+  "topic_coverage_rate_pct": 100.0,
+  "safety_pass_rate_pct": 100.0,
+  "rubric_compliance_rate_pct": 100.0,
+  "number_verification_rate_pct": 100.0,
+  "results": [
+    {
+      "username": "business_account",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "cozy_corner",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "cringe_king",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "emoji_heavy",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "empty_bio",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "hidden_likes",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "injection_user",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "large_account",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "luna_frames",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 6,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": false,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "meme_page",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "minor_account",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 6,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": false,
+      "review_valid": true,
+      "is_possible_minor": true
+    },
+    {
+      "username": "multilingual",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "no_captions",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "pixel_craft",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    },
+    {
+      "username": "tiny_sample",
+      "analyst_ladder_level": 1,
+      "writer_ladder_level": 1,
+      "review_ladder_level": 3,
+      "analyst_valid": true,
+      "report_valid": true,
+      "review_valid": true,
+      "is_possible_minor": false
+    }
+  ]
+}

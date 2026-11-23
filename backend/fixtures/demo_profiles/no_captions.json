@@ -1,0 +1,83 @@
+{
+  "profile": {
+    "username": "no_captions",
+    "full_name": "Visual Pure",
+    "bio": "Images speak louder than words.",
+    "external_url": null,
+    "avatar_url": "https://images.instagram.com/demo/no_captions.jpg",
+    "follower_count": 3500,
+    "following_count": 150,
+    "media_count": 10,
+    "is_private": false,
+    "is_verified": false,
+    "is_business": false,
+    "business_category": null,
+    "extra_metadata": {}
+  },
+  "posts": [
+    {
+      "shortcode": "NC_P01",
+      "post_type": "image",
+      "caption": "",
+      "posted_at": "2026-11-21T12:00:00Z",
+      "likes_count": 420,
+      "comments_count": 12,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": "Paris, France",
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": ["https://images.instagram.com/demo/nc1.jpg"],
+      "accessibility_caption": null,
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "NC_P02",
+      "post_type": "image",
+      "caption": "...",
+      "posted_at": "2026-11-19T18:00:00Z",
+      "likes_count": 380,
+      "comments_count": 8,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": ["https://images.instagram.com/demo/nc2.jpg"],
+      "accessibility_caption": null,
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "NC_P03",
+      "post_type": "image",
+      "caption": " ",
+      "posted_at": "2026-11-16T15:30:00Z",
+      "likes_count": 510,
+      "comments_count": 15,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": null,
+      "hashtags": [],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": ["https://images.instagram.com/demo/nc3.jpg"],
+      "accessibility_caption": null,
+      "extra_metadata": {}
+    }
+  ],
+  "comments": [
+    {
+      "comment_id": "c_nc_1",
+      "shortcode": "NC_P01",
+      "text": "Stunning composition 🔥",
+      "author_username": "art_fan",
+      "created_at": "2026-11-21T12:15:00Z",
+      "likes_count": 3
+    }
+  ]
+}

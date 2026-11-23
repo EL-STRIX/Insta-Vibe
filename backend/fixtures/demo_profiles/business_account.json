@@ -1,0 +1,65 @@
+{
+  "profile": {
+    "username": "business_account",
+    "full_name": "Komorebi Roasters",
+    "bio": "Specialty small-batch coffee roasters based in Portland. Worldwide shipping available. Shop the fresh roast below ☕",
+    "external_url": "https://komorebiroasters.com",
+    "avatar_url": "https://images.instagram.com/demo/coffee_biz.jpg",
+    "follower_count": 18400,
+    "following_count": 350,
+    "media_count": 280,
+    "is_private": false,
+    "is_verified": false,
+    "is_business": true,
+    "business_category": "Coffee Shop & Roastery",
+    "extra_metadata": {}
+  },
+  "posts": [
+    {
+      "shortcode": "BIZ_P01",
+      "post_type": "carousel",
+      "caption": "New single-origin Ethiopian batch just dropped with jasmine and stone-fruit notes. Fresh bags online now! Link in bio. #specialtycoffee #singleorigin #roastery",
+      "posted_at": "2026-11-21T16:00:00Z",
+      "likes_count": 860,
+      "comments_count": 45,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": true,
+      "location_name": "Portland, Oregon",
+      "hashtags": ["specialtycoffee", "singleorigin", "roastery"],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": ["https://images.instagram.com/demo/biz1.jpg"],
+      "accessibility_caption": null,
+      "extra_metadata": {}
+    },
+    {
+      "shortcode": "BIZ_P02",
+      "post_type": "image",
+      "caption": "Morning roast checks: precision matters at every second of the crack curve. #coffeeroaster #craftcoffee",
+      "posted_at": "2026-11-19T10:00:00Z",
+      "likes_count": 640,
+      "comments_count": 28,
+      "views_count": null,
+      "video_duration": null,
+      "is_pinned": false,
+      "location_name": "Portland, Oregon",
+      "hashtags": ["coffeeroaster", "craftcoffee"],
+      "mentions": [],
+      "tagged_users": [],
+      "media_urls": ["https://images.instagram.com/demo/biz2.jpg"],
+      "accessibility_caption": null,
+      "extra_metadata": {}
+    }
+  ],
+  "comments": [
+    {
+      "comment_id": "c_biz_1",
+      "shortcode": "BIZ_P01",
+      "text": "Already placed my order for two bags! Can't wait ☕",
+      "author_username": "morning_brew",
+      "created_at": "2026-11-21T16:20:00Z",
+      "likes_count": 3
+    }
+  ]
+}

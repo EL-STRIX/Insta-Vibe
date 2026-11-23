@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC
 from typing import Any
 from urllib.parse import urlparse
 
@@ -141,7 +142,13 @@ def process_module_analytics(
     # Posts per week
     posts_per_week = 0.0
     if len(posts) >= 2:
-        sorted_times = sorted([p.posted_at for p in posts if p.posted_at])
+        sorted_times = sorted(
+            [
+                (p.posted_at.replace(tzinfo=UTC) if p.posted_at.tzinfo is None else p.posted_at)
+                for p in posts
+                if p.posted_at
+            ]
+        )
         if len(sorted_times) >= 2:
             span_days = max(1.0, (sorted_times[-1] - sorted_times[0]).total_seconds() / 86400.0)
             posts_per_week = round(len(posts) / (span_days / 7.0), 2)

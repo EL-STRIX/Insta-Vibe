@@ -1,0 +1,84 @@
+[
+  {
+    "input_summary": "Analysis for luna.frames, wholesome tone, quick scan.",
+    "report": {
+      "archetype": {
+        "key": "aesthetic_overthinker",
+        "name": "The Aesthetic Overthinker",
+        "tagline": "Curating every ray of light like it's a gallery exhibition.",
+        "alt_taglines": [
+          "Waiting for golden hour like it's a scheduled train.",
+          "One preset to rule them all.",
+          "Color palette more organized than my life."
+        ],
+        "aura": "dusk-violet"
+      },
+      "profile_type": {
+        "label": "personal creator",
+        "niche": "street and golden-hour photography",
+        "confidence": "medium"
+      },
+      "vibe_score": 82,
+      "tldr": "luna.frames is the aesthetic overthinker: golden-hour feed, 11 hashtags per post, 9 PM drops. it's giving curated chaos with a soft heart.",
+      "full_summary": "luna.frames runs a warm street photography roll of 24 posts with 8,200 followers. dropping posts 3.1 times a week right around 9 PM, the visual rhythm is elite. the captions stay super short, letting warm sunlight do the talking while 11.4 hashtags tag along every time. engagement sits steady at an estimated 2.7%, with post P07 taking the crown and post P19 taking a quiet nap. while the hashtag stack leans a bit generic, the golden-hour aesthetic is totally undeniable.",
+      "profile_story": [
+        {"topic": "identity", "headline": "warm light devotee", "text": "luna.frames keeps the bio clean and cozy with clear street photography roots.", "chips": ["creator", "kolkata"], "evidence": ["metric:bio_length"]},
+        {"topic": "numbers", "headline": "steady community", "text": "8,200 followers and 24 posts showing steady craft over vanity metrics.", "chips": ["8.2k", "focused"], "evidence": ["metric:followers"]},
+        {"topic": "content_mix", "headline": "frames that breathe", "text": "a balanced mix of stills and carousels celebrating evening sunlight.", "chips": ["stills", "carousels"], "evidence": ["metric:content_mix"]},
+        {"topic": "themes", "headline": "golden hour poetry", "text": "warm tones and quiet Kolkata alleys dominate the visual feed.", "chips": ["golden hour", "streets"], "evidence": ["post:P01"]},
+        {"topic": "captions", "headline": "short and sweet", "text": "minimalist captions that let the photos carry the entire conversation.", "chips": ["minimal", "quiet"], "evidence": ["metric:avg_caption_len"]},
+        {"topic": "hashtags", "headline": "safety net tags", "text": "stacking 11.4 hashtags a post like a trusty security blanket.", "chips": ["11 tags", "classic"], "evidence": ["metric:hashtags_per_post"]},
+        {"topic": "emojis", "headline": "soft punctuation", "text": "sparkles and white hearts used tenderly rather than spamming.", "chips": ["sparkles", "hearts"], "evidence": ["metric:top_emojis"]},
+        {"topic": "rhythm", "headline": "clockwork 9 PM", "text": "dropping posts 3.1 times a week right at 9 PM like clockwork.", "chips": ["3.1/wk", "9 PM"], "evidence": ["metric:posts_per_week", "metric:top_hour"]},
+        {"topic": "engagement", "headline": "loyal circle", "text": "an estimated 2.7% engagement rate showing genuine supporters who show up.", "chips": ["2.7%", "warm"], "evidence": ["metric:engagement_rate"]},
+        {"topic": "comments", "headline": "supportive cheer", "text": "friendly peers consistently hyping up the color grading.", "chips": ["friendly", "supportive"], "evidence": ["post:P01"]},
+        {"topic": "limits", "headline": "honest baseline", "text": "based on 24 public sampled posts without private insights.", "chips": ["sampled", "public"], "evidence": ["metric:sample_size"]}
+      ],
+      "roast_lines": [
+        {"text": "you drop posts at 9 PM like it's a sacred ritual, bestie.", "evidence": ["metric:top_hour"]},
+        {"text": "11 hashtags per post is lowkey your emotional support stack.", "evidence": ["metric:hashtags_per_post"]},
+        {"text": "the sunset obsession is elite but your camera roll is screaming.", "evidence": ["post:P01"]}
+      ],
+      "radar": {
+        "main_character": 70,
+        "chaos": 40,
+        "aesthetic": 88,
+        "consistency": 55,
+        "hype": 62,
+        "mystery": 30
+      },
+      "red_flags": [
+        {"text": "relying on 6 generic hashtags that compete with millions of posts.", "evidence": ["metric:hashtags_per_post"]}
+      ],
+      "green_flags": [
+        {"text": "unshakeable consistency dropping posts 3.1 times a week at 9 PM.", "evidence": ["metric:posts_per_week", "metric:top_hour"]},
+        {"text": "cohesive visual identity with warm sunlight across 20 of 24 posts.", "evidence": ["post:P01", "post:P03"]}
+      ],
+      "plot_twist": {
+        "text": "behind the meticulous aesthetic is an artist who genuinely cherishes quiet everyday moments.",
+        "evidence": ["post:P07"]
+      },
+      "key_findings": [
+        {"text": "post P07 saw the highest community response thanks to its evocative street scene.", "evidence": ["post:P07"]}
+      ],
+      "engagement_notes": [
+        {"text": "an estimated 2.7% engagement rate sits comfortably within the creator benchmark.", "is_estimate": true, "evidence": ["metric:engagement_rate"]}
+      ],
+      "quests": [
+        {"title": "The Narrative Caption Quest", "why": "Write a 3-sentence behind-the-scenes story on your next reel to double comment replies.", "xp": 50},
+        {"title": "The Niche Hashtag Swap", "why": "Swap 3 generic tags for local community tags like #kolkatastreetphotography.", "xp": 50},
+        {"title": "The Bio Link Reveal", "why": "Add a link in bio pointing to your print store or curated presets.", "xp": 50}
+      ],
+      "limitations": ["Based on 24 sampled posts", "Followers not collected directly"],
+      "topics_covered": ["identity", "numbers", "content_mix", "themes", "captions", "hashtags", "emojis", "rhythm", "engagement", "comments", "limits"],
+      "meta": {
+        "provider": "groq",
+        "model": "llama-3.3-70b-versatile",
+        "prompt_version": 2,
+        "schema_version": 2,
+        "fallback": false,
+        "created_at": "2026-11-22T10:20:00Z"
+      }
+    }
+  }
+]
