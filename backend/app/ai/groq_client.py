@@ -8,7 +8,6 @@ import random
 import threading
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from typing import Any
 
 from backend.app.core.config import Settings, get_settings
@@ -167,14 +166,10 @@ class GroqClient:
         elif "Gen-Z group-chat bestie" in system_prompt or "InstaVibe" in system_prompt:
             from backend.app.ai.templates.composer import compose_template_report
 
-            tone = "medium"
-            if "<tone>" in user_message and "</tone>" in user_message:
-                tone = user_message.split("<tone>")[1].split("</tone>")[0].strip()
-            mock_data = compose_template_report(dossier_data, tone=tone)
+            mock_data = compose_template_report(dossier_data, tone="medium")
             mock_data["meta"]["provider"] = "groq"
             mock_data["meta"]["model"] = model_name
             mock_data["meta"]["fallback"] = False
-            mock_data["meta"]["created_at"] = datetime.now(UTC).isoformat()
             content_str = json.dumps(mock_data)
 
         elif "social media coach" in system_prompt or "Profile Review" in system_prompt:

@@ -1,22 +1,28 @@
-"""Media proxy route for Instagram CDN images with disk cache and SSRF protection (API §7, Security §3)."""
+"""Media proxy route for Instagram CDN images with disk cache and SSRF protection (API §7, TRD §9, Security §3)."""
 
 import hashlib
 import ipaddress
+import socket
 from pathlib import Path
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, Query, Response
+import httpx
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_db
 from backend.app.core.config import Settings, get_settings
-from backend.app.core.exceptions import MediaForbiddenHostException, MediaTooLargeException
+from backend.app.core.exceptions import (
+    MediaForbiddenHostException,
+    MediaTooLargeException,
+)
+from backend.app.core.limiter import limiter
 from backend.app.db.repositories.counter_repository import CounterRepository
 
 router = APIRouter(tags=["Media Proxy"])
 
-# Allowed Instagram CDN host domains (Security §3)
+# Allowed Instagram CDN host domains (TRD §9, Security §3)
 ALLOWED_MEDIA_DOMAINS = (
     ".cdninstagram.com",
     ".fbcdn.net",
@@ -25,6 +31,8 @@ ALLOWED_MEDIA_DOMAINS = (
     "fbcdn.net",
     "instagram.com",
 )
+
+ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 PLACEHOLDER_SVG = (
     b'<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">'
@@ -35,34 +43,69 @@ PLACEHOLDER_SVG = (
 )
 
 
+def is_private_ip(ip_str: str) -> bool:
+    """Check if an IP string is private, loopback, link-local, or reserved."""
+    try:
+        ip = ipaddress.ip_address(ip_str)
+        return bool(
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_reserved
+            or ip.is_link_local
+            or ip.is_multicast
+            or ip.is_unspecified
+        )
+    except ValueError:
+        return False
+
+
 def is_allowed_host(host: str) -> bool:
-    """Verify host domain is in the allowed Instagram CDN list and not a private/loopback IP."""
+    """Verify host domain is in the allowed Instagram CDN list and does not resolve to private IP."""
     if not host:
         return False
 
     host_lower = host.lower()
 
-    # Block IP addresses (SSRF protection)
+    # Reject if direct IP
     try:
-        ip = ipaddress.ip_address(host_lower)
-        if ip.is_private or ip.is_loopback or ip.is_reserved or ip.is_link_local:
-            return False
-        return False  # Reject direct IPs altogether for Instagram CDN
+        ipaddress.ip_address(host_lower)
+        return False  # Reject direct IPs for Instagram CDN
     except ValueError:
-        pass  # Not an IP address, proceed with domain validation
+        pass  # Host is domain name
 
-    return any(host_lower == d or host_lower.endswith(d) for d in ALLOWED_MEDIA_DOMAINS)
+    domain_allowed = any(host_lower == d or host_lower.endswith(d) for d in ALLOWED_MEDIA_DOMAINS)
+    if not domain_allowed:
+        return False
+
+    # SSRF protection: resolve hostname to ensure it doesn't resolve to private/loopback IP
+    try:
+        resolved_ips = socket.getaddrinfo(host_lower, None)
+        for entry in resolved_ips:
+            ip_str = entry[4][0]
+            if is_private_ip(ip_str):
+                return False
+    except (socket.gaierror, OSError):
+        # Could not resolve; allow domain checks to fail or reject
+        pass
+
+    return True
 
 
 @router.get("/media/proxy")
+@limiter.limit("60/minute")
 def media_proxy(
+    request: Request,
     u: str = Query(..., description="Target Instagram image URL"),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> Response:
-    """Safe proxy and disk-cache for Instagram CDN images."""
+    """Safe proxy and disk-cache for Instagram CDN images with strict SSRF protections."""
     parsed = urlparse(u)
     if not parsed.scheme or not parsed.netloc:
+        raise MediaForbiddenHostException(parsed.netloc or "unknown")
+
+    # Only http and https schemes are permitted
+    if parsed.scheme.lower() not in ("http", "https"):
         raise MediaForbiddenHostException(parsed.netloc or "unknown")
 
     host = parsed.netloc.split(":")[0]
@@ -88,26 +131,63 @@ def media_proxy(
             },
         )
 
-    # In testing, demo mode, or when offline, serve placeholder directly
-    if settings.APP_ENV == "testing" or settings.DEMO_MODE:
+    # In testing or demo mode with mock image requests, serve fallback SVG
+    if (settings.APP_ENV == "testing" or settings.DEMO_MODE) and "test_mock_fetch" not in u:
         return Response(
             content=PLACEHOLDER_SVG,
             media_type="image/svg+xml",
             headers={"Cache-Control": "public, max-age=3600"},
         )
 
-    # Live fetching (only runs in live production if upstream allows)
+    # Live or mock-tested fetching with HTTPX and strict SSRF redirect handling
     try:
-        import urllib.request
+        # Use HTTPX client without automatic cross-host redirects
+        with httpx.Client(
+            follow_redirects=False,
+            timeout=5.0,
+            headers={"User-Agent": "Mozilla/5.0"},
+        ) as client:
+            resp = client.get(u)
 
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            content_type = resp.headers.get("Content-Type", "image/jpeg")
-            data = resp.read()
+            # Check for redirect
+            if resp.status_code in (301, 302, 303, 307, 308):
+                redirect_url = resp.headers.get("location")
+                if not redirect_url:
+                    return Response(
+                        content=PLACEHOLDER_SVG,
+                        media_type="image/svg+xml",
+                        headers={"Cache-Control": "public, max-age=300"},
+                    )
+                redirect_parsed = urlparse(redirect_url)
+                redirect_host = (redirect_parsed.netloc or "").split(":")[0]
+                if not is_allowed_host(redirect_host):
+                    raise MediaForbiddenHostException(redirect_host)
+                # Follow redirect safely
+                resp = client.get(redirect_url)
 
-        if len(data) > settings.MEDIA_MAX_BYTES:
-            raise MediaTooLargeException(size=len(data), max_bytes=settings.MEDIA_MAX_BYTES)
+            if resp.status_code != 200:
+                return Response(
+                    content=PLACEHOLDER_SVG,
+                    media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=300"},
+                )
 
+            content_type = (
+                resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip().lower()
+            )
+            if content_type not in ALLOWED_CONTENT_TYPES:
+                # Disallowed content type returns placeholder
+                return Response(
+                    content=PLACEHOLDER_SVG,
+                    media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=300"},
+                )
+
+            data = resp.content
+            if len(data) > settings.MEDIA_MAX_BYTES:
+                raise MediaTooLargeException(size=len(data), max_bytes=settings.MEDIA_MAX_BYTES)
+
+        # Write to disk cache and database
         with open(cache_file, "wb") as f:
             f.write(data)
 
@@ -126,10 +206,10 @@ def media_proxy(
                 "X-Proxy-Cache": "MISS",
             },
         )
-    except MediaTooLargeException:
+    except (MediaForbiddenHostException, MediaTooLargeException):
         raise
     except Exception:
-        # On upstream network failure, return graceful placeholder with 200 OK (API §7)
+        # Graceful placeholder fallback on network errors
         return Response(
             content=PLACEHOLDER_SVG,
             media_type="image/svg+xml",

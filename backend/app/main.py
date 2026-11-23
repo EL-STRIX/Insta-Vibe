@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from slowapi.errors import RateLimitExceeded
 
 from backend.app.api.routes import (
     health_router,
@@ -22,6 +23,7 @@ from backend.app.api.routes import (
 from backend.app.core.config import get_settings
 from backend.app.core.constants import ErrorCode
 from backend.app.core.exceptions import AppException
+from backend.app.core.limiter import limiter
 
 # Configure structured logging format
 logging.basicConfig(
@@ -43,6 +45,7 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if settings.APP_ENV == "development" else None,
         openapi_url="/openapi.json" if settings.APP_ENV == "development" else None,
     )
+    app.state.limiter = limiter
 
     # -------------------------------------------------------------------------
     # Middleware: Request ID and Structured Logging
@@ -61,13 +64,15 @@ def create_app() -> FastAPI:
         # Security Headers (TRD §11, Security §4)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["X-Frame-Options"] = "DENY"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "img-src 'self' data: https: blob:; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com data:; "
             "script-src 'self' 'unsafe-inline'; "
-            "connect-src 'self';"
+            "connect-src 'self'; "
+            "frame-ancestors 'none';"
         )
 
         logger.info(
@@ -94,6 +99,37 @@ def create_app() -> FastAPI:
     # -------------------------------------------------------------------------
     # Exception Handlers: Standard Error Envelopes (TRD §4.1, API §2, API §8)
     # -------------------------------------------------------------------------
+    @app.exception_handler(RateLimitExceeded)
+    async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        logger.warning(
+            "RateLimitExceeded: %s (request_id=%s)",
+            exc.detail,
+            request_id,
+        )
+        response = JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            headers={"X-Request-Id": request_id, "Retry-After": "60"},
+            content={
+                "success": False,
+                "error": {
+                    "code": ErrorCode.RATE_LIMITED,
+                    "message": "Per-IP request limit exceeded. Please slow down.",
+                    "details": {"limit": str(exc.detail)},
+                },
+            },
+        )
+        # Inject standard rate limit headers if available
+        try:
+            view_rate_limit = getattr(request.state, "view_rate_limit", None)
+            if view_rate_limit and hasattr(limiter, "_inject_headers"):
+                response = limiter._inject_headers(response, view_rate_limit)
+        except Exception:
+            pass
+        if "Retry-After" not in response.headers:
+            response.headers["Retry-After"] = "60"
+        return response
+
     @app.exception_handler(AppException)
     async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
         logger.warning(

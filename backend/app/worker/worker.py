@@ -135,8 +135,13 @@ class WorkerLoop:
                     active_job.completed_at = datetime.now(UTC)
                     session.commit()
                 elif job_type == JobType.PURGE.value:
+                    from backend.app.worker.purge import PurgeService
+
+                    purge_service = PurgeService(session, self.settings)
+                    purge_stats = purge_service.run_purge()
                     active_job.status = JobStatus.COMPLETED.value
                     active_job.completed_at = datetime.now(UTC)
+                    active_job.error_message = str(purge_stats)
                     session.commit()
 
         except Exception as e:

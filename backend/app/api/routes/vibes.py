@@ -28,6 +28,7 @@ from backend.app.core.exceptions import (
     NotFoundException,
     VibeNotReadyException,
 )
+from backend.app.core.limiter import limiter
 from backend.app.core.normalization import normalize_instagram_input
 from backend.app.db.models.ai import AIReport, VibeReport
 from backend.app.db.models.content import Post
@@ -132,11 +133,13 @@ def build_vibe_stages(vibe: Vibe, db: Session) -> list[VibeStageData]:
     response_model=SuccessResponse[CreateVibeResponseData],
     status_code=status.HTTP_202_ACCEPTED,
 )
+@limiter.limit("20/minute")
 @router.post(
     "/scans",
     response_model=SuccessResponse[CreateVibeResponseData],
     status_code=status.HTTP_202_ACCEPTED,
 )
+@limiter.limit("20/minute")
 def create_vibe(
     body: CreateVibeRequest,
     request: Request,
@@ -868,6 +871,7 @@ def get_glowup_comparison(
     response_model=SuccessResponse[ReviewResponseData],
     status_code=status.HTTP_202_ACCEPTED,
 )
+@limiter.limit("20/minute")
 def create_profile_review(
     vibe_id: str,
     request: Request,

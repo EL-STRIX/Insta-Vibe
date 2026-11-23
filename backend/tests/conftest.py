@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.core.config import get_settings
+from backend.app.core.limiter import limiter
 from backend.app.db.models import Base
 from backend.app.db.session import configure_sqlite_engine
 from backend.app.main import create_app
@@ -24,10 +25,18 @@ from backend.app.main import create_app
 
 @pytest.fixture(autouse=True)
 def reset_settings_cache():
-    """Clear settings lru_cache between test runs."""
+    """Clear settings lru_cache and rate limiter storage between test runs."""
     get_settings.cache_clear()
+    try:
+        limiter.reset()
+    except Exception:
+        pass
     yield
     get_settings.cache_clear()
+    try:
+        limiter.reset()
+    except Exception:
+        pass
 
 
 @pytest.fixture

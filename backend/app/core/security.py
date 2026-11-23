@@ -1,4 +1,4 @@
-"""Security utilities: device ID validation and hashing."""
+"""Security utilities: device ID validation, salted hashing, and IP hashing."""
 
 import hashlib
 import re
@@ -36,3 +36,13 @@ def hash_identifier(value: str, salt: str | None = None) -> str:
     """Compute SHA-256(salt + value) to avoid storing raw IPs or usernames."""
     effective_salt = salt or get_settings().HASH_SALT
     return hashlib.sha256((effective_salt + value).encode("utf-8")).hexdigest()
+
+
+def hash_ip(ip: str, salt: str | None = None) -> str:
+    """Compute SHA-256(HASH_SALT + ip) for rate-limiting and logging hygiene."""
+    return hash_identifier(ip, salt=salt)
+
+
+def hash_author(author_pk: str, salt: str | None = None) -> str:
+    """Compute SHA-256(HASH_SALT + author_pk) for comment authors (no raw usernames/IDs stored)."""
+    return hash_identifier(str(author_pk), salt=salt)
