@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_change_me
+          MYSQL_DATABASE: instavibe
+          MYSQL_USER: instavibe_app
+          MYSQL_PASSWORD: change_me
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run Ruff Lint
+        run: ruff check .
+
+      - name: Run Ruff Format Check
+        run: ruff format --check .
+
+      - name: Run Pytest
+        env:
+          APP_ENV: testing
+          DEMO_MODE: "true"
+          DATA_PROVIDER: demo
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 3306
+          DATABASE_NAME: instavibe
+          DATABASE_USER: instavibe_app
+          DATABASE_PASSWORD: change_me
+          HASH_SALT: test_hash_salt
+        run: pytest backend/tests -v

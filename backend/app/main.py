@@ -1,0 +1,173 @@
+"""FastAPI application factory for InstaVibe."""
+
+import logging
+import time
+import uuid
+from collections.abc import Callable
+from pathlib import Path
+
+from fastapi import FastAPI, Request, Response, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from backend.app.api.routes.health import router as health_router
+from backend.app.core.config import get_settings
+from backend.app.core.constants import ErrorCode
+from backend.app.core.exceptions import AppException
+
+# Configure structured logging format
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] [%(name)s] [request_id=%(request_id)s] %(message)s"
+    if "request_id" in logging.LogRecord.__dict__
+    else "%(asctime)s [%(levelname)s] [%(name)s] %(message)s",
+)
+logger = logging.getLogger("instavibe.api")
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+
+    app = FastAPI(
+        title="InstaVibe API",
+        version="2.1.0",
+        docs_url="/docs" if settings.APP_ENV == "development" else None,
+        redoc_url="/redoc" if settings.APP_ENV == "development" else None,
+        openapi_url="/openapi.json" if settings.APP_ENV == "development" else None,
+    )
+
+    # -------------------------------------------------------------------------
+    # Middleware: Request ID and Structured Logging
+    # -------------------------------------------------------------------------
+    @app.middleware("http")
+    async def request_id_and_logging_middleware(request: Request, call_next: Callable) -> Response:
+        request_id = request.headers.get("X-Request-Id") or str(uuid.uuid4())
+        request.state.request_id = request_id
+        start_time = time.perf_counter()
+
+        response = await call_next(request)
+
+        duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
+        response.headers["X-Request-Id"] = request_id
+
+        # Security Headers (TRD §11, Security §4)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "img-src 'self' data: https: blob:; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com data:; "
+            "script-src 'self' 'unsafe-inline'; "
+            "connect-src 'self';"
+        )
+
+        logger.info(
+            "%s %s %d (%.2f ms) - %s",
+            request.method,
+            request.url.path,
+            response.status_code,
+            duration_ms,
+            request_id,
+        )
+        return response
+
+    # -------------------------------------------------------------------------
+    # CORS Configuration (TRD §4.1, TRD §11)
+    # -------------------------------------------------------------------------
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.FRONTEND_ORIGIN, "http://localhost:8000", "http://127.0.0.1:8000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # -------------------------------------------------------------------------
+    # Exception Handlers: Standard Error Envelopes (TRD §4.1, API §2, API §8)
+    # -------------------------------------------------------------------------
+    @app.exception_handler(AppException)
+    async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
+        logger.warning(
+            "AppException [%s]: %s (request_id=%s)",
+            exc.code,
+            exc.message,
+            getattr(request.state, "request_id", "unknown"),
+        )
+        headers = dict(exc.headers)
+        headers["X-Request-Id"] = getattr(request.state, "request_id", "")
+        return JSONResponse(
+            status_code=exc.status_code,
+            headers=headers,
+            content={
+                "success": False,
+                "error": {
+                    "code": exc.code,
+                    "message": exc.message,
+                    "details": exc.details,
+                },
+            },
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        logger.warning("Validation error: %s (request_id=%s)", exc.errors(), request_id)
+        # Check if error is on profile field
+        errors = exc.errors()
+        code = ErrorCode.INVALID_PARAMETER
+        for err in errors:
+            loc = err.get("loc", ())
+            if "profile" in loc:
+                code = ErrorCode.INVALID_PROFILE
+                break
+
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            headers={"X-Request-Id": request_id},
+            content={
+                "success": False,
+                "error": {
+                    "code": code.value,
+                    "message": "Validation failed for request parameters.",
+                    "details": {"validation_errors": errors},
+                },
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        logger.exception("Unhandled server error: %s (request_id=%s)", str(exc), request_id)
+        # Never leak stack traces or internal paths to client (API §2, TRD §4.1)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            headers={"X-Request-Id": request_id},
+            content={
+                "success": False,
+                "error": {
+                    "code": ErrorCode.INTERNAL_ERROR.value,
+                    "message": "An unexpected server error occurred.",
+                    "details": {"request_id": request_id},
+                },
+            },
+        )
+
+    # -------------------------------------------------------------------------
+    # Route Registration
+    # -------------------------------------------------------------------------
+    app.include_router(health_router)
+
+    # Static file serving for Frontend (TRD §3, §10)
+    frontend_dir = Path("frontend")
+    if frontend_dir.exists():
+        app.mount("/static", StaticFiles(directory="frontend"), name="static")
+
+    return app
+
+
+app = create_app()
