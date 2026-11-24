@@ -154,17 +154,12 @@ class InstaloaderProvider(DataSourceProvider):
             if node:
                 full_name = node.get("full_name") or None
                 bio = node.get("biography") or None
-                avatar_url = (
-                    node.get("profile_pic_url_hd")
-                    or node.get("profile_pic_url")
-                    or None
-                )
+                avatar_url = node.get("profile_pic_url_hd") or node.get("profile_pic_url") or None
                 followers = node.get("follower_count")
                 followees = node.get("following_count")
-                media_count = (
-                    node.get("all_media_count")
-                    or node.get("edge_owner_to_timeline_media", {}).get("count")
-                )
+                media_count = node.get("all_media_count") or node.get(
+                    "edge_owner_to_timeline_media", {}
+                ).get("count")
                 is_private = bool(node.get("is_private", False))
                 is_verified = bool(node.get("is_verified", False))
                 is_business = bool(node.get("is_business_account", False))
@@ -285,7 +280,7 @@ class InstaloaderProvider(DataSourceProvider):
                     raw_posts.append(post)
                     if len(raw_posts) >= fetch_cap:
                         break
-            except Exception as pe:
+            except Exception:
                 # Instagram may restrict pagination on unauthenticated requests; return what was fetched
                 pass
 

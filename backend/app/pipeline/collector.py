@@ -291,7 +291,9 @@ class CollectionPipeline:
             self.col_repo.update_module_status(
                 collection.id,
                 module_key="posts",
-                status=ModuleStatus.PARTIAL.value if collected_posts else ModuleStatus.RESTRICTED.value,
+                status=ModuleStatus.PARTIAL.value
+                if collected_posts
+                else ModuleStatus.RESTRICTED.value,
                 error_message=str(e),
             )
             self._restrict_remaining_modules(collection.id)
@@ -440,7 +442,9 @@ class CollectionPipeline:
             self.col_repo.update_module_status(
                 collection.id,
                 module_key=d_mod,
-                status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+                status=ModuleStatus.COMPLETED.value
+                if collected_posts
+                else ModuleStatus.RESTRICTED.value,
                 sampling={"method": "derived", "timestamp": datetime.now(UTC).isoformat()},
             )
         self.db.commit()
