@@ -35,6 +35,6 @@ jobs:
           APP_ENV: testing
           DEMO_MODE: "true"
           DATA_PROVIDER: demo
-          DATABASE_URL: sqlite:///:memory:
+          DATABASE_URL: "sqlite:///:memory:"
           HASH_SALT: test_hash_salt
         run: pytest backend/tests -v
