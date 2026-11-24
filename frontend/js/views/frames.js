@@ -17,6 +17,16 @@ export function renderFrame1Aura(report, vibeData, actions) {
   const taglines = [archetype.tagline, ...(archetype.alt_taglines || [])];
   let taglineIdx = 0;
 
+  const avatarUrl = vibeData.profile?.avatar_url;
+  const avatarHtml = avatarUrl
+    ? `<img src="${avatarUrl}" alt="${escapeHtml(username)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+       <div style="display:none; width:100%; height:100%; border-radius:50%; background:var(--surface-2); align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; font-weight:700; color:var(--ink);">
+         ${(username[0] || '✦').toUpperCase()}
+       </div>`
+    : `<div style="width:100%; height:100%; border-radius:50%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; font-weight:700; color:var(--ink);">
+         ${(username[0] || '✦').toUpperCase()}
+       </div>`;
+
   const card = document.createElement('div');
   card.className = 'frame-card';
 
@@ -28,15 +38,15 @@ export function renderFrame1Aura(report, vibeData, actions) {
     </div>
 
     <!-- Center Avatar & Aura -->
-    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin:20px 0; gap:16px;">
-      <div style="width:110px; height:110px; border-radius:50%; padding:3px; background:${getAuraGradient(archetype.key)}; display:flex; align-items:center; justify-content:center;">
-        <div style="width:100%; height:100%; border-radius:50%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:32px; font-weight:700;">
-          ${(username[0] || 'U').toUpperCase()}
-        </div>
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin:16px 0; gap:14px;">
+      <div style="width:104px; height:104px; border-radius:50%; padding:3px; background:${getAuraGradient(archetype.key)}; display:flex; align-items:center; justify-content:center; box-shadow:0 0 24px rgba(212,255,58,0.12);">
+        ${avatarHtml}
       </div>
 
-      <div style="font-family:var(--font-mono); font-size:44px; font-weight:700; color:var(--acid); line-height:1;">
-        ${vibeScore}
+      <div style="display:inline-flex; align-items:baseline; gap:6px; padding:6px 18px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-full);">
+        <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted);">VIBE SCORE</span>
+        <span style="font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--acid); line-height:1;">${vibeScore}</span>
+        <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">/100</span>
       </div>
 
       <div>
@@ -52,7 +62,7 @@ export function renderFrame1Aura(report, vibeData, actions) {
     </div>
 
     <!-- TL;DR Bottom Summary -->
-    <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:12px; font-size:13px; line-height:1.4; color:var(--ink);">
+    <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:14px; font-size:13px; line-height:1.5; color:var(--ink);">
       ${escapeHtml(report.tldr || 'Grid analyzed.')}
     </div>
   `;
@@ -558,7 +568,7 @@ export function renderFrame9Share(report, vibeData, actions) {
   return card;
 }
 
-function escapeHtml(str) {
+export function escapeHtml(str) {
   if (typeof str !== 'string') return '';
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }

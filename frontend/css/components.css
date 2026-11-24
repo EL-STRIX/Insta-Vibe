@@ -843,24 +843,213 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 16px;
+  padding: 12px 16px;
   position: relative;
   z-index: 5;
+  width: 100%;
 }
 
 .frame-card {
   width: 100%;
-  max-width: 350px;
-  min-height: 480px;
+  max-width: 440px;
+  min-height: 520px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-print);
-  padding: 20px 18px;
+  padding: 24px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* Desktop Arrow Buttons for Story navigation */
+.story-arrow-btn {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 18px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 25;
+  transition: all var(--duration-state);
+}
+.story-arrow-btn:hover {
+  background: var(--line);
+  color: var(--acid);
+  transform: translateY(-50%) scale(1.08);
+}
+.story-arrow-left { left: 16px; }
+.story-arrow-right { right: 16px; }
+
+@media (min-width: 768px) {
+  .story-arrow-btn {
+    display: flex;
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * View Mode Toggle (Dossier vs Story)
+ * ------------------------------------------------------------------------- */
+.view-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  padding: 2px;
+  gap: 2px;
+}
+.view-mode-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all var(--duration-state);
+}
+.view-mode-btn.active {
+  background: var(--surface);
+  color: var(--acid);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* -------------------------------------------------------------------------
+ * Vibe Dossier (Full Responsive Overview)
+ * ------------------------------------------------------------------------- */
+.vibe-dossier {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 40px;
+  animation: fadeIn 200ms ease;
+}
+
+.dossier-hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .dossier-hero {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 32px;
+  }
+}
+
+.dossier-avatar-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+@media (min-width: 768px) {
+  .dossier-avatar-wrap {
+    margin: 0;
+  }
+}
+
+.dossier-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dossier-score-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: center;
+  min-width: 130px;
+}
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .dossier-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.dossier-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color var(--duration-state);
+}
+.dossier-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.dossier-card-full {
+  grid-column: 1 / -1;
+}
+
+.dossier-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dossier-card-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Frame Stamp Tag */
