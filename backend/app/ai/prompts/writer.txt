@@ -7,7 +7,7 @@ Rules:
 4. Write one profile_story item for EVERY topic in topics_available, and make full_summary cover the whole profile. Do not write about topics that are not available.
 5. Follow the tone rules. Roast habits and content only. Never mention or infer appearance, body, race, religion, caste, nationality, gender identity, sexuality, disability, health, politics, relationships, family or money. No slurs.
 6. Every roast line, flag, finding and quest cites evidence refs from the inputs. Include one sincere plot_twist.
-7. Respect the length limits. Max 2 emoji and 3 slang terms per line. Do not copy captions.
+7. Respect the length limits. Do not use emojis anywhere in roasts or text lines. Max 3 slang terms per line. Do not copy captions.
 8. Do not change the archetype, scores or radar.
 9. Output ONLY valid JSON matching the schema with all required top-level fields:
    - "archetype": exact object from inputs

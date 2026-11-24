@@ -3,7 +3,7 @@
 export const GUESS_OPTIONS = {
   peakHour: ['Morning (6-11 AM)', 'Afternoon (12-5 PM)', 'Prime (6-9 PM)', 'Late Night (10 PM-2 AM)'],
   hashtags: ['None (0)', 'Minimal (1-3)', 'Balanced (4-10)', 'Hoarder (11+)'],
-  topEmoji: ['✨', '❤️', '🔥', '😂', '💀', '📸'],
+  topEmoji: ['Sparkles', 'Heart', 'Fire', 'Laugh', 'Skull', 'Camera'],
 };
 
 export class GuessGame {

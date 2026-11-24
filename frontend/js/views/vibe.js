@@ -43,8 +43,8 @@ export function renderVibe(container, router, vibeId) {
 
       <!-- Mode Switcher -->
       <div class="view-mode-toggle" role="tablist" aria-label="Report View Mode">
-        <button id="mode-btn-dossier" class="view-mode-btn active" role="tab" aria-selected="true">✦ Dossier</button>
-        <button id="mode-btn-story" class="view-mode-btn" role="tab" aria-selected="false">📱 Slides</button>
+        <button id="mode-btn-dossier" class="view-mode-btn active" role="tab" aria-selected="true">Dossier</button>
+        <button id="mode-btn-story" class="view-mode-btn" role="tab" aria-selected="false">Slides</button>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
@@ -315,7 +315,7 @@ export function renderVibe(container, router, vibeId) {
           <!-- The Dial / Radar Axes -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">✦ Radar Dimensions</span>
+              <span class="dossier-card-title">Radar Dimensions</span>
               <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Public Baselines</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
@@ -346,7 +346,7 @@ export function renderVibe(container, router, vibeId) {
           <!-- Roast Callouts -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">🔥 The Roast</span>
+              <span class="dossier-card-title">The Roast</span>
               <span style="font-family:var(--font-mono); font-size:11px; color:var(--stamp);">${vibeData?.tone_applied || 'medium'} tone</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:12px;">
@@ -370,7 +370,7 @@ export function renderVibe(container, router, vibeId) {
           <!-- Signals (Green & Red Flags) -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">⚡ Signals & Flags</span>
+              <span class="dossier-card-title">Signals & Flags</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
               ${greenFlags
@@ -402,7 +402,7 @@ export function renderVibe(container, router, vibeId) {
           <!-- Grid Rhythm & Stats -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">📊 Grid Rhythm</span>
+              <span class="dossier-card-title">Grid Rhythm</span>
               <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Metrics</span>
             </div>
             <div class="stat-tile-grid" style="margin-top:2px;">
@@ -431,7 +431,7 @@ export function renderVibe(container, router, vibeId) {
               ? `
             <div class="dossier-card dossier-card-full" style="background:var(--surface-2); border-style:dashed;">
               <div class="dossier-card-header">
-                <span class="dossier-card-title">🔮 Plot Twist</span>
+                <span class="dossier-card-title">Plot Twist</span>
               </div>
               <div style="font-size:16px; font-style:italic; line-height:1.45; color:var(--ink); padding:6px 0;">
                 "${escapeHtml(twist)}"

@@ -66,7 +66,7 @@ export function createMoreSheet(router, vibeId, vibeData, onToneChanged = null) 
           </button>
 
           <button id="btn-more-settings" class="theme-pill-btn spring-press" style="height:42px; text-align:left; padding:0 14px; font-size:14px; justify-content:flex-start; border:1px solid var(--line);">
-            Settings & Themes ⚙
+            Settings & Themes
           </button>
         </div>
 
