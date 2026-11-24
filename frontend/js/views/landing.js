@@ -1,13 +1,13 @@
 // InstaVibe — Landing View (`#/`) — UI/UX v2.1 §6
 
-import { COPY } from './copy.js';
-import { TONES, DEPTHS } from './constants.js';
-import { api } from './api.js';
-import { settingsManager } from './settings.js';
-import { haptics, sound, announceLiveRegion } from './a11y.js';
-import { showToast } from './components/toast.js';
-import { createSettingsSheet, createPrivacySheet } from './sheets/settings_sheet.js';
-import { getAuraGradient } from './aura.js';
+import { COPY } from '../copy.js';
+import { TONES, DEPTHS } from '../constants.js';
+import { api } from '../api.js';
+import { settingsManager } from '../settings.js';
+import { haptics, sound, announceLiveRegion } from '../a11y.js';
+import { showToast } from '../components/toast.js';
+import { createSettingsSheet, createPrivacySheet } from '../sheets/settings_sheet.js';
+import { getAuraGradient } from '../aura.js';
 
 export function renderLanding(container, router) {
   let selectedTone = settingsManager.settings.tone || TONES.WHOLESOME;
