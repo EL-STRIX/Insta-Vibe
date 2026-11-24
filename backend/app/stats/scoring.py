@@ -224,7 +224,7 @@ def determine_archetype(facts: dict[str, Any], radar: RadarScores) -> ArchetypeI
         and emoji_rate is not None
         and 0.0 < avg_cap <= 25.0
         and emoji_rate <= 1.5
-        and facts.get("posts_count", 0) > 0
+        and (facts.get("posts_count") or 0) > 0
     ):
         return ARCHETYPE_REGISTRY["the_one_emoji_philosopher"]
 
@@ -246,7 +246,7 @@ def determine_archetype(facts: dict[str, Any], radar: RadarScores) -> ArchetypeI
 
     # 10. The Lurker With Receipts: posts_per_week <= 0.5
     posts_pw = facts.get("posts_per_week")
-    if posts_pw is not None and posts_pw <= 0.5 and facts.get("posts_count", 0) > 0:
+    if posts_pw is not None and posts_pw <= 0.5 and (facts.get("posts_count") or 0) > 0:
         return ARCHETYPE_REGISTRY["the_lurker_with_receipts"]
 
     # 11. The Mystery Box: mystery >= 70

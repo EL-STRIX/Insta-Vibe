@@ -17,6 +17,8 @@ ENV/
 media_cache/
 *.sqlite
 *.db
+*.db-shm
+*.db-wal
 
 # Testing and coverage
 .pytest_cache/

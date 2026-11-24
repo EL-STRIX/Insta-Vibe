@@ -285,6 +285,17 @@ class CollectionPipeline:
                 error_message=str(e),
             )
             self._restrict_remaining_modules(collection.id)
+        except Exception as e:
+            logger.warning("Post collection restricted/failed for '%s': %s", profile.username, e)
+            had_partial_failure = True
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="posts",
+                status=ModuleStatus.PARTIAL.value if collected_posts else ModuleStatus.RESTRICTED.value,
+                error_message=str(e),
+            )
+            self._restrict_remaining_modules(collection.id)
+            self.db.commit()
 
         # =====================================================================
         # Stage 3: collect_comments (optional, bounded)
@@ -377,62 +388,62 @@ class CollectionPipeline:
             vibe.stage = "statistics"
         self.db.commit()
 
-        if collected_posts:
-            from backend.app.db.models.content import Comment
-            from backend.app.db.models.profile import ProfileSnapshot
-            from backend.app.stats import (
-                calculate_baseline_category_scores,
-                calculate_overall_rating,
-                calculate_radar_axes,
-                calculate_vibe_score,
-                compute_profile_facts,
-                determine_archetype,
-                save_all_statistics,
-            )
+        # Compute facts, radar, and statistics (works with or without posts)
+        from backend.app.db.models.content import Comment
+        from backend.app.db.models.profile import ProfileSnapshot
+        from backend.app.stats import (
+            calculate_baseline_category_scores,
+            calculate_overall_rating,
+            calculate_radar_axes,
+            calculate_vibe_score,
+            compute_profile_facts,
+            determine_archetype,
+            save_all_statistics,
+        )
 
-            snapshot = self.db.scalars(
-                select(ProfileSnapshot).where(ProfileSnapshot.collection_id == collection.id)
-            ).first()
-            comments = list(
-                self.db.scalars(select(Comment).where(Comment.collection_id == collection.id)).all()
-            )
+        snapshot = self.db.scalars(
+            select(ProfileSnapshot).where(ProfileSnapshot.collection_id == collection.id)
+        ).first()
+        comments = list(
+            self.db.scalars(select(Comment).where(Comment.collection_id == collection.id)).all()
+        )
 
-            facts = compute_profile_facts(collected_posts, snapshot, comments)
-            radar = calculate_radar_axes(facts)
-            vibe_score = calculate_vibe_score(radar)
-            archetype = determine_archetype(facts, radar)
-            baselines = calculate_baseline_category_scores(facts, radar)
-            overall_rating, overall_label = calculate_overall_rating(baselines)
+        facts = compute_profile_facts(collected_posts, snapshot, comments)
+        radar = calculate_radar_axes(facts)
+        vibe_score = calculate_vibe_score(radar)
+        archetype = determine_archetype(facts, radar)
+        baselines = calculate_baseline_category_scores(facts, radar)
+        overall_rating, overall_label = calculate_overall_rating(baselines)
 
-            save_all_statistics(
-                self.db,
+        save_all_statistics(
+            self.db,
+            collection.id,
+            facts,
+            radar,
+            vibe_score,
+            archetype,
+            baselines,
+            overall_rating,
+            overall_label,
+        )
+
+        for d_mod in (
+            "likes",
+            "mentions",
+            "locations",
+            "hashtags",
+            "collaboration",
+            "external-links",
+            "analytics",
+            "history",
+        ):
+            self.col_repo.update_module_status(
                 collection.id,
-                facts,
-                radar,
-                vibe_score,
-                archetype,
-                baselines,
-                overall_rating,
-                overall_label,
+                module_key=d_mod,
+                status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+                sampling={"method": "derived", "timestamp": datetime.now(UTC).isoformat()},
             )
-
-            for d_mod in (
-                "likes",
-                "mentions",
-                "locations",
-                "hashtags",
-                "collaboration",
-                "external-links",
-                "analytics",
-                "history",
-            ):
-                self.col_repo.update_module_status(
-                    collection.id,
-                    module_key=d_mod,
-                    status=ModuleStatus.COMPLETED.value,
-                    sampling={"method": "derived", "timestamp": datetime.now(UTC).isoformat()},
-                )
-            self.db.commit()
+        self.db.commit()
 
         # =====================================================================
         # Stage 6: finalize & Enqueue AI Analysis

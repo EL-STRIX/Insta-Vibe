@@ -25,12 +25,13 @@ DateTimeType = DateTime().with_variant(mysql.DATETIME(fsp=6), "mysql")
 
 
 def configure_sqlite_engine(engine: Engine) -> None:
-    """Enable foreign key constraints for SQLite connection."""
+    """Enable foreign key constraints and WAL journal mode for SQLite connection."""
 
     @event.listens_for(engine, "connect")
     def set_sqlite_pragma(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA journal_mode=WAL")
         cursor.close()
 
 
@@ -42,6 +43,7 @@ def get_engine() -> Engine:
     connect_args = {}
     if url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+        connect_args["timeout"] = 30
         engine = create_engine(url, connect_args=connect_args)
         configure_sqlite_engine(engine)
     else:
@@ -68,6 +70,7 @@ def create_db_engine(url: str | None = None) -> Engine:
     connect_args = {}
     if url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+        connect_args["timeout"] = 30
         engine = create_engine(url, connect_args=connect_args)
         configure_sqlite_engine(engine)
     else:
