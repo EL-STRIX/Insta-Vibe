@@ -25,7 +25,6 @@ export function renderLanding(container, router) {
       <div class="wordmark-badge">
         <span class="wordmark-icon">✦</span>
         <span class="wordmark">${COPY.brand}</span>
-        <span class="wordmark-sub">ED. 2.1</span>
       </div>
       <div class="header-actions">
         <button id="theme-toggle-btn" class="theme-pill-btn" aria-label="Toggle theme">
@@ -37,23 +36,18 @@ export function renderLanding(container, router) {
 
     <!-- Main Content -->
     <main class="landing-main">
-      <!-- Editorial Hero Block -->
-      <section class="editorial-hero">
-        <div class="lab-stamp">LAB N° 01 / INSTANT CONTACT ROLL</div>
-        <h1 class="editorial-headline">
+      <!-- Minimal Hero Headline -->
+      <section class="landing-hero">
+        <h1 class="landing-headline">
           ${COPY.taglineHead}<br>
           <span id="cycle-word" class="accent-word cycle-word">${COPY.cycleWords[0]}</span>
         </h1>
-        <p class="editorial-subtext">
-          Aesthetic radar, personality archetype, and unfiltered roast ratings developed from public Instagram grids.
-        </p>
       </section>
 
-      <!-- Exposure Controller Panel (Unified Photo-Lab Controls) -->
-      <section class="photo-lab-panel">
+      <!-- Clean Focused Input Card -->
+      <section class="scan-card">
         <!-- Handle Input Pill with fixed @ -->
-        <div class="control-group">
-          <label class="control-label" for="handle-input">TARGET GRID</label>
+        <div>
           <div id="input-pill" class="input-pill">
             <span class="input-prefix">@</span>
             <input
@@ -72,29 +66,20 @@ export function renderLanding(container, router) {
         </div>
 
         <!-- Tone Chips -->
-        <div class="control-group">
-          <div class="control-label-row">
-            <span class="control-label">DEVELOPER CHEMISTRY (TONE)</span>
-          </div>
-          <div class="tone-group" role="radiogroup" aria-label="Tone">
-            <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
-              <span>😇</span> Soft <span class="tone-badge">GR.1</span>
-            </button>
-            <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
-              <span>🌶️</span> Medium <span class="tone-badge">GR.3</span>
-            </button>
-            <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
-              <span>🔥</span> Unhinged <span class="tone-badge">GR.5</span>
-            </button>
-          </div>
+        <div class="tone-group" role="radiogroup" aria-label="Tone">
+          <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
+            <span>😇</span> Soft
+          </button>
+          <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
+            <span>🌶️</span> Medium
+          </button>
+          <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
+            <span>🔥</span> Unhinged
+          </button>
         </div>
 
         <!-- Depth Switch -->
-        <div class="depth-control-editorial">
-          <div class="depth-labels">
-            <span class="control-label">EXPOSURE DEPTH</span>
-            <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '100 posts · Deep scan' : '24 posts · ~15s roll'}</span>
-          </div>
+        <div class="depth-row">
           <div class="depth-toggle-wrapper">
             <span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
             <div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0">
@@ -102,42 +87,23 @@ export function renderLanding(container, router) {
             </div>
             <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Full</span>
           </div>
+          <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '100 posts · Deep scan' : '24 posts · ~15s'}</span>
         </div>
 
         <!-- Develop It Primary Action -->
-        <button id="develop-btn" class="editorial-develop-btn spring-press">
-          <span>⚡ <span class="btn-label">${COPY.developBtn}</span></span>
+        <button id="develop-btn" class="develop-btn spring-press">
+          <span class="btn-label">${COPY.developBtn}</span>
           <span class="btn-arrow">→</span>
         </button>
       </section>
 
-      <!-- Feature Highlights / What Gets Developed (Eliminating dead space!) -->
-      <section class="lab-features-row">
-        <div class="lab-feature-card">
-          <div class="feature-stamp">01 / RADAR</div>
-          <div class="feature-title">Aesthetic Fingerprint</div>
-          <div class="feature-desc">5-axis radar measuring consistency, curated aesthetic, & vibes.</div>
-        </div>
-        <div class="lab-feature-card">
-          <div class="feature-stamp">02 / ROAST</div>
-          <div class="feature-title">AI Persona Critique</div>
-          <div class="feature-desc">Uncensored commentary or loving hype tailored to your habits.</div>
-        </div>
-        <div class="lab-feature-card">
-          <div class="feature-stamp">03 / ROLL</div>
-          <div class="feature-title">9-Frame Story</div>
-          <div class="feature-desc">Archived shareable contact sheet with awards and plot twists.</div>
-        </div>
-      </section>
-
-      <!-- Rolls Shelf (Contact Sheet Preview Cards) -->
+      <!-- Rolls Shelf (Past Rolls / Demos) -->
       <section class="shelf-section">
         <div class="shelf-header-row">
-          <div id="shelf-title" class="shelf-title">${COPY.yourRolls}</div>
-          <span class="shelf-hint">CLICK TO PREVIEW</span>
+          <span id="shelf-title" class="shelf-title">${COPY.yourRolls}</span>
         </div>
-        <div id="rolls-shelf" class="rolls-shelf editorial-shelf">
-          <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono)">Loading darkroom files...</span>
+        <div id="rolls-shelf" class="rolls-shelf">
+          <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono)">Loading...</span>
         </div>
       </section>
     </main>
@@ -145,7 +111,7 @@ export function renderLanding(container, router) {
     <!-- Footer Line -->
     <footer class="landing-footer">
       <span>${COPY.publicInfoNotice}</span>
-      <button id="privacy-link" class="footer-link" aria-label="View privacy information">Privacy (i)</button>
+      <button id="privacy-link" class="footer-link" aria-label="View privacy information">Privacy</button>
     </footer>
   `;
 
