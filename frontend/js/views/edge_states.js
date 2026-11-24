@@ -10,13 +10,13 @@ export const EDGE_STATES = {
   PROFILE_NOT_FOUND: {
     headline: 'No such account.',
     primary: 'Try another',
-    quiet: 'Try a demo',
+    quiet: null,
     action: (router) => router.navigate('/'),
   },
   PROFILE_PRIVATE: {
     headline: "Locked account. We don't peek.",
     primary: 'Try a public one',
-    quiet: 'Try a demo',
+    quiet: null,
     action: (router) => router.navigate('/'),
   },
   RATE_LIMITED: {
@@ -28,19 +28,19 @@ export const EDGE_STATES = {
   DAILY_LIMIT_REACHED: {
     headline: "That's today's rolls. Back at midnight.",
     primary: 'See past rolls',
-    quiet: 'Try a demo',
+    quiet: null,
     action: (router) => router.navigate('/'),
   },
   COOLDOWN_ACTIVE: {
     headline: 'Instagram needs a breather.',
     primary: 'Open a past roll',
-    quiet: 'See a demo',
+    quiet: null,
     action: (router) => router.navigate('/'),
   },
   NO_DATA: {
     headline: 'Nothing to read yet.',
     primary: 'Try another',
-    quiet: 'Try a demo',
+    quiet: null,
     action: (router) => router.navigate('/'),
   },
   COLLECTION_FAILED: {

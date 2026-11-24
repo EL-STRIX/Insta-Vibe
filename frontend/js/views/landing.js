@@ -97,14 +97,12 @@ export function renderLanding(container, router) {
         </div>
       </section>
 
-      <!-- Rolls Shelf (Past Rolls / Demos) -->
-      <section class="shelf-section">
+      <!-- Rolls Shelf (Past Rolls) -->
+      <section id="shelf-section" class="shelf-section" style="display: none;">
         <div class="shelf-header-row">
-          <span id="shelf-title" class="shelf-title">SAMPLE PROFILES</span>
+          <span id="shelf-title" class="shelf-title">RECENT ANALYSES</span>
         </div>
-        <div id="rolls-shelf" class="rolls-shelf">
-          <span class="shelf-loading">Loading samples...</span>
-        </div>
+        <div id="rolls-shelf" class="rolls-shelf"></div>
       </section>
     </main>
 
@@ -216,25 +214,6 @@ export function renderLanding(container, router) {
   const developBtn = container.querySelector('#develop-btn');
   const shutterFlash = container.querySelector('#shutter-flash');
 
-  const DEMO_ARCHETYPES = {
-    business_account: { name: 'Main Character', key: 'main_character' },
-    cozy_corner: { name: 'Aesthetic Overthinker', key: 'aesthetic_overthinker' },
-    cringe_king: { name: 'Chaos Gremlin', key: 'chaos_gremlin' },
-    emoji_heavy: { name: 'One-Emoji Philosopher', key: 'one_emoji_philosopher' },
-    empty_bio: { name: 'Mystery Box', key: 'mystery_box' },
-    hidden_likes: { name: 'Lurker with Receipts', key: 'lurker_with_receipts' },
-    injection_user: { name: 'Chaos Gremlin', key: 'chaos_gremlin' },
-    large_account: { name: 'Consistency Machine', key: 'consistency_machine' },
-    luna_frames: { name: 'Photo Dump Poet', key: 'photo_dump_poet' },
-    meme_page: { name: 'Chaos Gremlin', key: 'chaos_gremlin' },
-    minor_account: { name: 'Reel Addict', key: 'reel_addict' },
-    multilingual: { name: 'Caption Novelist', key: 'caption_novelist' },
-    no_captions: { name: 'One-Emoji Philosopher', key: 'one_emoji_philosopher' },
-    pixel_craft: { name: 'Aesthetic Overthinker', key: 'aesthetic_overthinker' },
-    private_user: { name: 'Mystery Box', key: 'mystery_box' },
-    tiny_sample: { name: 'Wholesome Menace', key: 'wholesome_menace' },
-  };
-
   async function submitForm() {
     if (inFlight) return;
 
@@ -290,8 +269,9 @@ export function renderLanding(container, router) {
   developBtn.addEventListener('click', submitForm);
 
   // ---------------------------------------------------------------------------
-  // Load Rolls Shelf (History from GET /vibes or Demos from GET /meta)
+  // Load Rolls Shelf (Recent analyses from GET /vibes)
   // ---------------------------------------------------------------------------
+  const shelfSection = container.querySelector('#shelf-section');
   const shelfTitle = container.querySelector('#shelf-title');
   const rollsShelf = container.querySelector('#rolls-shelf');
 
@@ -301,37 +281,30 @@ export function renderLanding(container, router) {
       const vibes = history?.vibes || [];
 
       if (vibes.length > 0) {
+        shelfSection.style.display = 'block';
         shelfTitle.textContent = 'RECENT ANALYSES';
-        renderShelfItems(vibes, false);
+        renderShelfItems(vibes.slice(0, 8));
       } else {
-        // Empty state: load demo rolls from meta
-        const meta = await api.getMeta();
-        const rawDemos = meta?.demo_profiles || [];
-        const demos = rawDemos.slice(0, 8);
-        shelfTitle.textContent = 'SAMPLE PROFILES';
-        renderShelfItems(demos, true);
+        shelfSection.style.display = 'none';
       }
     } catch {
-      // Fallback on offline/empty
-      shelfTitle.textContent = 'SAMPLE PROFILES';
-      rollsShelf.innerHTML = `<span class="shelf-loading">No rolls yet.</span>`;
+      shelfSection.style.display = 'none';
     }
   }
 
-  function renderShelfItems(items, isDemo) {
+  function renderShelfItems(items) {
     rollsShelf.innerHTML = '';
-    items.forEach((item, idx) => {
-      const username = isDemo ? (typeof item === 'string' ? item : item.username || 'demo') : item.profile?.username || 'user';
-      const vibeId = isDemo ? null : item.id;
-      const meta = DEMO_ARCHETYPES[username] || { name: 'Vibe Check', key: 'the_curator' };
-      const archetypeKey = isDemo ? meta.key : (item.report?.archetype?.key || 'the_curator');
-      const archetypeName = isDemo ? meta.name : (item.report?.archetype?.name || 'Vibe Check');
+    items.forEach((item) => {
+      const username = item.profile?.username || 'user';
+      const vibeId = item.id;
+      const archetypeKey = item.report?.archetype?.key || 'the_curator';
+      const archetypeName = item.report?.archetype?.name || 'Vibe Check';
 
       const card = document.createElement('div');
       card.className = 'contact-card spring-press';
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `${isDemo ? 'Analyze sample for' : 'View report for'} @${username}`);
+      card.setAttribute('aria-label', `View report for @${username}`);
 
       const gradient = getAuraGradient(archetypeKey);
 
@@ -345,10 +318,7 @@ export function renderLanding(container, router) {
 
       card.addEventListener('click', () => {
         haptics.tap();
-        if (isDemo) {
-          handleInput.value = username;
-          submitForm();
-        } else if (vibeId) {
+        if (vibeId) {
           router.navigate(`/vibe/${vibeId}`);
         }
       });
