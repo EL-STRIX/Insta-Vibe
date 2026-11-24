@@ -302,10 +302,10 @@ export function renderLanding(container, router) {
   function renderShelfItems(items, isDemo) {
     rollsShelf.innerHTML = '';
     items.forEach((item) => {
-      const username = isDemo ? item.username : item.profile?.username || 'user';
+      const username = isDemo ? (typeof item === 'string' ? item : item.username || 'demo') : item.profile?.username || 'user';
       const initial = (username[0] || 'U').toUpperCase();
       const vibeId = isDemo ? null : item.id;
-      const archetypeKey = isDemo ? item.archetype_key : item.report?.archetype?.key;
+      const archetypeKey = isDemo ? (item.archetype_key || 'the_curator') : item.report?.archetype?.key;
 
       const itemEl = document.createElement('div');
       itemEl.className = 'roll-item spring-press';

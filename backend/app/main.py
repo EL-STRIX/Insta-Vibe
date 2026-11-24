@@ -205,6 +205,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
 
     api_v1_router = APIRouter(prefix="/api/v1")
+    api_v1_router.include_router(health_router)
     api_v1_router.include_router(vibes_router)
     api_v1_router.include_router(meta_router)
     api_v1_router.include_router(media_router)
@@ -216,11 +217,16 @@ def create_app() -> FastAPI:
     app.include_router(media_router)
 
     # Static file serving for Frontend (TRD §3, §10)
-    frontend_dir = Path("frontend")
+    root_dir = Path(__file__).resolve().parent.parent.parent
+    frontend_dir = root_dir / "frontend"
+    if not frontend_dir.exists():
+        frontend_dir = Path("frontend").resolve()
+
     if frontend_dir.exists():
-        app.mount("/static", StaticFiles(directory="frontend"), name="static")
+        app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")
 
         @app.get("/")
+        @app.get("/index.html")
         def serve_index() -> Response:
             index_file = frontend_dir / "index.html"
             if index_file.exists():
@@ -228,6 +234,10 @@ def create_app() -> FastAPI:
 
                 return FileResponse(index_file)
             return JSONResponse({"status": "ok", "app": "InstaVibe"})
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)
 
     return app
 
