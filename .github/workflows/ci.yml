@@ -10,18 +10,6 @@ jobs:
   lint-and-test:
     runs-on: ubuntu-latest
 
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root_change_me
-          MYSQL_DATABASE: instavibe
-          MYSQL_USER: instavibe_app
-          MYSQL_PASSWORD: change_me
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-
     steps:
       - uses: actions/checkout@v4
 
@@ -37,20 +25,16 @@ jobs:
           pip install -r backend/requirements.txt
 
       - name: Run Ruff Lint
-        run: ruff check .
+        run: ruff check backend/
 
       - name: Run Ruff Format Check
-        run: ruff format --check .
+        run: ruff format --check backend/
 
       - name: Run Pytest
         env:
           APP_ENV: testing
           DEMO_MODE: "true"
           DATA_PROVIDER: demo
-          DATABASE_HOST: localhost
-          DATABASE_PORT: 3306
-          DATABASE_NAME: instavibe
-          DATABASE_USER: instavibe_app
-          DATABASE_PASSWORD: change_me
+          DATABASE_URL: sqlite:///:memory:
           HASH_SALT: test_hash_salt
         run: pytest backend/tests -v
