@@ -15,6 +15,8 @@ export const AURA_PALETTE = {
   wholesome_menace: { from: '#FFE066', to: '#FF8FA3' },
 };
 
+export const AURA_MAP = AURA_PALETTE;
+
 export function getAuraGradient(archetypeKey) {
   const aura = AURA_PALETTE[archetypeKey] || { from: '#7C5CFF', to: '#FF8AD8' };
   return `linear-gradient(135deg, ${aura.from}, ${aura.to})`;
