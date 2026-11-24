@@ -4,8 +4,6 @@ import { api } from '../api.js';
 import { COPY } from '../copy.js';
 import { haptics, sound, announceLiveRegion } from '../a11y.js';
 import { settingsManager } from '../settings.js';
-import { GuessGame } from '../guess.js';
-import { runConfetti } from '../components/confetti.js';
 import { renderEdgeState } from './edge_states.js';
 
 const ORDERED_STAGES = [
@@ -17,6 +15,20 @@ const ORDERED_STAGES = [
   'statistics',
   'ai_analysis',
 ];
+
+const STAGE_ORDER_MAP = {
+  resolve_profile: 1,
+  resolving: 1,
+  collect_posts: 2,
+  collect_comments: 3,
+  collect_tagged: 4,
+  statistics: 5,
+  derive: 5,
+  ai_analysis: 6,
+  finalize: 6,
+  analysis_complete: 7,
+  completed: 7,
+};
 
 // Blur levels in px from stage 0 (unresolved) to 7 (completed)
 const BLUR_STEPS = [24, 18, 14, 10, 6, 3, 1, 0];
@@ -30,16 +42,22 @@ export function renderScan(container, router, vibeId) {
   let pollCount = 0;
   const maxPolls = 60; // 60 polls maximum (~2-3 minutes) before long-wait state
 
-  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isReducedMotion = settingsManager.isReducedMotion();
 
-  // Render initial layout fitting mobile frame
+  // Ensure any leftover canvas from previous runs is cleaned
+  const existingConfetti = document.getElementById('confetti-canvas');
+  if (existingConfetti && existingConfetti.parentNode) {
+    existingConfetti.parentNode.removeChild(existingConfetti);
+  }
+
+  // Render centered, clean layout without guess card or particle distraction
   container.innerHTML = `
     <header class="app-header">
-      <button id="btn-scan-back" class="theme-pill-btn" aria-label="Cancel and return">← Back</button>
-      <button id="btn-scan-skip" class="theme-pill-btn" style="display:none; color:var(--acid);" aria-label="Skip waiting">Skip ▸</button>
+      <button id="btn-scan-back" class="theme-pill-btn spring-press" aria-label="Cancel and return">← Back</button>
+      <button id="btn-scan-skip" class="theme-pill-btn spring-press" style="display:none; color:var(--acid);" aria-label="Skip waiting">Skip ▸</button>
     </header>
 
-    <main style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:10px 20px 24px; text-align:center;">
+    <main style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:24px 20px; text-align:center; max-width:480px; margin:auto;">
       <!-- Developing Photo Frame (Sharpening photo, never backward) -->
       <div id="developing-frame" class="developing-frame">
         <div id="developing-initial" class="developing-initial">?</div>
@@ -47,28 +65,25 @@ export function renderScan(container, router, vibeId) {
       </div>
 
       <!-- Handle & Stage Info -->
-      <div style="display:flex; flex-direction:column; align-items:center; gap:8px; width:100%;">
-        <div id="scan-handle" class="mono" style="font-size:16px; color:var(--ink); font-weight:600;">@...</div>
-        <div id="scan-stage-line" style="font-size:18px; color:var(--muted); min-height:26px;">Locating the grid...</div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
+        <div id="scan-handle" class="mono" style="font-size:18px; color:var(--ink); font-weight:700;">@...</div>
+        <div id="scan-stage-line" style="font-size:16px; color:var(--muted-light); min-height:24px;">Locating the grid...</div>
 
         <!-- Stage dots & Mono counter (only discrete stages, no ratio calculations) -->
         <div style="display:flex; align-items:center; gap:16px; margin-top:8px;">
           <div id="stage-dots" class="stage-dots-group" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="7">
             ${ORDERED_STAGES.map((s, idx) => `<div class="stage-dot ${idx === 0 ? 'running' : ''}" data-stage="${s}"></div>`).join('')}
           </div>
-          <span id="stage-counter" class="mono" style="font-size:13px; color:var(--stamp);">1 / 7</span>
+          <span id="stage-counter" class="mono" style="font-size:13px; color:var(--stamp); font-weight:600;">1 / 7</span>
         </div>
       </div>
 
-      <!-- Guess Game Slot (local only) -->
-      <div id="guess-game-slot" style="width:100%; min-height:160px;"></div>
-
       <!-- Long wait helper (shown if polling exceeds max duration) -->
-      <div id="long-wait-card" style="display:none; font-size:13px; color:var(--muted); font-family:var(--font-mono);">
-        Taking longer than usual.
-        <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
-          <button id="btn-retry-poll" class="theme-pill-btn">Retry</button>
-          <button id="btn-abort-poll" class="theme-pill-btn">Back</button>
+      <div id="long-wait-card" style="display:none; font-size:13px; color:var(--muted-light); font-family:var(--font-mono); margin-top:12px;">
+        Taking a little longer than usual.
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+          <button id="btn-retry-poll" class="theme-pill-btn spring-press">Retry</button>
+          <button id="btn-abort-poll" class="theme-pill-btn spring-press">Back</button>
         </div>
       </div>
     </main>
@@ -82,14 +97,9 @@ export function renderScan(container, router, vibeId) {
   const stageDots = container.querySelectorAll('.stage-dot');
   const devImg = container.querySelector('#developing-img');
   const devInitial = container.querySelector('#developing-initial');
-  const guessSlot = container.querySelector('#guess-game-slot');
   const longWaitCard = container.querySelector('#long-wait-card');
   const retryPollBtn = container.querySelector('#btn-retry-poll');
   const abortPollBtn = container.querySelector('#btn-abort-poll');
-
-  // Initialize local guess game
-  const guessGame = new GuessGame(vibeId);
-  guessGame.render(guessSlot);
 
   backBtn.addEventListener('click', () => {
     stopPolling();
@@ -97,7 +107,11 @@ export function renderScan(container, router, vibeId) {
   });
 
   skipBtn.addEventListener('click', () => {
-    // Jump to vibe result directly if ready, or toast
+    router.navigate(`/vibe/${vibeId}`);
+  });
+
+  if (retryPollBtn) retryPollBtn.addEventListener('click', () => pollCycle());
+  if (abortPollBtn) abortPollBtn.addEventListener('click', () => router.navigate('/'));
     router.navigate(`/vibe/${vibeId}`);
   });
 
@@ -196,8 +210,11 @@ export function renderScan(container, router, vibeId) {
 
     // Determine current active stage index
     const activeStageKey = vibeData.stage || 'resolve_profile';
-    const foundIdx = ORDERED_STAGES.indexOf(activeStageKey);
-    const activeIdx = foundIdx !== -1 ? foundIdx : 0;
+    let stepNum = STAGE_ORDER_MAP[activeStageKey] || 1;
+    if (vibeData.status === 'completed' || vibeData.status === 'partial') {
+      stepNum = 7;
+    }
+    const activeIdx = Math.max(0, Math.min(stepNum - 1, 6));
 
     // Stage progression is strictly monotonic (NEVER BACKWARD)
     if (activeIdx > maxStageReached) {
@@ -236,14 +253,8 @@ export function renderScan(container, router, vibeId) {
   function handleSuccess(vibeData) {
     haptics.success();
     sound.chime();
-    // Confetti runs on completed only (not on partial per UI/UX §7.1, disabled under reduced motion)
-    if (vibeData.status === 'completed' && !settingsManager.isReducedMotion()) {
-      runConfetti(1600);
-    }
-    // Eject transition into Frame 1 Result
-    setTimeout(() => {
-      router.navigate(`/vibe/${vibeId}`);
-    }, 800);
+    // Direct transition to Frame 1 / Dossier Result without delays or confetti
+    router.navigate(`/vibe/${vibeId}`);
   }
 
   // Start polling cycle
@@ -253,6 +264,8 @@ export function renderScan(container, router, vibeId) {
     destroy: () => {
       stopPolling();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      const c = document.getElementById('confetti-canvas');
+      if (c && c.parentNode) c.parentNode.removeChild(c);
     },
   };
 }
