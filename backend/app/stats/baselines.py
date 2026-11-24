@@ -43,9 +43,7 @@ def get_rating_label(overall_score: int) -> str:
     return "Minimal"
 
 
-def calculate_baseline_category_scores(
-    facts: dict[str, Any], radar: RadarScores
-) -> dict[str, float]:
+def calculate_baseline_category_scores(facts: dict[str, Any], radar: RadarScores) -> dict[str, int]:
     """Calculate the seven baseline category scores [0, 100] deterministically."""
     size_band = get_size_band(facts.get("follower_count"))
 
@@ -98,13 +96,13 @@ def calculate_baseline_category_scores(
     branding_score = weighted_sum([(br_c1, 0.50), (br_c2, 0.50)]) or 50.0
 
     return {
-        "bio": round(clamp(bio_score, 0.0, 100.0), 1),
-        "content": round(clamp(content_score, 0.0, 100.0), 1),
-        "consistency": round(clamp(consistency_score, 0.0, 100.0), 1),
-        "engagement": round(clamp(engagement_score, 0.0, 100.0), 1),
-        "hashtags": round(clamp(hashtags_score, 0.0, 100.0), 1),
-        "audience_interaction": round(clamp(audience_score, 0.0, 100.0), 1),
-        "branding": round(clamp(branding_score, 0.0, 100.0), 1),
+        "bio": int(round(clamp(bio_score, 0.0, 100.0))),
+        "content": int(round(clamp(content_score, 0.0, 100.0))),
+        "consistency": int(round(clamp(consistency_score, 0.0, 100.0))),
+        "engagement": int(round(clamp(engagement_score, 0.0, 100.0))),
+        "hashtags": int(round(clamp(hashtags_score, 0.0, 100.0))),
+        "audience_interaction": int(round(clamp(audience_score, 0.0, 100.0))),
+        "branding": int(round(clamp(branding_score, 0.0, 100.0))),
     }
 
 
