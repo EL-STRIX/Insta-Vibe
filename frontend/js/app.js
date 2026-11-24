@@ -5,8 +5,12 @@ import { renderLanding } from './views/landing.js';
 import { renderScan } from './views/scan.js';
 import { renderVibe } from './views/vibe.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrap() {
   const appContainer = document.getElementById('app');
+  if (!appContainer) {
+    console.error('InstaVibe: #app container element not found');
+    return;
+  }
 
   const routes = {
     '/': () => renderLanding(appContainer, router),
@@ -16,4 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const router = new Router(routes);
   router.init();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
+}

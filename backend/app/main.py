@@ -237,7 +237,7 @@ def create_app() -> FastAPI:
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> Response:
-        return Response(status_code=204)
+        return Response(content=b"", media_type="image/x-icon", status_code=200)
 
     return app
 
