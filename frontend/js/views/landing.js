@@ -1,4 +1,4 @@
-// InstaVibe — Landing View (`#/`) — UI/UX v2.1 §6
+// InstaVibe — Landing View (`#/`) — Modern Minimalist & Fully Responsive
 
 import { COPY } from '../copy.js';
 import { TONES, DEPTHS } from '../constants.js';
@@ -15,7 +15,7 @@ export function renderLanding(container, router) {
   let inFlight = false;
   let cycleInterval = null;
 
-  // Root view layout fitting 390x700 without scroll (UI/UX §6)
+  // Ultra-clean, responsive, non-"AI-slop" layout
   container.innerHTML = `
     <!-- Shutter flash element -->
     <div id="shutter-flash" class="shutter-flash"></div>
@@ -38,17 +38,16 @@ export function renderLanding(container, router) {
     <main class="landing-main">
       <!-- Minimal Hero Headline -->
       <section class="landing-hero">
-        <h1 class="landing-headline">
-          ${COPY.taglineHead}<br>
-          <span id="cycle-word" class="accent-word cycle-word">${COPY.cycleWords[0]}</span>
-        </h1>
+        <h1 class="landing-headline">Instagram vibe check.</h1>
+        <p class="landing-subhead">Visual aesthetic, tone breakdown, and aura benchmarking for any public profile.</p>
+        <span id="cycle-word" class="sr-only">${COPY.cycleWords[0]}</span>
       </section>
 
-      <!-- Clean Focused Input Card -->
+      <!-- Clean Command Card -->
       <section class="scan-card">
-        <!-- Handle Input Pill with fixed @ -->
-        <div>
-          <div id="input-pill" class="input-pill">
+        <!-- Integrated Search Bar -->
+        <div id="input-pill" class="search-bar">
+          <div class="search-input-wrapper">
             <span class="input-prefix">@</span>
             <input
               id="handle-input"
@@ -58,81 +57,71 @@ export function renderLanding(container, router) {
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
-              placeholder="${COPY.inputPlaceholder}"
+              placeholder="username or profile link"
               aria-label="Instagram username or profile URL"
             />
           </div>
-          <div id="input-feedback" class="input-feedback" role="alert"></div>
-        </div>
-
-        <!-- Tone Chips -->
-        <div class="tone-group" role="radiogroup" aria-label="Tone">
-          <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
-            <span>😇</span> Soft
-          </button>
-          <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
-            <span>🌶️</span> Medium
-          </button>
-          <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
-            <span>🔥</span> Unhinged
+          <button id="develop-btn" class="develop-btn spring-press" aria-label="Analyze profile">
+            <span class="btn-label">Analyze</span>
+            <span class="btn-arrow">→</span>
           </button>
         </div>
+        <div id="input-feedback" class="input-feedback" role="alert"></div>
 
-        <!-- Depth Switch -->
-        <div class="depth-row">
-          <div class="depth-toggle-wrapper">
-            <span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
-            <div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0">
-              <div id="depth-thumb" class="depth-pill-thumb ${selectedDepth === DEPTHS.FULL ? 'full' : ''}"></div>
-            </div>
-            <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Full</span>
+        <!-- Options Row: Segmented Tone Control & Depth Toggle -->
+        <div class="scan-options-row">
+          <!-- Tone Segmented Pills (Clean, no emojis) -->
+          <div class="tone-group" role="radiogroup" aria-label="Tone">
+            <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
+              Soft
+            </button>
+            <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
+              Medium
+            </button>
+            <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
+              Unhinged
+            </button>
           </div>
-          <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '100 posts · Deep scan' : '24 posts · ~15s'}</span>
-        </div>
 
-        <!-- Develop It Primary Action -->
-        <button id="develop-btn" class="develop-btn spring-press">
-          <span class="btn-label">${COPY.developBtn}</span>
-          <span class="btn-arrow">→</span>
-        </button>
+          <!-- Depth Switch -->
+          <div class="depth-row">
+            <div class="depth-toggle-wrapper">
+              <span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
+              <div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0" title="Toggle scan depth">
+                <div id="depth-thumb" class="depth-pill-thumb ${selectedDepth === DEPTHS.FULL ? 'full' : ''}"></div>
+              </div>
+              <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Deep</span>
+            </div>
+            <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '100 posts' : '24 posts'}</span>
+          </div>
+        </div>
       </section>
 
       <!-- Rolls Shelf (Past Rolls / Demos) -->
       <section class="shelf-section">
         <div class="shelf-header-row">
-          <span id="shelf-title" class="shelf-title">${COPY.yourRolls}</span>
+          <span id="shelf-title" class="shelf-title">SAMPLE PROFILES</span>
         </div>
         <div id="rolls-shelf" class="rolls-shelf">
-          <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono)">Loading...</span>
+          <span class="shelf-loading">Loading samples...</span>
         </div>
       </section>
     </main>
 
     <!-- Footer Line -->
     <footer class="landing-footer">
-      <span>${COPY.publicInfoNotice}</span>
+      <span>Public profiles only · No login needed</span>
       <button id="privacy-link" class="footer-link" aria-label="View privacy information">Privacy</button>
     </footer>
   `;
 
   // ---------------------------------------------------------------------------
-  // Headline Word Cycling (stops under reduced motion or when input is focused)
+  // Subtitle/Cycle word helper
   // ---------------------------------------------------------------------------
   const cycleEl = container.querySelector('#cycle-word');
   const handleInput = container.querySelector('#handle-input');
   const inputPill = container.querySelector('#input-pill');
   const feedbackEl = container.querySelector('#input-feedback');
-  let cycleIdx = 0;
-
-  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!isReducedMotion) {
-    cycleInterval = setInterval(() => {
-      if (document.activeElement !== handleInput) {
-        cycleIdx = (cycleIdx + 1) % COPY.cycleWords.length;
-        if (cycleEl) cycleEl.textContent = COPY.cycleWords[cycleIdx];
-      }
-    }, 2800);
-  }
 
   // ---------------------------------------------------------------------------
   // Tone Chips Handling
@@ -167,13 +156,13 @@ export function renderLanding(container, router) {
       depthThumb.classList.add('full');
       depthFullLabel.classList.add('active');
       depthQuickLabel.classList.remove('active');
-      depthHelper.textContent = 'Slower. Deeper.';
+      depthHelper.textContent = '100 posts';
       depthTrack.setAttribute('aria-checked', 'true');
     } else {
       depthThumb.classList.remove('full');
       depthQuickLabel.classList.add('active');
       depthFullLabel.classList.remove('active');
-      depthHelper.textContent = '';
+      depthHelper.textContent = '24 posts';
       depthTrack.setAttribute('aria-checked', 'false');
     }
   }
@@ -222,7 +211,7 @@ export function renderLanding(container, router) {
   });
 
   // ---------------------------------------------------------------------------
-  // Submit Action ("Develop It")
+  // Submit Action ("Analyze")
   // ---------------------------------------------------------------------------
   const developBtn = container.querySelector('#develop-btn');
   const shutterFlash = container.querySelector('#shutter-flash');
@@ -262,8 +251,7 @@ export function renderLanding(container, router) {
     inFlight = true;
     developBtn.disabled = true;
     const btnLabel = developBtn.querySelector('.btn-label');
-    if (btnLabel) btnLabel.textContent = COPY.developingBtn;
-    else developBtn.textContent = COPY.developingBtn;
+    if (btnLabel) btnLabel.textContent = 'Analyzing...';
     haptics.tap();
     sound.shutter();
 
@@ -295,8 +283,7 @@ export function renderLanding(container, router) {
     } finally {
       inFlight = false;
       developBtn.disabled = false;
-      if (btnLabel) btnLabel.textContent = COPY.developBtn;
-      else developBtn.textContent = COPY.developBtn;
+      if (btnLabel) btnLabel.textContent = 'Analyze';
     }
   }
 
@@ -314,19 +301,20 @@ export function renderLanding(container, router) {
       const vibes = history?.vibes || [];
 
       if (vibes.length > 0) {
-        shelfTitle.textContent = COPY.yourRolls;
+        shelfTitle.textContent = 'RECENT ANALYSES';
         renderShelfItems(vibes, false);
       } else {
         // Empty state: load demo rolls from meta
         const meta = await api.getMeta();
-        const demos = meta?.demo_profiles || [];
-        shelfTitle.textContent = COPY.tryDemo;
+        const rawDemos = meta?.demo_profiles || [];
+        const demos = rawDemos.slice(0, 8);
+        shelfTitle.textContent = 'SAMPLE PROFILES';
         renderShelfItems(demos, true);
       }
     } catch {
       // Fallback on offline/empty
-      shelfTitle.textContent = COPY.tryDemo;
-      rollsShelf.innerHTML = `<span style="font-size:12px; color:var(--muted); font-family:var(--font-mono)">No rolls yet.</span>`;
+      shelfTitle.textContent = 'SAMPLE PROFILES';
+      rollsShelf.innerHTML = `<span class="shelf-loading">No rolls yet.</span>`;
     }
   }
 
@@ -343,18 +331,16 @@ export function renderLanding(container, router) {
       card.className = 'contact-card spring-press';
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `${isDemo ? 'Develop demo roll for' : 'View roll for'} @${username}`);
+      card.setAttribute('aria-label', `${isDemo ? 'Analyze sample for' : 'View report for'} @${username}`);
 
-      const frameNum = String(idx + 1).padStart(2, '0');
       const gradient = getAuraGradient(archetypeKey);
 
       card.innerHTML = `
         <div class="contact-card-top">
-          <span class="contact-card-num">EXP ${frameNum}</span>
           <span class="contact-card-dot" style="background:${gradient};"></span>
+          <span class="contact-card-badge">${archetypeName}</span>
         </div>
         <div class="contact-card-handle">@${username}</div>
-        <div class="contact-card-badge">${archetypeName}</div>
       `;
 
       card.addEventListener('click', () => {

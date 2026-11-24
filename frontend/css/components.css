@@ -88,232 +88,95 @@
 }
 
 /* -------------------------------------------------------------------------
- * Handle Input Pill
+ * Search & Command Bar (Linear / Raycast Style)
  * ------------------------------------------------------------------------- */
-.input-pill {
+.search-bar, .input-pill {
   width: 100%;
-  height: 52px;
-  background-color: var(--surface);
+  min-height: 52px;
+  background-color: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: var(--radius-full);
+  border-radius: 12px;
   display: flex;
   align-items: center;
-  padding: 0 18px;
+  padding: 4px 6px 4px 16px;
+  gap: 10px;
+  transition: border-color var(--duration-state) var(--ease-out), box-shadow var(--duration-state) var(--ease-out);
+}
+
+.search-input-wrapper {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  transition: border-color var(--duration-state) var(--ease-out);
+  flex: 1;
+  min-width: 0;
 }
-.input-pill:focus-within {
-  border-color: var(--acid);
+
+.search-bar:focus-within, .input-pill:focus-within {
+  border-color: var(--line-focus);
+  box-shadow: 0 0 0 1px var(--line-focus);
 }
-.input-pill.error {
+
+.search-bar.error, .input-pill.error {
   border-color: var(--safelight);
 }
 
 .input-prefix {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 500;
+  user-select: none;
 }
 
 .handle-field {
   flex: 1;
+  min-width: 0;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
 }
+
 .handle-field::placeholder {
   color: var(--muted);
+  opacity: 0.8;
 }
 
 .input-feedback {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--safelight);
-  min-height: 18px;
-  padding: 4px 18px 0;
+  min-height: 16px;
+  padding: 2px 4px 0;
   font-family: var(--font-body);
 }
 
 /* -------------------------------------------------------------------------
- * Tone Chips (Wholesome, Medium, Unhinged)
+ * Analyze Action Button (Inline in Search Bar)
  * ------------------------------------------------------------------------- */
-.tone-group {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-}
-
-.tone-chip {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  border-radius: var(--radius-full);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-  padding: 0 4px;
-  white-space: nowrap;
-  transition: all var(--duration-state) var(--ease-out);
-}
-.tone-chip:hover {
-  color: var(--ink);
-}
-.tone-chip.active {
-  background: var(--line);
-  border-color: var(--ink);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* -------------------------------------------------------------------------
- * Depth Switch (Quick / Full)
- * ------------------------------------------------------------------------- */
-.depth-control {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 6px;
-}
-
-.depth-toggle-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.depth-option {
-  cursor: pointer;
-  transition: color var(--duration-state);
-}
-.depth-option.active {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.depth-pill-track {
-  width: 44px;
-  height: 24px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-full);
-  position: relative;
-  cursor: pointer;
-}
-.depth-pill-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ink);
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  transition: transform var(--duration-slide) var(--ease-spring);
-}
-.depth-pill-thumb.full {
-  transform: translateX(20px);
-}
-
-.depth-helper {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--stamp);
-}
-
-/* -------------------------------------------------------------------------
- * Minimalist Responsive Layout (Phone to Desktop)
- * ------------------------------------------------------------------------- */
-.landing-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  width: 100%;
-  max-width: 540px;
-  margin: 0 auto;
-}
-
-@media (min-width: 768px) {
-  .landing-main {
-    max-width: 620px;
-    gap: 32px;
-  }
-}
-
-.landing-hero {
-  text-align: center;
-  width: 100%;
-}
-
-.landing-headline {
-  font-size: clamp(38px, 7vw, 54px);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.scan-card {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.22);
-}
-
-@media (min-width: 640px) {
-  .scan-card {
-    padding: 24px;
-  }
-}
-
-.depth-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 4px;
-}
-
-.depth-spec {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .develop-btn {
-  width: 100%;
-  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
   background-color: var(--ink);
   color: var(--bg);
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
   font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: transform var(--duration-press) var(--ease-spring), opacity var(--duration-state), box-shadow 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity var(--duration-state), transform var(--duration-press) var(--ease-spring);
 }
 
 .develop-btn:hover {
-  box-shadow: 0 0 24px rgba(244, 241, 234, 0.22);
+  opacity: 0.92;
 }
 
 .develop-btn:active {
@@ -328,20 +191,197 @@
 
 .btn-arrow {
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 16px;
   transition: transform 0.2s var(--ease-spring);
 }
 
 .develop-btn:hover .btn-arrow {
-  transform: translateX(4px);
+  transform: translateX(3px);
 }
 
-/* Shelf Section (Responsive Grid on Desktop, Horizontal Scroll on Mobile) */
-.shelf-section {
+/* -------------------------------------------------------------------------
+ * Minimalist Responsive Layout (Phone to Desktop)
+ * ------------------------------------------------------------------------- */
+.landing-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 620px;
+  min-width: 0;
+  overflow-x: hidden;
+  margin: 0 auto;
+}
+
+.landing-hero {
+  text-align: center;
   width: 100%;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-headline {
+  font-size: clamp(32px, 5.5vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.landing-subhead {
+  font-size: clamp(14px, 2vw, 15px);
+  color: var(--muted);
+  max-width: 460px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.scan-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+@media (min-width: 640px) {
+  .scan-card {
+    padding: 20px;
+    border-radius: 18px;
+  }
+}
+
+.scan-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+/* -------------------------------------------------------------------------
+ * Tone Segmented Pills (Clean, Modern, No Emojis)
+ * ------------------------------------------------------------------------- */
+.tone-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.tone-chip {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--duration-state) var(--ease-out);
+}
+
+.tone-chip:hover {
+  color: var(--ink);
+}
+
+.tone-chip.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* -------------------------------------------------------------------------
+ * Depth Switch (Quick / Deep)
+ * ------------------------------------------------------------------------- */
+.depth-row {
+  display: flex;
+  align-items: center;
   gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.depth-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.depth-option {
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: color var(--duration-state);
+  padding: 2px;
+}
+
+.depth-option.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.depth-pill-track {
+  width: 36px;
+  height: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  position: relative;
+  cursor: pointer;
+}
+
+.depth-pill-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform var(--duration-slide) var(--ease-spring);
+}
+
+.depth-pill-thumb.full {
+  transform: translateX(16px);
+}
+
+.depth-spec {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-light);
+}
+
+/* -------------------------------------------------------------------------
+ * Rolls Shelf (Past Rolls / Demos - Clean Cards)
+ * ------------------------------------------------------------------------- */
+.shelf-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .shelf-header-row {
@@ -354,6 +394,7 @@
 .shelf-title {
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -363,71 +404,108 @@
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  padding-bottom: 8px;
+  padding-bottom: 4px;
   scrollbar-width: none;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
+
 .rolls-shelf::-webkit-scrollbar {
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .rolls-shelf {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
     gap: 10px;
     overflow-x: visible;
   }
 }
 
+/* -------------------------------------------------------------------------
+ * Mobile Responsive Refinements (< 520px)
+ * ------------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  .search-bar, .input-pill {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 10px;
+    min-height: auto;
+  }
+
+  .search-input-wrapper {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .develop-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .scan-options-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .tone-group {
+    width: 100%;
+    display: flex;
+  }
+
+  .tone-chip {
+    flex: 1;
+    text-align: center;
+    padding: 0 8px;
+  }
+
+  .depth-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 2px;
+  }
+}
+
 .contact-card {
-  min-width: 130px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   cursor: pointer;
   flex-shrink: 0;
+  min-width: 130px;
   transition: transform 0.15s var(--ease-spring), border-color 0.15s;
 }
 
 .contact-card:hover {
-  border-color: var(--ink);
+  border-color: var(--line-focus);
   transform: translateY(-2px);
 }
 
 .contact-card:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .contact-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-
-.contact-card-num {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--muted);
+  gap: 6px;
 }
 
 .contact-card-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-}
-
-.contact-card-handle {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 .contact-card-badge {
@@ -439,94 +517,19 @@
   text-overflow: ellipsis;
 }
 
-.landing-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 0 8px;
+.contact-card-handle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shelf-loading {
   font-size: 12px;
   color: var(--muted);
   font-family: var(--font-mono);
-  width: 100%;
-}
-
-/* -------------------------------------------------------------------------
- * Rolls Shelf (Film Strip / Sideways Shelf)
- * ------------------------------------------------------------------------- */
-.shelf-section {
-  width: 100%;
-  margin-top: auto;
-  padding-bottom: 12px;
-}
-
-.shelf-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-
-.rolls-shelf {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: none;
-}
-.rolls-shelf::-webkit-scrollbar {
-  display: none;
-}
-
-.roll-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.roll-avatar-ring {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  padding: 2px;
-  background: var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform var(--duration-press) var(--ease-spring);
-}
-.roll-item:hover .roll-avatar-ring {
-  transform: scale(1.05);
-}
-
-.roll-avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--ink);
-}
-
-.roll-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-  max-width: 58px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* -------------------------------------------------------------------------
@@ -536,18 +539,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px 20px;
-  font-size: 13px;
-  color: var(--muted);
   width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 24px 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
 }
+
 .footer-link {
   color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
   transition: color var(--duration-state);
 }
+
 .footer-link:hover {
   color: var(--ink);
 }
