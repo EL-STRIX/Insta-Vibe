@@ -9,8 +9,8 @@
   --line: #2A2A2E;
   --line-focus: rgba(255, 255, 255, 0.24);
   --ink: #F4F1EA;
-  --muted: #8E8A82;
-  --muted-light: #B5B1A8;
+  --muted: #A09C94;
+  --muted-light: #D4D0C7;
   --accent: #F4F1EA;
   --accent-ink: #0A0A0B;
   --acid: #D4FF3A;
@@ -27,7 +27,7 @@
 
   /* Radii */
   --radius-full: 9999px;
-  --radius-sheet: 24px;
+  --radius-sheet: 20px;
   --radius-card: 16px;
   --radius-input: 12px;
   --radius-sm: 8px;
@@ -59,12 +59,12 @@
   --line: #D8D2C4;
   --line-focus: rgba(0, 0, 0, 0.24);
   --ink: #141414;
-  --muted: #6B675E;
-  --muted-light: #52525B;
+  --muted: #5E5A52;
+  --muted-light: #3D3A34;
   --accent: #141414;
   --accent-ink: #FBF8F1;
-  --acid: #D4FF3A;
-  --acid-ink: #0A0A0B;
+  --acid: #2E5A0E;
+  --acid-ink: #FFFFFF;
   --safelight: #D93A1D;
   --stamp: #B85F00;
   --run: #0B7CA1;
@@ -79,12 +79,12 @@
     --line: #D8D2C4;
     --line-focus: rgba(0, 0, 0, 0.24);
     --ink: #141414;
-    --muted: #6B675E;
-    --muted-light: #52525B;
+    --muted: #5E5A52;
+    --muted-light: #3D3A34;
     --accent: #141414;
     --accent-ink: #FBF8F1;
-    --acid: #D4FF3A;
-    --acid-ink: #0A0A0B;
+    --acid: #2E5A0E;
+    --acid-ink: #FFFFFF;
     --safelight: #D93A1D;
     --stamp: #B85F00;
     --run: #0B7CA1;

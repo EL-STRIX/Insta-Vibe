@@ -49,16 +49,17 @@
 .theme-pill-btn, .settings-btn {
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: var(--radius-full);
   background: var(--surface);
   border: 1px solid var(--line);
-  color: var(--muted);
-  transition: color var(--duration-state) var(--ease-out), border-color var(--duration-state) var(--ease-out);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all var(--duration-state) var(--ease-out);
 }
 .theme-pill-btn:hover, .settings-btn:hover {
-  color: var(--ink);
-  border-color: var(--ink);
+  background: var(--surface-2);
+  border-color: var(--muted);
 }
 
 /* -------------------------------------------------------------------------
@@ -208,12 +209,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 28px;
   width: 100%;
   max-width: 620px;
   min-width: 0;
   overflow-x: hidden;
-  margin: 0 auto;
+  margin: auto;
 }
 
 .landing-hero {
@@ -563,17 +564,21 @@
 }
 
 /* -------------------------------------------------------------------------
- * Sheets (Bottom Sheet on Mobile, Modal on Desktop)
+ * Sheets & Modals (Centered Desktop & Mobile Dialog)
  * ------------------------------------------------------------------------- */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
   z-index: 5000;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-state) ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 .sheet-backdrop.active {
   opacity: 1;
@@ -581,32 +586,28 @@
 }
 
 .sheet-container {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translate(-50%, 100%);
   width: 100%;
   max-width: 480px;
   background: var(--surface);
-  border-top-left-radius: var(--radius-sheet);
-  border-top-right-radius: var(--radius-sheet);
-  border-top: 1px solid var(--line);
-  padding: 12px 24px 32px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: 24px;
   z-index: 5001;
-  transition: transform var(--duration-slide) var(--ease-out);
-  max-height: 85vh;
+  max-height: 88vh;
   overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  transform: scale(0.95) translateY(12px);
+  transition: transform var(--duration-slide) var(--ease-out), opacity var(--duration-state) ease;
+  opacity: 0;
+  margin: auto;
 }
 .sheet-backdrop.active .sheet-container {
-  transform: translate(-50%, 0);
+  transform: scale(1) translateY(0);
+  opacity: 1;
 }
 
 .sheet-handle {
-  width: 36px;
-  height: 4px;
-  background: var(--line);
-  border-radius: var(--radius-full);
-  margin: 0 auto 16px;
+  display: none;
 }
 
 .sheet-header {
@@ -619,19 +620,23 @@
 .sheet-title {
   font-size: 20px;
   font-weight: 700;
+  color: var(--ink);
 }
 
 .sheet-close-btn {
-  font-size: 20px;
-  color: var(--muted);
-  min-width: 44px;
-  min-height: 44px;
+  font-size: 18px;
+  color: var(--muted-light);
+  min-width: 36px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
 .sheet-close-btn:hover {
+  background: var(--surface-2);
   color: var(--ink);
 }
 
