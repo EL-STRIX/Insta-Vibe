@@ -140,6 +140,11 @@
   font-family: var(--font-body);
 }
 
+.handle-field:focus, .handle-field:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 .handle-field::placeholder {
   color: var(--muted);
   opacity: 0.8;
