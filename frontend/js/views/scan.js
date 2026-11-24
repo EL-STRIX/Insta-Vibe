@@ -2,7 +2,8 @@
 
 import { api } from '../api.js';
 import { COPY } from '../copy.js';
-import { haptics, announceLiveRegion } from '../a11y.js';
+import { haptics, sound, announceLiveRegion } from '../a11y.js';
+import { settingsManager } from '../settings.js';
 import { GuessGame } from '../guess.js';
 import { runConfetti } from '../components/confetti.js';
 import { renderEdgeState } from './edge_states.js';
@@ -234,8 +235,9 @@ export function renderScan(container, router, vibeId) {
 
   function handleSuccess(vibeData) {
     haptics.success();
-    // Confetti runs on completed only (not on partial per UI/UX §7.1)
-    if (vibeData.status === 'completed') {
+    sound.chime();
+    // Confetti runs on completed only (not on partial per UI/UX §7.1, disabled under reduced motion)
+    if (vibeData.status === 'completed' && !settingsManager.isReducedMotion()) {
       runConfetti(1600);
     }
     // Eject transition into Frame 1 Result

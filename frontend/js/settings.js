@@ -7,13 +7,14 @@ const DEFAULT_SETTINGS = {
   tone: TONES.WHOLESOME,
   haptics: true,
   sound: false,
-  reducedMotion: 'auto',
+  reducedMotion: 'auto', // 'auto' | 'reduce'
 };
 
 export class SettingsManager {
   constructor() {
     this.settings = this.load();
     this.applyTheme(this.settings.theme);
+    this.applyReducedMotion(this.settings.reducedMotion);
   }
 
   load() {
@@ -33,10 +34,16 @@ export class SettingsManager {
     try {
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(this.settings));
     } catch {}
-    this.applyTheme(this.settings.theme);
+    if (newSettings.theme !== undefined) {
+      this.applyTheme(this.settings.theme);
+    }
+    if (newSettings.reducedMotion !== undefined) {
+      this.applyReducedMotion(this.settings.reducedMotion);
+    }
   }
 
   applyTheme(theme) {
+    if (typeof document === 'undefined') return;
     const root = document.documentElement;
     if (theme === THEMES.PAPER) {
       root.setAttribute('data-theme', 'paper');
@@ -45,6 +52,24 @@ export class SettingsManager {
     } else {
       root.setAttribute('data-theme', 'auto');
     }
+  }
+
+  applyReducedMotion(motion) {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (motion === 'reduce') {
+      root.setAttribute('data-reduced-motion', 'reduce');
+    } else {
+      root.removeAttribute('data-reduced-motion');
+    }
+  }
+
+  isReducedMotion() {
+    if (this.settings.reducedMotion === 'reduce') return true;
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    return false;
   }
 
   toggleTheme() {

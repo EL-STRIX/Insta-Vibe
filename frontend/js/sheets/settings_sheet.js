@@ -21,9 +21,24 @@ export function createSettingsSheet() {
 
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="color:var(--muted)">Haptics</span>
-          <button id="toggle-haptics" style="font-family:var(--font-mono); font-size:13px; color:var(--ink);">
+          <button id="toggle-haptics" style="font-family:var(--font-mono); font-size:13px; color:var(--ink); min-height:44px; min-width:44px; display:flex; align-items:center; justify-content:flex-end;">
             ${settingsManager.settings.haptics ? 'On' : 'Off'}
           </button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--muted)">Sound</span>
+          <button id="toggle-sound" style="font-family:var(--font-mono); font-size:13px; color:var(--ink); min-height:44px; min-width:44px; display:flex; align-items:center; justify-content:flex-end;">
+            ${settingsManager.settings.sound ? 'On' : 'Off'}
+          </button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--muted)">Motion</span>
+          <div style="display:flex; gap:6px;">
+            <button class="motion-btn" data-motion="auto" style="padding:4px 10px; border-radius:9999px; background:var(--surface-2); font-family:var(--font-mono); font-size:12px; min-height:36px;">Auto</button>
+            <button class="motion-btn" data-motion="reduce" style="padding:4px 10px; border-radius:9999px; background:var(--surface-2); font-family:var(--font-mono); font-size:12px; min-height:36px;">Reduce</button>
+          </div>
         </div>
 
         <hr style="border:none; border-top:1px solid var(--line); margin:4px 0;" />
@@ -56,6 +71,26 @@ export function createSettingsSheet() {
         hapticsBtn.textContent = next ? 'On' : 'Off';
       });
     }
+
+    // Sound toggle (Off by default per UI/UX §5)
+    const soundBtn = container.querySelector('#toggle-sound');
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        const next = !settingsManager.settings.sound;
+        settingsManager.save({ sound: next });
+        soundBtn.textContent = next ? 'On' : 'Off';
+        showToast(`Sound: ${next ? 'On' : 'Off'}`);
+      });
+    }
+
+    // Reduced motion toggle
+    container.querySelectorAll('.motion-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const motion = btn.getAttribute('data-motion');
+        settingsManager.save({ reducedMotion: motion });
+        showToast(`Motion: ${motion === 'reduce' ? 'Reduced' : 'Auto'}`);
+      });
+    });
 
     // Open privacy sheet
     const openPrivacyBtn = container.querySelector('#btn-open-privacy');

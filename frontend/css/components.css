@@ -364,6 +364,11 @@
 .sheet-close-btn {
   font-size: 20px;
   color: var(--muted);
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px;
 }
 .sheet-close-btn:hover {
@@ -635,6 +640,8 @@
 .dock-btn {
   font-size: 19px;
   color: var(--muted);
+  min-width: 44px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: var(--radius-full);
   display: flex;

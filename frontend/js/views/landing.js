@@ -4,7 +4,7 @@ import { COPY } from './copy.js';
 import { TONES, DEPTHS } from './constants.js';
 import { api } from './api.js';
 import { settingsManager } from './settings.js';
-import { haptics, announceLiveRegion } from './a11y.js';
+import { haptics, sound, announceLiveRegion } from './a11y.js';
 import { showToast } from './components/toast.js';
 import { createSettingsSheet, createPrivacySheet } from './sheets/settings_sheet.js';
 import { getAuraGradient } from './aura.js';
@@ -235,9 +235,10 @@ export function renderLanding(container, router) {
     developBtn.disabled = true;
     developBtn.textContent = COPY.developingBtn;
     haptics.tap();
+    sound.shutter();
 
     // Trigger visual shutter flash if reduced motion is false
-    if (!isReducedMotion && shutterFlash) {
+    if (!settingsManager.isReducedMotion() && shutterFlash) {
       shutterFlash.classList.add('active');
       setTimeout(() => shutterFlash.classList.remove('active'), 100);
     }

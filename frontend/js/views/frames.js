@@ -2,6 +2,7 @@
 
 import { getAuraGradient } from '../aura.js';
 import { haptics } from '../a11y.js';
+import { settingsManager } from '../settings.js';
 
 export function renderFrame1Aura(report, vibeData, actions) {
   const archetype = report.archetype || {
@@ -64,6 +65,12 @@ export function renderFrame1Aura(report, vibeData, actions) {
       taglineIdx = (taglineIdx + 1) % taglines.length;
       taglineBox.textContent = `"${taglines[taglineIdx]}"`;
     });
+    taglineBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        taglineBox.click();
+      }
+    });
   }
 
   return card;
@@ -114,6 +121,11 @@ export function renderFrame2Roast(report, vibeData) {
       e.stopPropagation();
       card.querySelectorAll('.scratch-overlay').forEach((o) => o.classList.add('revealed'));
     });
+  }
+
+  // Under reduced motion, reveal all text immediately (UI/UX §5, §13)
+  if (settingsManager.isReducedMotion()) {
+    card.querySelectorAll('.scratch-overlay').forEach((o) => o.classList.add('revealed'));
   }
 
   return card;
@@ -288,14 +300,25 @@ export function renderFrame5Dial(report, vibeData) {
       <span class="mono" style="font-size:11px; color:var(--muted);">Frame 05</span>
     </div>
 
+    <!-- Screen reader accessible table equivalent (UI/UX §13) -->
+    <div class="sr-only">
+      <table>
+        <caption>Radar Scores</caption>
+        <thead><tr><th>Axis</th><th>Score</th></tr></thead>
+        <tbody>
+          ${axes.map((ax) => `<tr><td>${escapeHtml(ax.label)}</td><td>${radar[ax.key] ?? 50}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
     <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:8px; margin:16px 0;">
       ${axes
         .map((ax) => {
           const score = radar[ax.key] ?? 50;
           return `
           <div class="dial-meter-row">
-            <span style="width:110px; font-size:13px; color:var(--ink);">${ax.label}</span>
-            <div class="dial-meter-bar">
+            <span style="width:110px; font-size:13px; color:var(--ink);">${escapeHtml(ax.label)}</span>
+            <div class="dial-meter-bar" role="meter" aria-label="${escapeHtml(ax.label)}" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
               <div class="dial-meter-fill" style="width:${score}%;"></div>
             </div>
             <span class="mono" style="width:30px; text-align:right; font-size:13px; color:var(--acid);">${score}</span>
@@ -335,10 +358,16 @@ export function renderFrame6Flags(report, vibeData) {
         .map(
           (f) => `
         <div style="padding:14px; background:var(--surface-2); border-left:3px solid ${f.type === 'green' ? 'var(--acid)' : 'var(--safelight)'}; border-radius:var(--radius-sm); font-size:14px; line-height:1.4;">
-          <div style="font-family:var(--font-mono); font-size:11px; color:${f.type === 'green' ? 'var(--acid)' : 'var(--safelight)'}; margin-bottom:4px; text-transform:uppercase;">
-            ${f.type === 'green' ? 'Green Flag' : 'Red Flag'}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="font-family:var(--font-mono); font-size:11px; color:${f.type === 'green' ? 'var(--acid)' : 'var(--safelight)'}; text-transform:uppercase;">
+              ${f.type === 'green' ? 'Green Flag' : 'Red Flag'}
+            </span>
+            <div style="display:flex; gap:6px;">
+              <button class="theme-pill-btn spring-press flag-keep-btn" style="font-size:10px; padding:2px 8px;" aria-label="Keep this signal">Keep</button>
+              <button class="theme-pill-btn spring-press flag-toss-btn" style="font-size:10px; padding:2px 8px; color:var(--muted);" aria-label="Toss this signal">Toss</button>
+            </div>
           </div>
-          ${escapeHtml(f.text)}
+          <div>${escapeHtml(f.text)}</div>
         </div>
       `
         )
@@ -349,6 +378,27 @@ export function renderFrame6Flags(report, vibeData) {
       Observations derived from posting patterns
     </div>
   `;
+
+  card.querySelectorAll('.flag-keep-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      haptics.tap();
+      btn.style.color = 'var(--acid)';
+      btn.textContent = 'Kept';
+    });
+  });
+
+  card.querySelectorAll('.flag-toss-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      haptics.tap();
+      const parent = btn.closest('div[style*="border-left"]');
+      if (parent) {
+        parent.style.opacity = '0.35';
+        btn.textContent = 'Tossed';
+      }
+    });
+  });
 
   return card;
 }

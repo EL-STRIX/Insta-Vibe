@@ -1,4 +1,4 @@
-/* InstaVibe — Motion and Reduced-Motion Rules — UI/UX v2.1 §5 */
+/* InstaVibe — Motion and Reduced-Motion Rules — UI/UX v2.1 §5, §13 */
 
 .spring-press {
   transition: transform var(--duration-press) var(--ease-spring);
@@ -58,7 +58,7 @@
   animation: sheetUp var(--duration-slide) var(--ease-out) forwards;
 }
 
-/* Reduced motion overrides (WCAG AAA & Phase 9 Gate) */
+/* Reduced motion overrides (WCAG AA & UI/UX §5, §13) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -82,4 +82,37 @@
   .cycle-word {
     animation: none !important;
   }
+
+  .shutter-iris {
+    animation: none !important;
+  }
+}
+
+[data-reduced-motion="reduce"] *,
+[data-reduced-motion="reduce"] *::before,
+[data-reduced-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reduced-motion="reduce"] .shake {
+  animation: none !important;
+}
+
+[data-reduced-motion="reduce"] .shutter-flash {
+  display: none !important;
+}
+
+[data-reduced-motion="reduce"] .spring-press:active {
+  transform: none !important;
+}
+
+[data-reduced-motion="reduce"] .cycle-word {
+  animation: none !important;
+}
+
+[data-reduced-motion="reduce"] .shutter-iris {
+  animation: none !important;
 }
