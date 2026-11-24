@@ -22,7 +22,11 @@ export function renderLanding(container, router) {
 
     <!-- Header bar -->
     <header class="app-header">
-      <div class="wordmark">${COPY.brand}</div>
+      <div class="wordmark-badge">
+        <span class="wordmark-icon">✦</span>
+        <span class="wordmark">${COPY.brand}</span>
+        <span class="wordmark-sub">ED. 2.1</span>
+      </div>
       <div class="header-actions">
         <button id="theme-toggle-btn" class="theme-pill-btn" aria-label="Toggle theme">
           ${settingsManager.settings.theme === 'paper' ? 'Dark' : 'Paper'}
@@ -32,71 +36,110 @@ export function renderLanding(container, router) {
     </header>
 
     <!-- Main Content -->
-    <main style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:0 20px; gap:22px;">
-      <!-- Headline with cycling word (UI/UX §6: at most 12 visible words on landing) -->
-      <div>
-        <h1 style="font-size: clamp(34px, 8vw, 42px); line-height: 1.1; letter-spacing: -0.04em;">
+    <main class="landing-main">
+      <!-- Editorial Hero Block -->
+      <section class="editorial-hero">
+        <div class="lab-stamp">LAB N° 01 / INSTANT CONTACT ROLL</div>
+        <h1 class="editorial-headline">
           ${COPY.taglineHead}<br>
           <span id="cycle-word" class="accent-word cycle-word">${COPY.cycleWords[0]}</span>
         </h1>
-      </div>
+        <p class="editorial-subtext">
+          Aesthetic radar, personality archetype, and unfiltered roast ratings developed from public Instagram grids.
+        </p>
+      </section>
 
-      <!-- Handle Input Pill with fixed @ -->
-      <div>
-        <div id="input-pill" class="input-pill">
-          <span class="input-prefix">@</span>
-          <input
-            id="handle-input"
-            class="handle-field"
-            type="text"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="${COPY.inputPlaceholder}"
-            aria-label="Instagram username or profile URL"
-          />
-        </div>
-        <div id="input-feedback" class="input-feedback" role="alert"></div>
-      </div>
-
-      <!-- Tone Chips -->
-      <div class="tone-group" role="radiogroup" aria-label="Tone">
-        <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
-          <span>😇</span> Soft
-        </button>
-        <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
-          <span>🌶️</span> Medium
-        </button>
-        <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
-          <span>🔥</span> Unhinged
-        </button>
-      </div>
-
-      <!-- Depth Switch -->
-      <div class="depth-control">
-        <div class="depth-toggle-wrapper">
-          <span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
-          <div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0">
-            <div id="depth-thumb" class="depth-pill-thumb ${selectedDepth === DEPTHS.FULL ? 'full' : ''}"></div>
+      <!-- Exposure Controller Panel (Unified Photo-Lab Controls) -->
+      <section class="photo-lab-panel">
+        <!-- Handle Input Pill with fixed @ -->
+        <div class="control-group">
+          <label class="control-label" for="handle-input">TARGET GRID</label>
+          <div id="input-pill" class="input-pill">
+            <span class="input-prefix">@</span>
+            <input
+              id="handle-input"
+              class="handle-field"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="${COPY.inputPlaceholder}"
+              aria-label="Instagram username or profile URL"
+            />
           </div>
-          <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Full</span>
+          <div id="input-feedback" class="input-feedback" role="alert"></div>
         </div>
-        <div id="depth-helper" class="depth-helper"></div>
-      </div>
 
-      <!-- Develop It Primary Action -->
-      <button id="develop-btn" class="btn-primary spring-press">
-        ${COPY.developBtn}
-      </button>
-
-      <!-- Rolls Shelf (sideways scroll of past or demo rolls) -->
-      <div class="shelf-section">
-        <div id="shelf-title" class="shelf-title">${COPY.yourRolls}</div>
-        <div id="rolls-shelf" class="rolls-shelf">
-          <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono)">Loading...</span>
+        <!-- Tone Chips -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">DEVELOPER CHEMISTRY (TONE)</span>
+          </div>
+          <div class="tone-group" role="radiogroup" aria-label="Tone">
+            <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
+              <span>😇</span> Soft <span class="tone-badge">GR.1</span>
+            </button>
+            <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
+              <span>🌶️</span> Medium <span class="tone-badge">GR.3</span>
+            </button>
+            <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
+              <span>🔥</span> Unhinged <span class="tone-badge">GR.5</span>
+            </button>
+          </div>
         </div>
-      </div>
+
+        <!-- Depth Switch -->
+        <div class="depth-control-editorial">
+          <div class="depth-labels">
+            <span class="control-label">EXPOSURE DEPTH</span>
+            <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '100 posts · Deep scan' : '24 posts · ~15s roll'}</span>
+          </div>
+          <div class="depth-toggle-wrapper">
+            <span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
+            <div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0">
+              <div id="depth-thumb" class="depth-pill-thumb ${selectedDepth === DEPTHS.FULL ? 'full' : ''}"></div>
+            </div>
+            <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Full</span>
+          </div>
+        </div>
+
+        <!-- Develop It Primary Action -->
+        <button id="develop-btn" class="editorial-develop-btn spring-press">
+          <span>⚡ <span class="btn-label">${COPY.developBtn}</span></span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </section>
+
+      <!-- Feature Highlights / What Gets Developed (Eliminating dead space!) -->
+      <section class="lab-features-row">
+        <div class="lab-feature-card">
+          <div class="feature-stamp">01 / RADAR</div>
+          <div class="feature-title">Aesthetic Fingerprint</div>
+          <div class="feature-desc">5-axis radar measuring consistency, curated aesthetic, & vibes.</div>
+        </div>
+        <div class="lab-feature-card">
+          <div class="feature-stamp">02 / ROAST</div>
+          <div class="feature-title">AI Persona Critique</div>
+          <div class="feature-desc">Uncensored commentary or loving hype tailored to your habits.</div>
+        </div>
+        <div class="lab-feature-card">
+          <div class="feature-stamp">03 / ROLL</div>
+          <div class="feature-title">9-Frame Story</div>
+          <div class="feature-desc">Archived shareable contact sheet with awards and plot twists.</div>
+        </div>
+      </section>
+
+      <!-- Rolls Shelf (Contact Sheet Preview Cards) -->
+      <section class="shelf-section">
+        <div class="shelf-header-row">
+          <div id="shelf-title" class="shelf-title">${COPY.yourRolls}</div>
+          <span class="shelf-hint">CLICK TO PREVIEW</span>
+        </div>
+        <div id="rolls-shelf" class="rolls-shelf editorial-shelf">
+          <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono)">Loading darkroom files...</span>
+        </div>
+      </section>
     </main>
 
     <!-- Footer Line -->
@@ -218,6 +261,25 @@ export function renderLanding(container, router) {
   const developBtn = container.querySelector('#develop-btn');
   const shutterFlash = container.querySelector('#shutter-flash');
 
+  const DEMO_ARCHETYPES = {
+    business_account: { name: 'Main Character', key: 'main_character' },
+    cozy_corner: { name: 'Aesthetic Overthinker', key: 'aesthetic_overthinker' },
+    cringe_king: { name: 'Chaos Gremlin', key: 'chaos_gremlin' },
+    emoji_heavy: { name: 'One-Emoji Philosopher', key: 'one_emoji_philosopher' },
+    empty_bio: { name: 'Mystery Box', key: 'mystery_box' },
+    hidden_likes: { name: 'Lurker with Receipts', key: 'lurker_with_receipts' },
+    injection_user: { name: 'Chaos Gremlin', key: 'chaos_gremlin' },
+    large_account: { name: 'Consistency Machine', key: 'consistency_machine' },
+    luna_frames: { name: 'Photo Dump Poet', key: 'photo_dump_poet' },
+    meme_page: { name: 'Chaos Gremlin', key: 'chaos_gremlin' },
+    minor_account: { name: 'Reel Addict', key: 'reel_addict' },
+    multilingual: { name: 'Caption Novelist', key: 'caption_novelist' },
+    no_captions: { name: 'One-Emoji Philosopher', key: 'one_emoji_philosopher' },
+    pixel_craft: { name: 'Aesthetic Overthinker', key: 'aesthetic_overthinker' },
+    private_user: { name: 'Mystery Box', key: 'mystery_box' },
+    tiny_sample: { name: 'Wholesome Menace', key: 'wholesome_menace' },
+  };
+
   async function submitForm() {
     if (inFlight) return;
 
@@ -233,7 +295,9 @@ export function renderLanding(container, router) {
 
     inFlight = true;
     developBtn.disabled = true;
-    developBtn.textContent = COPY.developingBtn;
+    const btnLabel = developBtn.querySelector('.btn-label');
+    if (btnLabel) btnLabel.textContent = COPY.developingBtn;
+    else developBtn.textContent = COPY.developingBtn;
     haptics.tap();
     sound.shutter();
 
@@ -265,7 +329,8 @@ export function renderLanding(container, router) {
     } finally {
       inFlight = false;
       developBtn.disabled = false;
-      developBtn.textContent = COPY.developBtn;
+      if (btnLabel) btnLabel.textContent = COPY.developBtn;
+      else developBtn.textContent = COPY.developBtn;
     }
   }
 
@@ -301,37 +366,32 @@ export function renderLanding(container, router) {
 
   function renderShelfItems(items, isDemo) {
     rollsShelf.innerHTML = '';
-    items.forEach((item) => {
+    items.forEach((item, idx) => {
       const username = isDemo ? (typeof item === 'string' ? item : item.username || 'demo') : item.profile?.username || 'user';
-      const initial = (username[0] || 'U').toUpperCase();
       const vibeId = isDemo ? null : item.id;
-      const archetypeKey = isDemo ? (item.archetype_key || 'the_curator') : item.report?.archetype?.key;
+      const meta = DEMO_ARCHETYPES[username] || { name: 'Vibe Check', key: 'the_curator' };
+      const archetypeKey = isDemo ? meta.key : (item.report?.archetype?.key || 'the_curator');
+      const archetypeName = isDemo ? meta.name : (item.report?.archetype?.name || 'Vibe Check');
 
-      const itemEl = document.createElement('div');
-      itemEl.className = 'roll-item spring-press';
-      itemEl.setAttribute('tabindex', '0');
-      itemEl.setAttribute('role', 'button');
-      itemEl.setAttribute('aria-label', `${isDemo ? 'Try demo for' : 'View roll for'} @${username}`);
+      const card = document.createElement('div');
+      card.className = 'contact-card spring-press';
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `${isDemo ? 'Develop demo roll for' : 'View roll for'} @${username}`);
 
-      const ringEl = document.createElement('div');
-      ringEl.className = 'roll-avatar-ring';
-      if (archetypeKey) {
-        ringEl.style.background = getAuraGradient(archetypeKey);
-      }
+      const frameNum = String(idx + 1).padStart(2, '0');
+      const gradient = getAuraGradient(archetypeKey);
 
-      const avatarEl = document.createElement('div');
-      avatarEl.className = 'roll-avatar';
-      avatarEl.textContent = initial;
+      card.innerHTML = `
+        <div class="contact-card-top">
+          <span class="contact-card-num">EXP ${frameNum}</span>
+          <span class="contact-card-dot" style="background:${gradient};"></span>
+        </div>
+        <div class="contact-card-handle">@${username}</div>
+        <div class="contact-card-badge">${archetypeName}</div>
+      `;
 
-      ringEl.appendChild(avatarEl);
-      itemEl.appendChild(ringEl);
-
-      const labelEl = document.createElement('span');
-      labelEl.className = 'roll-label';
-      labelEl.textContent = `@${username}`;
-      itemEl.appendChild(labelEl);
-
-      itemEl.addEventListener('click', () => {
+      card.addEventListener('click', () => {
         haptics.tap();
         if (isDemo) {
           handleInput.value = username;
@@ -341,7 +401,7 @@ export function renderLanding(container, router) {
         }
       });
 
-      rollsShelf.appendChild(itemEl);
+      rollsShelf.appendChild(card);
     });
   }
 

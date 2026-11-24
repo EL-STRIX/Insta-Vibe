@@ -7,35 +7,58 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 8px 0 16px;
   width: 100%;
+}
+
+.wordmark-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wordmark-icon {
+  font-size: 16px;
+  color: var(--stamp);
 }
 
 .wordmark {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--ink);
 }
 
+.wordmark-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .theme-pill-btn, .settings-btn {
   font-family: var(--font-mono);
-  font-size: 13px;
-  padding: 4px 10px;
+  font-size: 12px;
+  padding: 5px 12px;
   border-radius: var(--radius-full);
-  background: var(--surface-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
   color: var(--muted);
-  transition: color var(--duration-state) var(--ease-out), background var(--duration-state) var(--ease-out);
+  transition: color var(--duration-state) var(--ease-out), border-color var(--duration-state) var(--ease-out);
 }
 .theme-pill-btn:hover, .settings-btn:hover {
   color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* -------------------------------------------------------------------------
@@ -139,7 +162,7 @@
 }
 .tone-chip.active {
   background: var(--surface-2);
-  border-color: var(--acid);
+  border-color: var(--ink);
   color: var(--ink);
 }
 
@@ -184,7 +207,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--acid);
+  background: var(--ink);
   position: absolute;
   top: 2px;
   left: 2px;
@@ -198,6 +221,280 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--stamp);
+}
+
+/* -------------------------------------------------------------------------
+ * Editorial Layout & Photo-Lab Panel (UI/UX Minimalist Editorial)
+ * ------------------------------------------------------------------------- */
+.landing-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.editorial-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-stamp {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stamp);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editorial-headline {
+  font-size: clamp(34px, 8vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.editorial-subtext {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.photo-lab-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tone-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.tone-chip.active .tone-badge {
+  background: var(--line);
+  color: var(--ink);
+}
+
+.depth-control-editorial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.depth-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.depth-spec {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--stamp);
+}
+
+.editorial-develop-btn {
+  width: 100%;
+  height: 50px;
+  background-color: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-spring), opacity var(--duration-state), box-shadow 0.2s;
+}
+
+.editorial-develop-btn:hover {
+  box-shadow: 0 0 24px rgba(244, 241, 234, 0.25);
+}
+
+.editorial-develop-btn:active {
+  transform: scale(0.98);
+}
+
+.btn-arrow {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.editorial-develop-btn:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+/* Feature Highlights Grid */
+.lab-features-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  .lab-features-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.lab-feature-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feature-stamp {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--stamp);
+  text-transform: uppercase;
+}
+
+.feature-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.feature-desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Shelf Header */
+.shelf-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.shelf-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* Contact Cards in Shelf */
+.contact-card {
+  min-width: 154px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--duration-press) var(--ease-spring), border-color var(--duration-state);
+}
+
+.contact-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.contact-card:active {
+  transform: scale(0.97);
+}
+
+.contact-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.contact-card-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.contact-card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.contact-card-handle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-card-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 2px 6px;
+  border-radius: 4px;
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* -------------------------------------------------------------------------
