@@ -1,0 +1,401 @@
+/* InstaVibe — Components (Sheets, Chips, Buttons, Badges, Stamps, Toasts) — UI/UX v2.1 §4.4, §6, §10 */
+
+/* -------------------------------------------------------------------------
+ * Header Bar
+ * ------------------------------------------------------------------------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  width: 100%;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-pill-btn, .settings-btn {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  color: var(--muted);
+  transition: color var(--duration-state) var(--ease-out), background var(--duration-state) var(--ease-out);
+}
+.theme-pill-btn:hover, .settings-btn:hover {
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+.btn-primary {
+  width: 100%;
+  height: 54px;
+  background-color: var(--acid);
+  color: var(--acid-ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-press) var(--ease-spring), opacity var(--duration-state) ease;
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Handle Input Pill
+ * ------------------------------------------------------------------------- */
+.input-pill {
+  width: 100%;
+  height: 52px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 8px;
+  transition: border-color var(--duration-state) var(--ease-out);
+}
+.input-pill:focus-within {
+  border-color: var(--acid);
+}
+.input-pill.error {
+  border-color: var(--safelight);
+}
+
+.input-prefix {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 17px;
+}
+
+.handle-field {
+  flex: 1;
+  color: var(--ink);
+  font-size: 16px;
+  background: transparent;
+}
+.handle-field::placeholder {
+  color: var(--muted);
+}
+
+.input-feedback {
+  font-size: 13px;
+  color: var(--safelight);
+  min-height: 18px;
+  padding: 4px 18px 0;
+  font-family: var(--font-body);
+}
+
+/* -------------------------------------------------------------------------
+ * Tone Chips (Wholesome, Medium, Unhinged)
+ * ------------------------------------------------------------------------- */
+.tone-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.tone-chip {
+  flex: 1;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all var(--duration-state) var(--ease-out);
+}
+.tone-chip:hover {
+  color: var(--ink);
+}
+.tone-chip.active {
+  background: var(--surface-2);
+  border-color: var(--acid);
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+ * Depth Switch (Quick / Full)
+ * ------------------------------------------------------------------------- */
+.depth-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+}
+
+.depth-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.depth-option {
+  cursor: pointer;
+  transition: color var(--duration-state);
+}
+.depth-option.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.depth-pill-track {
+  width: 44px;
+  height: 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  position: relative;
+  cursor: pointer;
+}
+.depth-pill-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--acid);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform var(--duration-slide) var(--ease-spring);
+}
+.depth-pill-thumb.full {
+  transform: translateX(20px);
+}
+
+.depth-helper {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--stamp);
+}
+
+/* -------------------------------------------------------------------------
+ * Rolls Shelf (Film Strip / Sideways Shelf)
+ * ------------------------------------------------------------------------- */
+.shelf-section {
+  width: 100%;
+  margin-top: auto;
+  padding-bottom: 12px;
+}
+
+.shelf-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.rolls-shelf {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.rolls-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.roll-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.roll-avatar-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-press) var(--ease-spring);
+}
+.roll-item:hover .roll-avatar-ring {
+  transform: scale(1.05);
+}
+
+.roll-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.roll-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+ * Footer Line
+ * ------------------------------------------------------------------------- */
+.landing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  width: 100%;
+}
+.footer-link {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color var(--duration-state);
+}
+.footer-link:hover {
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+ * Sheets (Bottom Sheet on Mobile, Modal on Desktop)
+ * ------------------------------------------------------------------------- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 5000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-state) ease;
+}
+.sheet-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet-container {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 100%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border-top-left-radius: var(--radius-sheet);
+  border-top-right-radius: var(--radius-sheet);
+  border-top: 1px solid var(--line);
+  padding: 12px 24px 32px;
+  z-index: 5001;
+  transition: transform var(--duration-slide) var(--ease-out);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.sheet-backdrop.active .sheet-container {
+  transform: translate(-50%, 0);
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--line);
+  border-radius: var(--radius-full);
+  margin: 0 auto 16px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.sheet-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sheet-close-btn {
+  font-size: 20px;
+  color: var(--muted);
+  padding: 4px;
+}
+.sheet-close-btn:hover {
+  color: var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+ * Toast Notification
+ * ------------------------------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  z-index: 9000;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+
+/* -------------------------------------------------------------------------
+ * Signature Print Frame (Used in cards & results)
+ * ------------------------------------------------------------------------- */
+.print-frame {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-print);
+  padding: 14px;
+  position: relative;
+}

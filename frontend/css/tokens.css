@@ -1,0 +1,76 @@
+/* InstaVibe — Design Tokens (Darkroom & Paper) — UI/UX v2.1 §4.1 */
+
+:root {
+  /* Default: Darkroom */
+  --bg: #0A0A0B;
+  --surface: #141416;
+  --surface-2: #1C1C1F;
+  --line: #2A2A2E;
+  --ink: #F4F1EA;
+  --muted: #8F8B84;
+  --acid: #D4FF3A;
+  --acid-ink: #0A0A0B;
+  --safelight: #FF4A2B;
+  --stamp: #FF8A1F;
+  --run: #7FE3FF;
+
+  /* Typography */
+  --font-display: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  /* Radii */
+  --radius-full: 9999px;
+  --radius-sheet: 28px;
+  --radius-print: 10px;
+  --radius-sm: 6px;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Motion Timing & Curves */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --duration-press: 120ms;
+  --duration-state: 200ms;
+  --duration-slide: 320ms;
+  --duration-reveal: 520ms;
+  --duration-hero: 900ms;
+}
+
+[data-theme="paper"] {
+  --bg: #F3EFE6;
+  --surface: #FBF8F1;
+  --surface-2: #EAE5D8;
+  --line: #D6D0C2;
+  --ink: #141414;
+  --muted: #6A665E;
+  --acid: #D4FF3A;
+  --acid-ink: #0A0A0B;
+  --safelight: #D93A1D;
+  --stamp: #B85F00;
+  --run: #0B7CA1;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="auto"] {
+    --bg: #F3EFE6;
+    --surface: #FBF8F1;
+    --surface-2: #EAE5D8;
+    --line: #D6D0C2;
+    --ink: #141414;
+    --muted: #6A665E;
+    --acid: #D4FF3A;
+    --acid-ink: #0A0A0B;
+    --safelight: #D93A1D;
+    --stamp: #B85F00;
+    --run: #0B7CA1;
+  }
+}

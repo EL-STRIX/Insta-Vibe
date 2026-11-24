@@ -2,13 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>InstaVibe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>InstaVibe — Your grid, developed</title>
+  <meta name="description" content="Instagram vibe-check app. Public info only.">
+  <meta name="theme-color" content="#0A0A0B">
+
+  <!-- Google Fonts: Inter Tight, Instrument Serif, DM Mono with font-display: swap (UI/UX §4.3) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/motion.css">
+  <link rel="stylesheet" href="/static/css/components.css">
 </head>
 <body>
-  <div id="app">
-    <h1>InstaVibe</h1>
-    <p>Your grid, developed.</p>
-  </div>
+  <!-- Root Container -->
+  <div id="app" role="application"></div>
+
+  <!-- Main ES Module Entry Point -->
+  <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

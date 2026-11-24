@@ -1,0 +1,85 @@
+/* InstaVibe — Motion and Reduced-Motion Rules — UI/UX v2.1 §5 */
+
+.spring-press {
+  transition: transform var(--duration-press) var(--ease-spring);
+}
+.spring-press:active {
+  transform: scale(0.97);
+}
+
+/* Shutter flash animation on primary action press */
+.shutter-flash {
+  position: fixed;
+  inset: 0;
+  background-color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10000;
+  transition: opacity 80ms ease-out;
+}
+.shutter-flash.active {
+  opacity: 0.85;
+}
+
+/* Input shake on error */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.shake {
+  animation: shake 300ms var(--ease-spring);
+}
+
+/* Toast enter / exit */
+@keyframes toastIn {
+  from {
+    transform: translate(-50%, 20px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.toast {
+  animation: toastIn var(--duration-slide) var(--ease-out) forwards;
+}
+
+/* Sheet slide in */
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.sheet-panel {
+  animation: sheetUp var(--duration-slide) var(--ease-out) forwards;
+}
+
+/* Reduced motion overrides (WCAG AAA & Phase 9 Gate) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .shake {
+    animation: none !important;
+  }
+
+  .shutter-flash {
+    display: none !important;
+  }
+
+  .spring-press:active {
+    transform: none !important;
+  }
+
+  .cycle-word {
+    animation: none !important;
+  }
+}

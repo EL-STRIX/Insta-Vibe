@@ -220,6 +220,15 @@ def create_app() -> FastAPI:
     if frontend_dir.exists():
         app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
+        @app.get("/")
+        def serve_index() -> Response:
+            index_file = frontend_dir / "index.html"
+            if index_file.exists():
+                from fastapi.responses import FileResponse
+
+                return FileResponse(index_file)
+            return JSONResponse({"status": "ok", "app": "InstaVibe"})
+
     return app
 
 
