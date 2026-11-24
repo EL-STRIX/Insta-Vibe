@@ -491,6 +491,272 @@
 }
 
 /* -------------------------------------------------------------------------
+ * Result Story Viewer & The Nine Frames (UI/UX v2.1 §9)
+ * ------------------------------------------------------------------------- */
+.story-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Progress Segmented Bars at top */
+.story-progress-group {
+  display: flex;
+  gap: 4px;
+  padding: 12px 20px 4px;
+  width: 100%;
+}
+
+.story-progress-seg {
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+}
+
+.story-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ink);
+  transition: width 200ms linear;
+}
+.story-progress-seg.completed .story-progress-fill {
+  width: 100%;
+}
+.story-progress-seg.active .story-progress-fill {
+  width: 100%;
+  background: var(--acid);
+}
+
+/* Top metadata row */
+.story-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 20px 8px;
+}
+
+.story-handle {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.story-counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--stamp);
+}
+
+/* Story interactive touch zones */
+.touch-zone {
+  position: absolute;
+  top: 50px;
+  bottom: 80px;
+  z-index: 10;
+}
+.touch-zone-left {
+  left: 0;
+  width: 25%;
+}
+.touch-zone-right {
+  right: 0;
+  width: 25%;
+}
+
+/* Main Frame Wrapper */
+.story-viewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  position: relative;
+  z-index: 5;
+}
+
+.frame-card {
+  width: 100%;
+  max-width: 350px;
+  min-height: 480px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-print);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Frame Stamp Tag */
+.stamp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--surface-2);
+  color: var(--stamp);
+  border: 1px solid var(--line);
+  width: fit-content;
+}
+.stamp-tag.safelight {
+  color: var(--safelight);
+}
+
+/* -------------------------------------------------------------------------
+ * Bottom Story Dock (UI/UX §9.2)
+ * ------------------------------------------------------------------------- */
+.story-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px 20px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  width: 100%;
+  z-index: 20;
+}
+
+.dock-btn {
+  font-size: 19px;
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-state);
+}
+.dock-btn:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.dock-btn.active {
+  color: var(--safelight);
+}
+
+/* Frame 2 Scratch layer */
+.scratch-container {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.scratch-text {
+  padding: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.scratch-overlay {
+  position: absolute;
+  inset: 0;
+  background: #2A2A2E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  transition: opacity 250ms ease-out;
+}
+.scratch-overlay.revealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Frame 4 Stat Tile Flip */
+.stat-tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stat-tile {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  cursor: pointer;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color var(--duration-state);
+}
+.stat-tile:hover {
+  border-color: var(--acid);
+}
+
+/* Frame 5 Radar/Dial Table & Visualization */
+.dial-meter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.dial-meter-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 9999px;
+  margin: 0 12px;
+  overflow: hidden;
+}
+.dial-meter-fill {
+  height: 100%;
+  background: var(--acid);
+}
+
+/* Frame 7 Plot Twist Hold Layer */
+.twist-hold-btn {
+  width: 100%;
+  height: 60px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--duration-state);
+}
+.twist-hold-btn.holding {
+  background: var(--line);
+  color: var(--ink);
+  border-color: var(--acid);
+}
+
+/* -------------------------------------------------------------------------
  * Signature Print Frame (Used in cards & results)
  * ------------------------------------------------------------------------- */
 .print-frame {
