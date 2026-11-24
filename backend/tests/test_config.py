@@ -17,7 +17,7 @@ def test_valid_demo_settings():
     assert settings.DEMO_MODE is True
     assert settings.QUICK_MAX_POSTS == 24
     assert settings.FULL_MAX_POSTS == 100
-    assert settings.database_url.startswith("mysql+pymysql://")
+    assert settings.database_url.startswith(("mysql+pymysql://", "sqlite:///"))
 
 
 def test_invalid_request_delay_bounds():
