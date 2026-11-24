@@ -90,6 +90,39 @@ export const api = {
 
   listVibes: () => request('/vibes'),
 
+  // Tone Regeneration & Report Versions (API §4.4)
+  createReportVersion: (vibeId, tone) =>
+    request(`/vibes/${vibeId}/reports`, {
+      method: 'POST',
+      body: { tone },
+    }),
+
+  listReportVersions: (vibeId) => request(`/vibes/${vibeId}/reports`),
+
+  getReportVersion: (vibeId, version) => request(`/vibes/${vibeId}/reports/${version}`),
+
+  // Glow-Up Comparison (API §4.5b)
+  getGlowup: (vibeId, otherId) => request(`/vibes/${vibeId}/glowup/${otherId}`),
+
+  // Profile Review Coach (API §4.6)
+  createReview: (vibeId) =>
+    request(`/vibes/${vibeId}/review`, {
+      method: 'POST',
+    }),
+
+  getReview: (vibeId) => request(`/vibes/${vibeId}/review`),
+
+  // Under the Hood Modules (API §6)
+  getModules: (vibeId) => request(`/vibes/${vibeId}/modules`),
+
+  getModuleDetail: (vibeId, moduleKey) => request(`/vibes/${vibeId}/modules/${moduleKey}`),
+
+  // Retry failed vibe
+  retryVibe: (vibeId) =>
+    request(`/vibes/${vibeId}/retry`, {
+      method: 'POST',
+    }),
+
   // Metadata / Demo Rolls
   getMeta: () => request('/meta'),
 

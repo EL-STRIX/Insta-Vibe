@@ -1,8 +1,12 @@
-// InstaVibe — Result View & Story Viewer (`#/vibe/:id`) — UI/UX v2.1 §9
+// InstaVibe — Result View & Story Viewer (`#/vibe/:id`) — UI/UX v2.1 §9, §10
 
 import { api } from '../api.js';
 import { haptics, announceLiveRegion } from '../a11y.js';
 import { showToast } from '../components/toast.js';
+import { createUnderTheHoodSheet } from '../sheets/under_the_hood_sheet.js';
+import { createFullSummarySheet } from '../sheets/full_summary_sheet.js';
+import { createShareSheet } from '../share.js';
+import { createMoreSheet } from '../sheets/more_sheet.js';
 import {
   renderFrame1Aura,
   renderFrame2Roast,
@@ -60,7 +64,10 @@ export function renderVibe(container, router, vibeId) {
       <button id="dock-react" class="dock-btn spring-press" aria-label="React to roll">♡</button>
       <button id="dock-share" class="dock-btn spring-press" aria-label="Share card">↗</button>
       <button id="dock-hood" class="dock-btn spring-press" aria-label="Under the hood">ⓘ</button>
-      <button id="dock-more" class="dock-btn spring-press" aria-label="More options">⋯</button>
+      <button id="dock-more" class="dock-btn spring-press" aria-label="More options" style="position:relative;">
+        ⋯
+        <span id="dock-more-dot" style="display:none; position:absolute; top:8px; right:8px; width:7px; height:7px; border-radius:50%; background:var(--acid);"></span>
+      </button>
     </footer>
   `;
 
@@ -78,6 +85,7 @@ export function renderVibe(container, router, vibeId) {
   const dockShare = container.querySelector('#dock-share');
   const dockHood = container.querySelector('#dock-hood');
   const dockMore = container.querySelector('#dock-more');
+  const dockMoreDot = container.querySelector('#dock-more-dot');
 
   backBtn.addEventListener('click', () => router.navigate('/'));
 
@@ -119,6 +127,13 @@ export function renderVibe(container, router, vibeId) {
     if (vibeData.tone_applied && vibeData.tone_requested && vibeData.tone_applied !== vibeData.tone_requested) {
       toneNotice.style.display = 'block';
       toneNotice.textContent = `Applied ${vibeData.tone_applied} tone (requested ${vibeData.tone_requested}).`;
+    } else {
+      toneNotice.style.display = 'none';
+    }
+
+    // Check review state for dock more dot
+    if (vibeData.review_state === 'ready') {
+      dockMoreDot.style.display = 'block';
     }
 
     // Construct valid frames list (skipping empty data per UI/UX §9.1)
@@ -138,7 +153,10 @@ export function renderVibe(container, router, vibeId) {
         name: 'The Full Tea',
         render: () =>
           renderFrame3TheFullTea(report, vibeData, {
-            openFullSummary: () => showToast('Full summary opened'),
+            openFullSummary: () => {
+              const summarySheet = createFullSummarySheet(vibeData, report);
+              summarySheet.open();
+            },
           }),
       });
     }
@@ -169,12 +187,15 @@ export function renderVibe(container, router, vibeId) {
       name: 'Share',
       render: () =>
         renderFrame9Share(report, vibeData, {
-          openShare: () => showToast('Preparing share card...'),
+          openShare: () => {
+            const shareSheet = createShareSheet(vibeData, report);
+            shareSheet.open();
+          },
         }),
     });
 
     buildProgressBars();
-    goToFrame(0);
+    goToFrame(activeFrameIdx < framesList.length ? activeFrameIdx : 0);
   }
 
   function buildProgressBars() {
@@ -220,7 +241,13 @@ export function renderVibe(container, router, vibeId) {
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowLeft') goToFrame(activeFrameIdx - 1);
     else if (e.key === 'ArrowRight' || e.key === ' ') goToFrame(activeFrameIdx + 1);
-    else if (e.key.toLowerCase() === 's') goToFrame(framesList.length - 1);
+    else if (e.key.toLowerCase() === 's') {
+      const shareSheet = createShareSheet(vibeData, report);
+      shareSheet.open();
+    } else if (e.key.toLowerCase() === 'i') {
+      const hoodSheet = createUnderTheHoodSheet(vibeId, vibeData);
+      hoodSheet.open();
+    }
   };
   document.addEventListener('keydown', handleKeyDown);
 
@@ -236,17 +263,28 @@ export function renderVibe(container, router, vibeId) {
 
   dockShare.addEventListener('click', () => {
     haptics.tap();
-    goToFrame(framesList.length - 1); // Jump to Share frame
+    const shareSheet = createShareSheet(vibeData, report);
+    shareSheet.open();
   });
 
   dockHood.addEventListener('click', () => {
     haptics.tap();
-    showToast('Under the Hood coming in Phase 12');
+    const hoodSheet = createUnderTheHoodSheet(vibeId, vibeData);
+    hoodSheet.open();
   });
 
   dockMore.addEventListener('click', () => {
     haptics.tap();
-    showToast('More options coming in Phase 12');
+    const moreSheet = createMoreSheet(router, vibeId, vibeData, (updatedReport) => {
+      if (updatedReport) {
+        report = updatedReport;
+        vibeData.report = updatedReport;
+        setupRoll();
+      } else {
+        loadData();
+      }
+    });
+    moreSheet.open();
   });
 
   loadData();
