@@ -20,10 +20,30 @@
   <link rel="stylesheet" href="/static/css/components.css">
 </head>
 <body>
+  <!-- File Protocol and Error Guard -->
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.write('<div style="color:#FF4A2B; background:#141416; padding:24px; margin:40px auto; max-width:380px; border-radius:12px; font-family:sans-serif; text-align:center;"><h3>Do Not Open via file://</h3><p style="color:#8F8B84; font-size:14px;">ES modules require an HTTP server. Please navigate to:</p><p style="color:#D4FF3A; font-weight:bold;">http://localhost:8000/</p></div>');
+    }
+    window.addEventListener('error', function(e) {
+      var app = document.getElementById('app');
+      if (app && (!app.innerHTML || app.innerHTML.trim() === '')) {
+        var errBox = document.getElementById('instavibe-error-overlay');
+        if (!errBox) {
+          errBox = document.createElement('div');
+          errBox.id = 'instavibe-error-overlay';
+          errBox.style = 'color:#FF4A2B; background:#1C1C1F; border:1px solid #FF4A2B; padding:16px; margin:20px; border-radius:10px; font-family:monospace; font-size:12px; white-space:pre-wrap; z-index:9999; position:relative;';
+          document.body.appendChild(errBox);
+        }
+        errBox.textContent = 'InstaVibe Load Error: ' + (e.message || e.error || e);
+      }
+    });
+  </script>
+
   <!-- Root Container -->
   <div id="app" role="application"></div>
 
-  <!-- Main ES Module Entry Point -->
-  <script type="module" src="/static/js/app.js"></script>
+  <!-- Main ES Module Entry Point with Cache Buster -->
+  <script type="module" src="/static/js/app.js?v=2.1.2"></script>
 </body>
 </html>

@@ -75,6 +75,11 @@ def create_app() -> FastAPI:
             "frame-ancestors 'none';"
         )
 
+        if request.url.path.startswith("/static/") or request.url.path in ("/", "/index.html"):
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+
         logger.info(
             "%s %s %d (%.2f ms) - %s",
             request.method,
