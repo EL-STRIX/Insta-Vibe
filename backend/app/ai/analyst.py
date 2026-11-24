@@ -16,16 +16,18 @@ settings = get_settings()
 EXAMPLES_DIR = Path(__file__).resolve().parent / "prompts" / "examples"
 
 
-def load_few_shot(filename: str) -> str:
+def load_few_shot(filename: str, output_key: str = "analysis") -> str:
     path = EXAMPLES_DIR / filename
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             formatted = []
             for item in data:
+                inp = item.get("input") or item.get("input_summary") or {}
+                out = item.get(output_key) or item.get("output") or {}
                 formatted.append(
-                    f"Example Input:\n{json.dumps(item.get('input', {}), indent=2)}\n"
-                    f"Example Output:\n{json.dumps(item.get('output', {}), indent=2)}"
+                    f"Example Input:\n{json.dumps(inp, indent=2)}\n"
+                    f"Example Output (must match this JSON schema exactly):\n{json.dumps(out, indent=2)}"
                 )
             return "\n\n".join(formatted)
         except Exception:

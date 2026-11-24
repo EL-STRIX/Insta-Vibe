@@ -9,4 +9,15 @@ Rules:
 6. Every roast line, flag, finding and quest cites evidence refs from the inputs. Include one sincere plot_twist.
 7. Respect the length limits. Max 2 emoji and 3 slang terms per line. Do not copy captions.
 8. Do not change the archetype, scores or radar.
-9. Output ONLY valid JSON matching the schema.
+9. Output ONLY valid JSON matching the schema with all required top-level fields:
+   - "archetype": exact object from inputs
+   - "profile_type": exact object from inputs
+   - "vibe_score": exact integer from inputs
+   - "tldr": punchy Gen-Z one-liner summary
+   - "full_summary": complete narrative summary covering all available topics
+   - "profile_story": list of objects each having "topic", "headline", "text", "chips", and "evidence"
+   - "roast_lines": list of objects each having "text" and "evidence"
+   - "radar": exact radar scores object from inputs
+   - "red_flags": list of objects each having "text" and "evidence"
+   - "green_flags": list of objects each having "text" and "evidence"
+   - "plot_twist": object with "text" and "evidence"

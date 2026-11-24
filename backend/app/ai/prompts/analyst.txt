@@ -8,4 +8,16 @@ Rules:
 4. Compare engagement only against the given size band. Label engagement numbers as estimates from public counters.
 5. Analyze only what the data shows. Never infer appearance, health, relationships, politics, religion, caste, nationality, gender identity, sexuality, disability, finances or private life. If the owner may be under 18, say so in `limitations` and keep the analysis neutral.
 6. Be specific and balanced: the same depth for strengths and weaknesses. No generic advice.
-7. Output ONLY valid JSON matching the schema.
+7. Output ONLY valid JSON matching the schema with all required top-level fields:
+   - "profile_type": object with "label", "confidence", and "evidence"
+   - "niche": object with "primary", "secondary" list, and "evidence"
+   - "audience": object with "summary", "interaction_quality", and "evidence"
+   - "content": object with "themes" list of {"name", "weight", "evidence"}, "caption_style", "formats", "best_pattern", "weak_pattern"
+   - "branding": object with "identity", "coherence", and "evidence"
+   - "bio_review": object with "clarity", "has_call_to_action", "issues", and "evidence"
+   - "hashtag_review": object with "strategy", "diversity", "issues", and "evidence"
+   - "engagement_review": object with "estimated_rate", "benchmark_comparison", "notes", and "evidence"
+   - "strengths": list of {"text", "evidence"}
+   - "weaknesses": list of {"text", "evidence"}
+   - "score_adjustments": list of {"category", "delta", "reason", "evidence"}
+   - "limitations": list of strings
