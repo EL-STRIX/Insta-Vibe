@@ -225,6 +225,13 @@ class CollectionPipeline:
                 saved_post = self.col_repo.upsert_post(collection.id, p)
                 collected_posts.append(saved_post)
 
+            # Update snapshot media_count if it was missing from profile header
+            if not profile_data.media_count and collected_posts:
+                self.col_repo.upsert_snapshot(
+                    collection.id,
+                    {"media_count": len(collected_posts)},
+                )
+
             reels_count = sum(1 for p in raw_posts if p.post_type == "reel")
             self.col_repo.update_module_status(
                 collection.id,

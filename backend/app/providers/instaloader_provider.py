@@ -7,10 +7,13 @@ All errors are translated into typed exceptions before bubbling up.
 from __future__ import annotations
 
 import hashlib
+import logging
 import random
+import re
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from typing import Any
 
 import instaloader
 from packaging import version
@@ -31,6 +34,9 @@ from backend.app.providers.base import (
     PostData,
     ProfileData,
 )
+
+router = None
+logger = logging.getLogger("instavibe.provider.instaloader")
 
 
 class InstaloaderProvider(DataSourceProvider):
@@ -215,6 +221,93 @@ class InstaloaderProvider(DataSourceProvider):
         """Alias for get_profile."""
         return self.get_profile(username)
 
+    def _convert_raw_node(self, node: dict[str, Any]) -> PostData | None:
+        """Convert an Instagram Polaris media edge or raw GraphQL node dictionary into PostData."""
+        if not isinstance(node, dict):
+            return None
+
+        shortcode = node.get("code") or node.get("shortcode")
+        if not shortcode:
+            return None
+
+        typename = node.get("__typename") or ""
+        prod_type = node.get("product_type") or ""
+        media_type = node.get("media_type")
+
+        if prod_type == "clips" or "Video" in typename or media_type == 2:
+            post_type = "reel" if prod_type == "clips" else "video"
+        elif "Carousel" in typename or media_type == 8 or "Sidecar" in typename:
+            post_type = "carousel"
+        else:
+            post_type = "image"
+
+        caption_text = None
+        cap_val = node.get("caption")
+        if isinstance(cap_val, dict):
+            caption_text = cap_val.get("text")
+        elif isinstance(cap_val, str):
+            caption_text = cap_val
+        elif isinstance(node.get("edge_media_to_caption"), dict):
+            edges = node["edge_media_to_caption"].get("edges", [])
+            if edges and isinstance(edges[0], dict):
+                caption_text = edges[0].get("node", {}).get("text")
+
+        # Snowflake timestamp calculation from pk if available
+        posted_at = datetime.now(UTC)
+        pk_val = node.get("pk") or node.get("id")
+        if pk_val:
+            try:
+                numeric_pk = int(str(pk_val).replace("POLARIS_", "").split("_")[0])
+                ms = (numeric_pk >> 23) + 1314220021721
+                posted_at = datetime.fromtimestamp(ms / 1000.0, tz=UTC)
+            except Exception:
+                pass
+        elif node.get("taken_at_timestamp"):
+            try:
+                posted_at = datetime.fromtimestamp(int(node["taken_at_timestamp"]), tz=UTC)
+            except Exception:
+                pass
+
+        hashtags = re.findall(r"#(\w+)", caption_text) if caption_text else []
+        mentions = re.findall(r"@(\w+)", caption_text) if caption_text else []
+
+        display_url = node.get("display_uri") or node.get("display_url")
+        media_urls = [display_url] if display_url else []
+
+        likes = node.get("like_count")
+        if likes is None and isinstance(node.get("edge_liked_by"), dict):
+            likes = node["edge_liked_by"].get("count")
+
+        comments = node.get("comment_count")
+        if comments is None and isinstance(node.get("edge_media_to_comment"), dict):
+            comments = node["edge_media_to_comment"].get("count")
+
+        views = node.get("view_count") or node.get("video_view_count")
+        location_obj = node.get("location")
+        loc_name = location_obj.get("name") if isinstance(location_obj, dict) else None
+
+        return PostData(
+            shortcode=shortcode,
+            post_type=post_type,
+            caption=caption_text,
+            posted_at=posted_at,
+            likes_count=likes,
+            comments_count=comments,
+            views_count=views,
+            video_duration=node.get("video_duration"),
+            is_pinned=bool(node.get("is_pinned", False)),
+            location_name=loc_name,
+            hashtags=hashtags,
+            mentions=mentions,
+            tagged_users=[],
+            media_urls=media_urls,
+            accessibility_caption=node.get("accessibility_caption"),
+            extra_metadata={
+                "typename": typename,
+                "product_type": prod_type,
+            },
+        )
+
     def _convert_post(self, post: instaloader.Post) -> PostData:
         """Convert Instaloader Post object into normalized PostData."""
         # Determine post type: 'image' | 'video' | 'carousel' | 'reel'
@@ -240,10 +333,22 @@ class InstaloaderProvider(DataSourceProvider):
 
         media_urls = [post.url] if getattr(post, "url", None) else []
 
+        caption = None
+        try:
+            caption = post.caption or None
+        except Exception:
+            raw_node = getattr(post, "_node", {})
+            if isinstance(raw_node, dict):
+                cap = raw_node.get("caption")
+                if isinstance(cap, dict):
+                    caption = cap.get("text")
+                elif isinstance(cap, str):
+                    caption = cap
+
         return PostData(
             shortcode=post.shortcode,
             post_type=post_type,
-            caption=post.caption or None,
+            caption=caption,
             posted_at=posted_at,
             likes_count=likes,
             comments_count=comments,
@@ -278,22 +383,67 @@ class InstaloaderProvider(DataSourceProvider):
             if profile.is_private:
                 raise ProfilePrivate(f"Profile '{username}' is private.")
 
-            # Load candidate raw posts up to a reasonable buffer
+            # Load candidate posts up to a reasonable buffer
             fetch_cap = max(limit, min(limit * 2, 100))
-            raw_posts: list[instaloader.Post] = []
+            converted: list[PostData] = []
+            seen_shortcodes: set[str] = set()
+
+            # Strategy 1: Fast direct Polaris query (reliable against modern Instagram formats)
             try:
-                for post in profile.get_posts():
-                    raw_posts.append(post)
-                    if len(raw_posts) >= fetch_cap:
-                        break
-            except Exception:
-                # Instagram may restrict pagination on unauthenticated requests; return what was fetched
-                pass
+                it = profile.get_posts()
+                query_fn = getattr(it, "_query", None)
+                if callable(query_fn):
+                    cursor = None
+                    while len(converted) < fetch_cap:
+                        data = query_fn(after=cursor) if cursor else query_fn()
+                        edges = []
+                        page_info = {}
+                        if isinstance(data, dict):
+                            edges = data.get("edges") or []
+                            page_info = data.get("page_info") or {}
+                            if not edges and "data" in data and isinstance(data["data"], dict):
+                                node_dict = data["data"].get("node", {})
+                                conn = (
+                                    node_dict.get("polaris_ordered_timeline_connection")
+                                    or node_dict.get("edge_owner_to_timeline_media")
+                                )
+                                if conn and isinstance(conn, dict):
+                                    edges = conn.get("edges", [])
+                                    page_info = conn.get("page_info", {})
 
-            if not raw_posts:
+                        if not edges:
+                            break
+
+                        for edge in edges:
+                            n = edge.get("node", edge) if isinstance(edge, dict) else {}
+                            p_data = self._convert_raw_node(n)
+                            if p_data and p_data.shortcode not in seen_shortcodes:
+                                converted.append(p_data)
+                                seen_shortcodes.add(p_data.shortcode)
+                                if len(converted) >= fetch_cap:
+                                    break
+
+                        if not page_info.get("has_next_page") or not page_info.get("end_cursor"):
+                            break
+                        cursor = page_info.get("end_cursor")
+            except Exception as e:
+                logger.debug("Polaris query extraction exception: %s", e)
+
+            # Strategy 2: Fallback to standard Instaloader iteration (supports test mocks & legacy structures)
+            if not converted:
+                try:
+                    for post in profile.get_posts():
+                        p_data = self._convert_post(post)
+                        if p_data.shortcode not in seen_shortcodes:
+                            converted.append(p_data)
+                            seen_shortcodes.add(p_data.shortcode)
+                        if len(converted) >= fetch_cap:
+                            break
+                except Exception:
+                    pass
+
+            if not converted:
                 return []
-
-            converted = [self._convert_post(p) for p in raw_posts]
 
             if strategy == "recent" or len(converted) <= limit:
                 return converted[:limit]
