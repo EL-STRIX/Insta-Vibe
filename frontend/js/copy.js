@@ -37,6 +37,9 @@ export const COPY = {
     derive: ['Counting things', 'Measuring the rhythm', 'Synthesizing patterns'],
     statistics: ['Doing the math', 'Computing benchmarks', 'Running the numbers'],
     ai_analysis: ['Writing it up', 'Curating the tea', 'Preparing the roll'],
+    finalize: ['Writing it up', 'Curating the tea', 'Preparing the roll'],
+    analysis_complete: ['Wrapping up the report', 'Finalizing your vibe'],
+    completed: ['Wrapping up the report', 'Finalizing your vibe'],
   },
 };
 

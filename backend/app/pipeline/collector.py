@@ -305,6 +305,7 @@ class CollectionPipeline:
         strategy = "balanced" if depth == Depth.FULL.value else "recent"
 
         collected_posts = []
+        posts_failed = False
         try:
             raw_posts = provider.fetch_posts(profile.username, limit=posts_limit, strategy=strategy)
             for p in raw_posts:
@@ -393,6 +394,7 @@ class CollectionPipeline:
                 return JobStatus.FAILED.value
 
             had_partial_failure = True
+            posts_failed = True
             self.col_repo.update_module_status(
                 collection.id,
                 module_key="posts",
@@ -403,6 +405,7 @@ class CollectionPipeline:
         except Exception as e:
             logger.warning("Post collection restricted/failed for '%s': %s", profile.username, e)
             had_partial_failure = True
+            posts_failed = True
             self.col_repo.update_module_status(
                 collection.id,
                 module_key="posts",
@@ -422,7 +425,7 @@ class CollectionPipeline:
             vibe.stage = "collect_comments"
         self.db.commit()
 
-        if collected_posts and not had_partial_failure:
+        if collected_posts and not posts_failed:
             comment_post_limit = (
                 self.settings.QUICK_COMMENT_POSTS if depth == Depth.QUICK.value else 10
             )
@@ -486,7 +489,7 @@ class CollectionPipeline:
             vibe.stage = "collect_tagged"
         self.db.commit()
 
-        if not had_partial_failure:
+        if not posts_failed:
             try:
                 tagged_limit = 10 if depth == Depth.QUICK.value else 20
                 tagged_posts = provider.fetch_tagged(profile.username, limit=tagged_limit)
@@ -534,9 +537,7 @@ class CollectionPipeline:
                     self.col_repo.update_module_status(
                         collection.id,
                         module_key="stories",
-                        status=ModuleStatus.COMPLETED.value
-                        if stories
-                        else ModuleStatus.SKIPPED.value,
+                        status=ModuleStatus.COMPLETED.value,
                         records_collected=len(stories),
                         data={"items": stories},
                         message=None if stories else "No active stories published in last 24h",
@@ -556,9 +557,7 @@ class CollectionPipeline:
                     self.col_repo.update_module_status(
                         collection.id,
                         module_key="highlights",
-                        status=ModuleStatus.COMPLETED.value
-                        if highlights
-                        else ModuleStatus.SKIPPED.value,
+                        status=ModuleStatus.COMPLETED.value,
                         records_collected=len(highlights),
                         data={"items": highlights},
                         message=None if highlights else "No story highlights found",
@@ -674,6 +673,31 @@ class CollectionPipeline:
             records_collected=len(collab_posts),
             data={"items": [{"shortcode": p.shortcode} for p in collab_posts]},
             sampling={"method": "sponsor_and_tagged", "timestamp": datetime.now(UTC).isoformat()},
+        )
+
+        # Audio module (derived from video/reel posts)
+        audio_posts = [
+            p
+            for p in collected_posts
+            if p.post_type in ("reel", "video")
+            or (p.media_metadata and (p.media_metadata.get("audio_title") or p.media_metadata.get("product_type") == "clips"))
+        ]
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="audio",
+            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            records_collected=len(audio_posts),
+            data={
+                "items": [
+                    {
+                        "shortcode": p.shortcode,
+                        "post_type": p.post_type,
+                        "audio_title": (p.media_metadata or {}).get("audio_title", "Original / Reel Audio"),
+                    }
+                    for p in audio_posts
+                ]
+            },
+            sampling={"method": "derived_from_reels_and_videos", "timestamp": datetime.now(UTC).isoformat()},
         )
 
         # Analytics module

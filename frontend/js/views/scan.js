@@ -40,7 +40,7 @@ export function renderScan(container, router, vibeId) {
   let maxStageReached = 0;
   let currentUsername = 'user';
   let pollCount = 0;
-  const maxPolls = 60; // 60 polls maximum (~2-3 minutes) before long-wait state
+  const maxPolls = 150; // 150 polls (~5 minutes) before long-wait state — AI analysis can take time
 
   const isReducedMotion = settingsManager.isReducedMotion();
 
@@ -110,7 +110,11 @@ export function renderScan(container, router, vibeId) {
     router.navigate(`/vibe/${vibeId}`);
   });
 
-  if (retryPollBtn) retryPollBtn.addEventListener('click', () => pollCycle());
+  if (retryPollBtn) retryPollBtn.addEventListener('click', () => {
+    pollCount = 0; // Reset counter so the long-wait card hides on next successful poll
+    if (longWaitCard) longWaitCard.style.display = 'none';
+    pollCycle();
+  });
   if (abortPollBtn) abortPollBtn.addEventListener('click', () => router.navigate('/'));
 
   // ---------------------------------------------------------------------------
@@ -218,9 +222,13 @@ export function renderScan(container, router, vibeId) {
     }
 
     // Determine current active stage index
-    const activeStageKey = vibeData.stage || 'resolve_profile';
+    let activeStageKey = vibeData.stage || 'resolve_profile';
+    if (!vibeData.report && (vibeData.status === 'completed' || vibeData.status === 'partial')) {
+      // Collection finished, AI report still generating
+      activeStageKey = 'ai_analysis';
+    }
     let stepNum = STAGE_ORDER_MAP[activeStageKey] || 1;
-    if (vibeData.status === 'completed' || vibeData.status === 'partial') {
+    if (vibeData.report) {
       stepNum = 7;
     }
     const activeIdx = Math.max(0, Math.min(stepNum - 1, 6));
