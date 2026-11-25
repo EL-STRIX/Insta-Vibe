@@ -140,7 +140,18 @@ class CollectionRepository:
         )
         row = self.db.scalars(stmt).first()
         if not row:
-            return None
+            from backend.app.pipeline.registry import REGISTRY_BY_KEY
+
+            defn = REGISTRY_BY_KEY.get(module_key)
+            row = ModuleResult(
+                collection_id=collection_id,
+                module_key=module_key,
+                module_number=defn.number if defn else 0,
+                module_class=defn.module_class.value if defn else "direct",
+                status=status,
+                records_collected=0,
+            )
+            self.db.add(row)
 
         row.status = status
         if payload is not None:
