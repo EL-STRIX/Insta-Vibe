@@ -126,6 +126,13 @@ export function renderLanding(container, router) {
   const inputPill = container.querySelector('#input-pill');
   const feedbackEl = container.querySelector('#input-feedback');
 
+  const prefill = sessionStorage.getItem('prefill_handle');
+  if (prefill) {
+    handleInput.value = prefill;
+    sessionStorage.removeItem('prefill_handle');
+    setTimeout(() => handleInput.focus(), 150);
+  }
+
   // ---------------------------------------------------------------------------
   // Tone Chips Handling
   // ---------------------------------------------------------------------------
