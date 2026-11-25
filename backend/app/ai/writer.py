@@ -22,15 +22,14 @@ def load_few_shot(filename: str, output_key: str = "report") -> str:
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            formatted = []
-            for item in data:
+            if data:
+                item = data[0]
                 inp = item.get("input") or item.get("input_summary") or {}
                 out = item.get(output_key) or item.get("output") or {}
-                formatted.append(
-                    f"Example Input:\n{json.dumps(inp, indent=2)}\n"
-                    f"Example Output (must match this JSON schema exactly):\n{json.dumps(out, indent=2)}"
+                return (
+                    f"Example Input:\n{json.dumps(inp, separators=(',', ':'))}\n"
+                    f"Example Output:\n{json.dumps(out, separators=(',', ':'))}"
                 )
-            return "\n\n".join(formatted)
         except Exception:
             return ""
     return ""
@@ -72,11 +71,11 @@ def run_writer_pass(
     topics_available = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
 
     user_prompt = (
-        f"<analysis>\n{json.dumps(analysis, indent=2)}\n</analysis>\n\n"
-        f"<facts>\n{json.dumps(facts, indent=2)}\n</facts>\n\n"
-        f"<scores>\n{json.dumps(scores, indent=2)}\n</scores>\n\n"
-        f"<archetype>\n{json.dumps(archetype, indent=2)}\n</archetype>\n\n"
-        f"<radar>\n{json.dumps(radar, indent=2)}\n</radar>\n\n"
+        f"<analysis>\n{json.dumps(analysis, separators=(',', ':'))}\n</analysis>\n\n"
+        f"<facts>\n{json.dumps(facts, separators=(',', ':'))}\n</facts>\n\n"
+        f"<scores>\n{json.dumps(scores, separators=(',', ':'))}\n</scores>\n\n"
+        f"<archetype>\n{json.dumps(archetype, separators=(',', ':'))}\n</archetype>\n\n"
+        f"<radar>\n{json.dumps(radar, separators=(',', ':'))}\n</radar>\n\n"
         f"<tone>{effective_tone}</tone>\n\n"
         f"<topics_available>{json.dumps(topics_available)}</topics_available>\n\n"
         "Generate the vibe report JSON matching the schema and rules."

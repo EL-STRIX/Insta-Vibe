@@ -284,6 +284,14 @@ def build_writer_digest(
             "following": snapshot.following_count if snapshot else None,
         },
         "facts": facts,
+        "radar": radar.to_dict(),
+        "vibe_score": vibe_score,
+        "archetype": {
+            "key": archetype.key,
+            "name": archetype.name,
+            "tagline": archetype.tagline,
+            "aura": "dusk-violet",
+        },
         "scores": {
             "radar": radar.to_dict(),
             "vibe_score": vibe_score,
@@ -383,6 +391,14 @@ def build_analyst_dossier(
             "size_band": size_band.name,
         },
         "facts": facts,
+        "radar": radar.to_dict(),
+        "vibe_score": vibe_score,
+        "archetype": {
+            "key": archetype.key,
+            "name": archetype.name,
+            "tagline": archetype.tagline,
+            "aura": "dusk-violet",
+        },
         "scores": {
             "radar": radar.to_dict(),
             "vibe_score": vibe_score,
@@ -419,8 +435,17 @@ def build_analyst_dossier(
 
     if len(encoded) > budget:
         for p in dossier["posts"]:
-            if p.get("caption") and len(p["caption"]) > 100:
-                p["caption"] = p["caption"][:100] + "..."
+            if p.get("caption") and len(p["caption"]) > 80:
+                p["caption"] = p["caption"][:80] + "..."
         encoded = json.dumps(dossier, ensure_ascii=False)
+
+    if len(encoded) > budget and len(dossier["posts"]) > 12:
+        best_id = dossier.get("best_post")
+        flop_id = dossier.get("flop_post")
+        kept = []
+        for p in dossier["posts"]:
+            if p["id"] in (best_id, flop_id) or len(kept) < 10:
+                kept.append(p)
+        dossier["posts"] = kept
 
     return dossier

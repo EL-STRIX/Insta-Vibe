@@ -57,16 +57,16 @@ class Settings(BaseSettings):
 
     # Groq AI Settings
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
-    GROQ_FALLBACK_MODEL: str = "llama-3.1-8b-instant"
+    GROQ_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_FALLBACK_MODEL: str = "openai/gpt-oss-20b"
     AI_TEMPERATURE_ANALYST: float = Field(default=0.3, ge=0.0, le=2.0)
     AI_TEMPERATURE_WHOLESOME: float = Field(default=0.6, ge=0.0, le=2.0)
     AI_TEMPERATURE_MEDIUM: float = Field(default=0.8, ge=0.0, le=2.0)
     AI_TEMPERATURE_UNHINGED: float = Field(default=0.9, ge=0.0, le=2.0)
     AI_TEMPERATURE_REVIEW: float = Field(default=0.4, ge=0.0, le=2.0)
-    AI_MAX_OUTPUT_TOKENS_ANALYST: int = Field(default=2500, ge=500)
-    AI_MAX_OUTPUT_TOKENS_WRITER: int = Field(default=1800, ge=500)
-    AI_MAX_OUTPUT_TOKENS_REVIEW: int = Field(default=3000, ge=500)
+    AI_MAX_OUTPUT_TOKENS_ANALYST: int = Field(default=950, ge=200)
+    AI_MAX_OUTPUT_TOKENS_WRITER: int = Field(default=950, ge=200)
+    AI_MAX_OUTPUT_TOKENS_REVIEW: int = Field(default=950, ge=200)
     AI_BATCH_SIZE: int = Field(default=12, ge=1, le=50)
     AI_MAX_RETRIES: int = Field(default=3, ge=0, le=10)
     AI_CALL_TIMEOUT_SECONDS: int = Field(default=45, ge=5)

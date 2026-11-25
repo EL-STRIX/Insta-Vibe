@@ -15,8 +15,8 @@ Rules:
    - "content": object with "themes" list of {"name", "weight", "evidence"}, "caption_style", "formats", "best_pattern", "weak_pattern"
    - "branding": object with "identity", "coherence", and "evidence"
    - "bio_review": object with "clarity", "has_call_to_action", "issues", and "evidence"
-   - "hashtag_review": object with "strategy", "diversity", "issues", and "evidence"
-   - "engagement_review": object with "estimated_rate", "benchmark_comparison", "notes", and "evidence"
+   - "hashtag_review": object with "summary", "generic_share" (high/medium/low), and "evidence"
+   - "engagement_review": object with "vs_size_band" (above/typical/below), "notes" list of strings, and "evidence"
    - "strengths": list of {"text", "evidence"}
    - "weaknesses": list of {"text", "evidence"}
    - "score_adjustments": list of {"category", "delta", "reason", "evidence"}

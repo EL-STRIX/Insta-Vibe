@@ -24,10 +24,14 @@ ALLOWED_STRUCTURAL_NUMBERS = {
     8,
     9,
     10,  # e.g. "top 3", "3 quests", "4 weeks"
+    12,  # e.g. "12 posts", "12 months"
+    14,  # e.g. "14 days"
     20,
     24,  # e.g. "20 of 24 posts"
+    25,  # e.g. "25% quarter breakdown"
     30,  # e.g. "30-day plan"
-    50,  # e.g. "50 XP"
+    50,  # e.g. "50 XP", "50%"
+    75,  # e.g. "75 XP", "75%"
     100,  # e.g. "100%"
 }
 

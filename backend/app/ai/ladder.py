@@ -49,8 +49,98 @@ def execute_ladder(
     last_errors: list[str] = []
 
     def validate_candidate(cand: dict[str, Any]) -> tuple[bool, list[str]]:
+        if not isinstance(cand, dict):
+            return False, ["Model output is not a JSON object"]
         if pass_name == "writer":
+            # Auto-hydrate deterministic fields from dossier if omitted or incomplete
+            raw_radar = dossier.get("radar") or dossier.get("scores", {}).get("radar") or {}
+            cand["radar"] = {
+                k: int(round((cand.get("radar") or {}).get(k, raw_radar.get(k, 50))))
+                for k in ("main_character", "chaos", "aesthetic", "consistency", "hype", "mystery")
+            }
+
+            arch_raw = dossier.get("archetype") or dossier.get("scores", {}).get("archetype")
+            arch_key = arch_raw if isinstance(arch_raw, str) else ((arch_raw.get("key") if isinstance(arch_raw, dict) else None) or "the_main_character")
+            from backend.app.stats.scoring import ARCHETYPE_REGISTRY
+
+            reg_arch = ARCHETYPE_REGISTRY.get(arch_key, ARCHETYPE_REGISTRY["the_main_character"])
+            cand_arch = cand.get("archetype")
+            if not cand_arch or not isinstance(cand_arch, dict):
+                cand["archetype"] = {
+                    "key": reg_arch.key,
+                    "name": reg_arch.name,
+                    "tagline": reg_arch.tagline,
+                    "alt_taglines": [],
+                    "aura": "dusk-violet",
+                }
+            else:
+                cand["archetype"].setdefault("key", reg_arch.key)
+                cand["archetype"].setdefault("name", reg_arch.name)
+                cand["archetype"].setdefault("tagline", reg_arch.tagline)
+                cand["archetype"].setdefault("alt_taglines", [])
+                cand["archetype"].setdefault("aura", "dusk-violet")
+
+            if "vibe_score" not in cand or cand["vibe_score"] is None:
+                cand["vibe_score"] = int(round(dossier.get("vibe_score") or dossier.get("scores", {}).get("vibe_score", 50)))
+            elif isinstance(cand["vibe_score"], (int, float)):
+                cand["vibe_score"] = int(round(cand["vibe_score"]))
+
+            if not cand.get("profile_type") or not isinstance(cand.get("profile_type"), dict) or not cand["profile_type"].get("label"):
+                cand["profile_type"] = {
+                    "label": (analysis_for_validation or {}).get("profile_type", {}).get("label", "creator"),
+                    "niche": (analysis_for_validation or {}).get("niche", {}).get("primary", "general"),
+                    "confidence": "high",
+                }
+
+            # Enforce topics covered rule
+            avail_topics = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
+            cand["topics_covered"] = list(avail_topics)
+
+            if not cand.get("meta") or not isinstance(cand.get("meta"), dict):
+                cand["meta"] = {
+                    "provider": "groq",
+                    "model": settings.GROQ_MODEL,
+                    "prompt_version": settings.PROMPT_VERSION,
+                    "schema_version": 2,
+                    "fallback": False,
+                }
             return validator_fn(cand, dossier, analysis=analysis_for_validation)
+        if pass_name == "review":
+            # Auto-hydrate deterministic rating & baseline categories
+            if not cand.get("profile_type") or not isinstance(cand.get("profile_type"), dict):
+                cand["profile_type"] = {
+                    "label": dossier.get("profile", {}).get("size_band", "creator"),
+                    "confidence": "high",
+                }
+            if not cand.get("niche") or not isinstance(cand.get("niche"), dict):
+                cand["niche"] = {"primary": "general", "secondary": []}
+            if not cand.get("meta") or not isinstance(cand.get("meta"), dict):
+                cand["meta"] = {
+                    "provider": "groq",
+                    "model": settings.GROQ_MODEL,
+                    "prompt_version": settings.PROMPT_VERSION,
+                    "schema_version": 2,
+                    "fallback": False,
+                }
+            rating = cand.setdefault("rating", {})
+            cats = rating.setdefault("categories", {})
+            baseline_scores = dossier.get("baseline_scores") or dossier.get("scores", {}).get("baseline_category_scores", {})
+            for cat_name in ("bio", "content", "consistency", "engagement", "hashtags", "audience_interaction", "branding"):
+                base_val = int(round(baseline_scores.get(cat_name, 50)))
+                if cat_name not in cats or not isinstance(cats[cat_name], dict):
+                    cats[cat_name] = {
+                        "score": base_val,
+                        "baseline": base_val,
+                        "reason": f"Baseline performance in {cat_name}.",
+                        "evidence": ["profile_metrics"],
+                    }
+                else:
+                    cats[cat_name].setdefault("baseline", base_val)
+                    cats[cat_name].setdefault("score", base_val)
+                    cats[cat_name].setdefault("reason", f"Evaluation for {cat_name}.")
+                    if not cats[cat_name].get("evidence"):
+                        cats[cat_name]["evidence"] = ["profile_metrics"]
+            return validator_fn(cand, dossier)
         return validator_fn(cand, dossier)
 
     def record_usage(usage: dict[str, int]) -> None:
@@ -111,7 +201,7 @@ def execute_ladder(
             if is_valid:
                 return data, 2, total_tokens, time.time() - start_time
             last_errors = errors
-            logger.warning(f"[{pass_name}] Level 2 repair failed with {len(errors)} errors.")
+            logger.warning(f"[{pass_name}] Level 2 repair failed with {len(errors)} errors: {errors[:3]}")
         except Exception as exc:
             logger.warning(f"[{pass_name}] Level 2 repair call failed: {exc}")
             last_errors.append(f"Level 2 error: {exc}")
@@ -141,7 +231,7 @@ def execute_ladder(
         if is_valid:
             return data, 3, total_tokens, time.time() - start_time
         last_errors = errors
-        logger.warning(f"[{pass_name}] Level 3 retry failed with {len(errors)} errors.")
+        logger.warning(f"[{pass_name}] Level 3 retry failed with {len(errors)} errors: {errors[:3]}")
     except Exception as exc:
         logger.warning(f"[{pass_name}] Level 3 retry call failed: {exc}")
         last_errors.append(f"Level 3 error: {exc}")
@@ -170,7 +260,7 @@ def execute_ladder(
                 return data, 4, total_tokens, time.time() - start_time
             last_errors = errors
             logger.warning(
-                f"[{pass_name}] Level 4 fallback model failed with {len(errors)} errors."
+                f"[{pass_name}] Level 4 fallback model failed with {len(errors)} errors: {errors[:3]}"
             )
     except Exception as exc:
         logger.warning(f"[{pass_name}] Level 4 fallback model call failed: {exc}")

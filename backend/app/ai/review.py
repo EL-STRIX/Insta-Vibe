@@ -22,15 +22,14 @@ def load_few_shot(filename: str, output_key: str = "review") -> str:
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            formatted = []
-            for item in data:
+            if data:
+                item = data[0]
                 inp = item.get("input") or item.get("input_summary") or {}
                 out = item.get(output_key) or item.get("output") or {}
-                formatted.append(
-                    f"Example Input:\n{json.dumps(inp, indent=2)}\n"
-                    f"Example Output (must match this JSON schema exactly):\n{json.dumps(out, indent=2)}"
+                return (
+                    f"Example Input:\n{json.dumps(inp, separators=(',', ':'))}\n"
+                    f"Example Output:\n{json.dumps(out, separators=(',', ':'))}"
                 )
-            return "\n\n".join(formatted)
         except Exception:
             return ""
     return ""
@@ -56,10 +55,10 @@ def run_review_pass(
     baseline_scores = dossier.get("baseline_scores", {})
 
     user_prompt = (
-        f"<analysis>\n{json.dumps(analysis, indent=2)}\n</analysis>\n\n"
-        f"<facts>\n{json.dumps(facts, indent=2)}\n</facts>\n\n"
-        f"<scores>\n{json.dumps(scores, indent=2)}\n</scores>\n\n"
-        f"<baseline_scores>\n{json.dumps(baseline_scores, indent=2)}\n</baseline_scores>\n\n"
+        f"<analysis>\n{json.dumps(analysis, separators=(',', ':'))}\n</analysis>\n\n"
+        f"<facts>\n{json.dumps(facts, separators=(',', ':'))}\n</facts>\n\n"
+        f"<scores>\n{json.dumps(scores, separators=(',', ':'))}\n</scores>\n\n"
+        f"<baseline_scores>\n{json.dumps(baseline_scores, separators=(',', ':'))}\n</baseline_scores>\n\n"
         "Generate the coaching profile review JSON matching the schema and rubric rules."
     )
 

@@ -21,15 +21,14 @@ def load_few_shot(filename: str, output_key: str = "analysis") -> str:
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            formatted = []
-            for item in data:
+            if data:
+                item = data[0]
                 inp = item.get("input") or item.get("input_summary") or {}
                 out = item.get(output_key) or item.get("output") or {}
-                formatted.append(
-                    f"Example Input:\n{json.dumps(inp, indent=2)}\n"
-                    f"Example Output (must match this JSON schema exactly):\n{json.dumps(out, indent=2)}"
+                return (
+                    f"Example Input:\n{json.dumps(inp, separators=(',', ':'))}\n"
+                    f"Example Output:\n{json.dumps(out, separators=(',', ':'))}"
                 )
-            return "\n\n".join(formatted)
         except Exception:
             return ""
     return ""
@@ -121,7 +120,7 @@ def run_analyst_pass(
 
     # Quick scan (or full with <= batch_size posts): exactly 1 Analyst call through ladder
     user_prompt = (
-        f"<profile_data>\n{json.dumps(dossier, indent=2)}\n</profile_data>\n\n"
+        f"<profile_data>\n{json.dumps(dossier, separators=(',', ':'))}\n</profile_data>\n\n"
         "Produce the final comprehensive analysis JSON."
     )
 
