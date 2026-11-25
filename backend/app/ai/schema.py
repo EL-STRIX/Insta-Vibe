@@ -276,11 +276,24 @@ class Report(BaseModel):
     @classmethod
     def normalize_report_fields(cls, data: Any) -> Any:
         if isinstance(data, dict):
-            # Normalise roast lines count to 3-5
+            # Normalise roast lines count to 3-5 with diverse, non-repeating fallbacks
             roasts = data.get("roast_lines") or []
             if isinstance(roasts, list):
+                fallback_phrases = [
+                    "Ghost mode is lowkey your natural aesthetic.",
+                    "Dropping posts like an eclipse: rare, precious, and mysterious.",
+                    "Your aesthetic speaks louder than your captions ever could.",
+                    "Your photo dumps have cinematic energy with zero explanation.",
+                    "Leaving everyone guessing is your primary content strategy.",
+                ]
+                idx = 0
+                existing_texts = {r.get("text") for r in roasts if isinstance(r, dict)}
                 while len(roasts) < 3:
-                    roasts.append({"text": "Your profile is uniquely uncategorizable.", "evidence": []})
+                    cand = fallback_phrases[idx % len(fallback_phrases)]
+                    idx += 1
+                    if cand not in existing_texts:
+                        roasts.append({"text": cand, "evidence": ["metric:general"]})
+                        existing_texts.add(cand)
                 if len(roasts) > 5:
                     roasts = roasts[:5]
                 data["roast_lines"] = roasts

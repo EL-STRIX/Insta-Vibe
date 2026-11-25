@@ -196,6 +196,11 @@ def execute_ladder(
                 max_tokens=max_tokens,
             )
             record_usage(usage)
+            # If repair model fixed specific fields but omitted existing valid sections, preserve them
+            if last_candidate and isinstance(last_candidate, dict) and isinstance(data, dict):
+                for k in ("roast_lines", "red_flags", "green_flags", "quests", "plot_twist", "profile_story"):
+                    if not data.get(k) and last_candidate.get(k):
+                        data[k] = last_candidate[k]
             last_candidate = data
             is_valid, errors = validate_candidate(data)
             if is_valid:
@@ -254,6 +259,11 @@ def execute_ladder(
                 max_tokens=max_tokens,
             )
             record_usage(usage)
+            # If repair model fixed specific fields but omitted existing valid sections, preserve them
+            if last_candidate and isinstance(last_candidate, dict) and isinstance(data, dict):
+                for k in ("roast_lines", "red_flags", "green_flags", "quests", "plot_twist", "profile_story"):
+                    if not data.get(k) and last_candidate.get(k):
+                        data[k] = last_candidate[k]
             last_candidate = data
             is_valid, errors = validate_candidate(data)
             if is_valid:
