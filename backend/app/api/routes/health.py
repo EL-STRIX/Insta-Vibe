@@ -24,7 +24,6 @@ async def health_check() -> dict:
             "status": "healthy",
             "app": "InstaVibe",
             "environment": settings.APP_ENV,
-            "demo_mode": settings.DEMO_MODE,
             "timestamp": datetime.now(UTC).isoformat(),
         },
     }

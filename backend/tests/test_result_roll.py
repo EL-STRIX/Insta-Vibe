@@ -43,9 +43,8 @@ def test_frame2_scratch_and_tap_alternative():
 
 
 def test_story_viewer_stamps_and_navigation():
-    """Verify vibe.js includes Demo data stamp, Backup roast stamp, and keyboard/touch navigation."""
+    """Verify vibe.js includes Backup roast stamp, and keyboard/touch navigation."""
     vibe_js = Path("frontend/js/views/vibe.js").read_text(encoding="utf-8")
-    assert "Demo data" in vibe_js
     assert "Backup roast" in vibe_js
     assert "ArrowLeft" in vibe_js
     assert "ArrowRight" in vibe_js

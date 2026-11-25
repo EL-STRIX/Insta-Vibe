@@ -8,7 +8,6 @@ export const COPY = {
   developBtn: 'Develop it',
   developingBtn: 'Developing...',
   yourRolls: 'YOUR ROLLS',
-  tryDemo: 'TRY A DEMO',
   publicInfoNotice: 'Public info only.',
   privacySheetTitle: 'Privacy & Data',
   privacyPoints: [

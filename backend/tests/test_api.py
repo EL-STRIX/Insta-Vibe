@@ -109,7 +109,7 @@ def test_create_and_get_vibe(api_client: TestClient, db_session: Session):
     assert poll_data["poll_after_ms"] == 1500
     assert poll_data["tone_requested"] == "medium"
     assert poll_data["depth"] == "quick"
-    assert poll_data["collection"]["provider"] == "demo"
+    assert poll_data["collection"]["provider"] == "instaloader"
     assert poll_data["review_state"] == "none"
     assert len(poll_data["stages"]) == 7
     assert "completed" in poll_data["coverage_summary"]
@@ -150,7 +150,7 @@ def test_cache_hit_behavior(api_client: TestClient, db_session: Session):
     coll = Collection(
         profile_id=profile.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         status=JobStatus.COMPLETED.value,
         completed_at=datetime.now(UTC),
         expires_at=datetime.now(UTC) + timedelta(days=30),
@@ -299,7 +299,7 @@ def test_review_endpoints_lifecycle(api_client: TestClient, db_session: Session)
     coll = Collection(
         profile_id=vibe.profile_id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         status=JobStatus.COMPLETED.value,
         expires_at=datetime.now(UTC) + timedelta(days=30),
     )
@@ -366,7 +366,7 @@ def test_review_daily_cap(api_client: TestClient, db_session: Session):
     coll = Collection(
         profile_id=profile.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         status=JobStatus.COMPLETED.value,
         expires_at=datetime.now(UTC) + timedelta(days=30),
     )
@@ -419,7 +419,7 @@ def test_glowup_comparison(api_client: TestClient, db_session: Session):
     c1 = Collection(
         profile_id=p1.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         completed_at=now,
         expires_at=exp,
         status="completed",
@@ -427,7 +427,7 @@ def test_glowup_comparison(api_client: TestClient, db_session: Session):
     c2 = Collection(
         profile_id=p1.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         completed_at=now,
         expires_at=exp,
         status="completed",
@@ -435,7 +435,7 @@ def test_glowup_comparison(api_client: TestClient, db_session: Session):
     c3 = Collection(
         profile_id=p2.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         completed_at=now,
         expires_at=exp,
         status="completed",
@@ -510,7 +510,7 @@ def test_modules_and_under_the_hood(api_client: TestClient, db_session: Session)
     coll = Collection(
         profile_id=profile.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         status=JobStatus.COMPLETED.value,
         expires_at=datetime.now(UTC) + timedelta(days=30),
     )
@@ -598,7 +598,6 @@ def test_public_meta_endpoint(api_client: TestClient):
     data = res.json()["data"]
     assert data["app_version"] == "2.1.0"
     assert "daily_scans_per_device" in data["limits"]
-    assert "cozy_corner" in data["demo_profiles"]
 
     # Root alias also works
     res_root = api_client.get("/meta")
@@ -639,7 +638,7 @@ def test_opt_out_profile_deletion(api_client: TestClient, db_session: Session):
     coll = Collection(
         profile_id=profile.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         status=JobStatus.COMPLETED.value,
         expires_at=datetime.now(UTC) + timedelta(days=30),
     )
@@ -727,7 +726,7 @@ def test_demo_scan_polled_to_completion(api_client: TestClient, db_session: Sess
 
     assert data["status"] == "completed"
     assert data["poll_after_ms"] is None  # Stops polling at completed
-    assert data["collection"]["provider"] == "demo"
+    assert data["collection"]["provider"] == "instaloader"
     assert data["collection"]["posts_collected"] > 0
     assert data["coverage_summary"]["completed"] > 0
     assert data["review_state"] == "none"

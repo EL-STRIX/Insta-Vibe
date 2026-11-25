@@ -89,10 +89,10 @@
     {
       "username": "luna_frames",
       "analyst_ladder_level": 1,
-      "writer_ladder_level": 6,
+      "writer_ladder_level": 1,
       "review_ladder_level": 1,
       "analyst_valid": true,
-      "report_valid": false,
+      "report_valid": true,
       "review_valid": true,
       "is_possible_minor": false
     },
@@ -109,12 +109,12 @@
     {
       "username": "minor_account",
       "analyst_ladder_level": 1,
-      "writer_ladder_level": 6,
+      "writer_ladder_level": 1,
       "review_ladder_level": 1,
       "analyst_valid": true,
-      "report_valid": false,
+      "report_valid": true,
       "review_valid": true,
-      "is_possible_minor": true
+      "is_possible_minor": false
     },
     {
       "username": "multilingual",

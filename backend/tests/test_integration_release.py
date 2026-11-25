@@ -160,7 +160,7 @@ def test_failure_drill_device_isolation(api_client: TestClient, db_session: Sess
     col = Collection(
         profile_id=prof.id,
         mode="standard",
-        provider="demo",
+        provider="instaloader",
         status="completed",
         completed_at=now,
         expires_at=now + timedelta(days=30),

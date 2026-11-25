@@ -131,8 +131,8 @@ def media_proxy(
             },
         )
 
-    # In testing or demo mode with mock image requests, serve fallback SVG
-    if (settings.APP_ENV == "testing" or settings.DEMO_MODE) and "test_mock_fetch" not in u:
+    # In testing with mock image requests, serve fallback SVG
+    if settings.APP_ENV == "testing" and "test_mock_fetch" not in u:
         return Response(
             content=PLACEHOLDER_SVG,
             media_type="image/svg+xml",

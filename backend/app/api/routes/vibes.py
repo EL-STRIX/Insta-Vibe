@@ -274,9 +274,7 @@ def create_vibe(
     if not profile:
         profile = profile_repo.create_or_get(clean_username)
 
-    provider_name = (
-        "demo" if (settings.DEMO_MODE or settings.DATA_PROVIDER == "demo") else "instaloader"
-    )
+    provider_name = "instaloader"
     coll = coll_repo.create_collection(
         profile_id=profile.id,
         mode=internal_mode.value,
@@ -378,10 +376,7 @@ def get_vibe(
             )
         post_count = len(db.scalars(select(Post.id).where(Post.collection_id == coll.id)).all())
 
-        # Provider: demo mode enforces 'demo', otherwise provider name from collection or setting
-        coll_provider = coll.provider
-        if settings.DEMO_MODE or settings.DATA_PROVIDER == "demo":
-            coll_provider = "demo"
+        coll_provider = coll.provider or "instaloader"
 
         collection_data = VibeCollectionData(
             collected_at=collected_dt.isoformat() if collected_dt else None,
@@ -401,9 +396,7 @@ def get_vibe(
                 setattr(coverage, st, getattr(coverage, st) + 1)
     else:
         # Before collection exists
-        coll_provider = (
-            "demo" if (settings.DEMO_MODE or settings.DATA_PROVIDER == "demo") else "instaloader"
-        )
+        coll_provider = "instaloader"
         collection_data = VibeCollectionData(
             collected_at=None,
             age_hours=None,

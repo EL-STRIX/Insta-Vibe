@@ -133,7 +133,7 @@ class CooldownActiveException(AppException):
             status_code=503,
             details={
                 "cooldown_until": cooldown_until,
-                "alternatives": alternatives or ["cached", "demo"],
+                "alternatives": alternatives or ["cached"],
             },
         )
 

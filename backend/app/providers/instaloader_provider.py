@@ -106,6 +106,8 @@ class InstaloaderProvider(DataSourceProvider):
 
     def _translate_error(self, exc: Exception, target: str = "") -> ProviderException:
         """Translate third-party Instaloader exceptions into typed domain exceptions."""
+        if isinstance(exc, ProviderException):
+            return exc
         if isinstance(
             exc,
             instaloader.exceptions.ProfileNotExistsException
@@ -126,6 +128,10 @@ class InstaloaderProvider(DataSourceProvider):
             | instaloader.exceptions.BadCredentialsException,
         ):
             return LoginRequired(f"Instagram login or checkpoint required for '{target}'.")
+
+        msg = str(exc).lower()
+        if "429" in msg or "too many requests" in msg or "checkpoint_required" in msg or "rate limit" in msg:
+            return RateLimited(f"Instagram rate limit reached while querying '{target}': {exc}")
 
         if isinstance(
             exc,

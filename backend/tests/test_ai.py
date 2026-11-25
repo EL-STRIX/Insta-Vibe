@@ -388,7 +388,7 @@ def test_ai_service_quick_scan_and_tone_regeneration(db_session):
         profile_id=profile.id,
         mode="standard",
         status=JobStatus.COMPLETED.value,
-        provider="demo",
+        provider="instaloader",
         expires_at=datetime.now(UTC) + timedelta(days=30),
     )
     db_session.add(collection)

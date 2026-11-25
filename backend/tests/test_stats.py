@@ -9,7 +9,7 @@ import pytest
 from backend.app.core.config import get_settings
 from backend.app.db.models.content import Comment, Post
 from backend.app.db.models.profile import ProfileSnapshot
-from backend.app.providers import DemoProvider
+from backend.tests.mock_provider import TestMockProvider as DemoProvider
 from backend.app.stats import (
     ARCHETYPE_REGISTRY,
     RadarScores,

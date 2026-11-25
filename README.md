@@ -14,7 +14,7 @@ InstaVibe is an entertainment-first Instagram vibe-check web application built w
 - **Privacy First:** Never stores follower, following, or commenter usernames, raw IP addresses, or secrets. All cached collections auto-purge in 30 days. One-click opt-out available.
 - **Worker Isolation:** The API never calls Instagram or Groq directly; background worker processes collection and AI synthesis asynchronously.
 - **Deterministic Facts:** Python computes all statistics, radar axes, archetype assignment, and overall rating; AI text numbers must pass verification against computed facts.
-- **Instagram Terms Note (PRD §13):** Automated collection may conflict with Instagram Terms of Use and datacenter IPs are frequently blocked. InstaVibe gracefully detects blocks and checkpoint challenges, triggers automatic cooldowns, and falls back to cached results or pre-packaged demo profiles.
+- **Instagram Terms Note (PRD §13):** Automated collection may conflict with Instagram Terms of Use and datacenter IPs are frequently blocked. InstaVibe gracefully detects blocks and checkpoint challenges, triggers automatic cooldowns, and falls back to cached results.
 
 ---
 
@@ -46,7 +46,6 @@ InstaVibe is an entertainment-first Instagram vibe-check web application built w
 3. **Configure Environment Variables:**
    ```bash
    cp .env.example .env
-   # Set DEMO_MODE=true for testing without Instagram or Groq API keys
    ```
 
 4. **Database Migrations:**
@@ -76,8 +75,7 @@ InstaVibe is an entertainment-first Instagram vibe-check web application built w
 | `APP_ENV` | `development` | Application environment (`development`, `testing`, `production`). |
 | `DATABASE_URL` | `mysql+pymysql://...` | Database connection URL. |
 | `HASH_SALT` | *required in prod* | Secret salt for device and IP hashing. |
-| `DEMO_MODE` | `true` | When `true`, uses offline demo profiles without live Instagram calls. |
-| `DATA_PROVIDER` | `instaloader` | Collection provider (`instaloader` or `demo`). |
+| `DATA_PROVIDER` | `instaloader` | Collection provider (`instaloader`). |
 | `GROQ_API_KEY` | `""` | Free-tier Groq API key (mocked fallback used if empty). |
 | `GROQ_MODEL` | `llama-3.3-70b-versatile` | Groq LLM model name. |
 | `DAILY_SCANS_PER_DEVICE` | `10` | Daily scan cap per device ID. |
@@ -89,17 +87,7 @@ InstaVibe is an entertainment-first Instagram vibe-check web application built w
 
 ---
 
-## 4. Demo Profiles
-
-When `DEMO_MODE=true` or when live scrapers are rate-limited, InstaVibe provides pre-packaged demo profiles:
-- `@cozy_corner`: Wholesome coffee shop aesthetic (The Aesthetic Overthinker)
-- `@fitness_freak`: Gym & motivation grind (The Main Character)
-- `@tech_guru`: Developer life & desk setups (The Niche Nerd)
-- `@wanderlust`: Travel reels & landscape photography (The Digital Nomad)
-
----
-
-## 5. MySQL Backup and Restore
+## 4. MySQL Backup and Restore
 
 To take a complete backup of the database:
 ```bash
@@ -113,7 +101,7 @@ mysql -u instavibe_app -p instavibe < backup_instavibe_20261124.sql
 
 ---
 
-## 6. Running Tests & Quality Checks
+## 5. Running Tests & Quality Checks
 
 Run all unit, integration, and security tests:
 ```bash
@@ -127,6 +115,6 @@ ruff format --check .
 
 ---
 
-## 7. License
+## 6. License
 
 MIT License. See [LICENSE](LICENSE) for details.

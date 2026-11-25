@@ -29,8 +29,7 @@ class Settings(BaseSettings):
     DATABASE_PASSWORD: str = "change_me"
 
     # Provider & Collection
-    DATA_PROVIDER: Literal["instaloader", "demo"] = "instaloader"
-    DEMO_MODE: bool = False
+    DATA_PROVIDER: str = "instaloader"
     INSTALOADER_MIN_VERSION: str = "4.14.1"
     INSTALOADER_MAX_CONNECTION_ATTEMPTS: int = Field(default=1, ge=1, le=5)
     INSTALOADER_REQUEST_TIMEOUT: int = Field(default=15, ge=1)
@@ -98,14 +97,9 @@ class Settings(BaseSettings):
         return v
 
     @model_validator(mode="after")
-    def validate_groq_key_or_demo(self) -> "Settings":
-        # In live mode (DEMO_MODE=False), GROQ_API_KEY must be provided
-        if not self.DEMO_MODE and not self.GROQ_API_KEY:
-            # Only warn or fail if not testing/demo
-            if self.APP_ENV != "testing" and self.DATA_PROVIDER != "demo":
-                raise ValueError(
-                    "GROQ_API_KEY is required when DEMO_MODE=false and DATA_PROVIDER is not 'demo'"
-                )
+    def validate_groq_key(self) -> "Settings":
+        if self.APP_ENV != "testing" and not self.GROQ_API_KEY:
+            raise ValueError("GROQ_API_KEY is required in non-testing environments")
         return self
 
     @property

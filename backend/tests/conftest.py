@@ -8,8 +8,7 @@ from fastapi.testclient import TestClient
 
 # Ensure test environment variables are loaded
 os.environ["APP_ENV"] = "testing"
-os.environ["DEMO_MODE"] = "true"
-os.environ["DATA_PROVIDER"] = "demo"
+os.environ["DATA_PROVIDER"] = "instaloader"
 os.environ["HASH_SALT"] = "test_salt_secret"
 
 from sqlalchemy import create_engine
@@ -21,6 +20,15 @@ from backend.app.core.limiter import limiter
 from backend.app.db.models import Base
 from backend.app.db.session import configure_sqlite_engine
 from backend.app.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def mock_default_provider(monkeypatch):
+    """Ensure tests run against in-memory mock provider rather than live Instagram network."""
+    from backend.tests.mock_provider import TestMockProvider
+
+    monkeypatch.setattr("backend.app.pipeline.collector.get_provider", lambda **kw: TestMockProvider())
+    monkeypatch.setattr("backend.app.providers.factory.get_provider", lambda **kw: TestMockProvider())
 
 
 @pytest.fixture(autouse=True)

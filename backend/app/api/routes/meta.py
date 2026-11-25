@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from backend.app.api.deps import get_db
 from backend.app.core.config import Settings, get_settings
 from backend.app.db.repositories.counter_repository import CounterRepository
-from backend.app.providers.demo_provider import get_demo_profiles
 from backend.app.schemas.envelope import SuccessResponse
 from backend.app.schemas.meta import MetaResponseData
 
@@ -18,7 +17,7 @@ def get_meta(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> SuccessResponse[MetaResponseData]:
-    """Public discovery endpoint returning operational flags, limits, and demo profiles."""
+    """Public discovery endpoint returning operational flags and limits."""
     counter_repo = CounterRepository(db, settings)
     is_cooling, cooldown_until = counter_repo.get_cooldown_status()
 
@@ -32,15 +31,11 @@ def get_meta(
         "media_max_bytes": settings.MEDIA_MAX_BYTES,
     }
 
-    demo_usernames = get_demo_profiles()
-
     data = MetaResponseData(
-        demo_mode=settings.DEMO_MODE or settings.DATA_PROVIDER == "demo",
         tones=["wholesome", "medium", "unhinged"],
         depths=["quick", "full"],
         limits=limits,
         cooldown_until=cooldown_until,
-        demo_profiles=demo_usernames,
         schema_version=2,
         app_version="2.1.0",
     )

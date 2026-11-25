@@ -95,7 +95,7 @@ def test_tone_regeneration_without_recollection(api_client: TestClient, db_sessi
     col = Collection(
         profile_id=prof.id,
         mode=Mode.STANDARD.value,
-        provider="demo",
+        provider="instaloader",
         status="completed",
         completed_at=now,
         expires_at=exp,
@@ -170,7 +170,7 @@ def test_glowup_comparison_requires_same_profile_same_device(
     col1 = Collection(
         profile_id=prof1.id,
         mode=Mode.STANDARD.value,
-        provider="demo",
+        provider="instaloader",
         status="completed",
         completed_at=now,
         expires_at=exp,
@@ -178,7 +178,7 @@ def test_glowup_comparison_requires_same_profile_same_device(
     col2 = Collection(
         profile_id=prof1.id,
         mode=Mode.STANDARD.value,
-        provider="demo",
+        provider="instaloader",
         status="completed",
         completed_at=now,
         expires_at=exp,
@@ -186,7 +186,7 @@ def test_glowup_comparison_requires_same_profile_same_device(
     col3 = Collection(
         profile_id=prof2.id,
         mode=Mode.STANDARD.value,
-        provider="demo",
+        provider="instaloader",
         status="completed",
         completed_at=now,
         expires_at=exp,
@@ -275,7 +275,7 @@ def test_full_review_endpoint_flow(api_client: TestClient, db_session: Session):
     col = Collection(
         profile_id=prof.id,
         mode=Mode.STANDARD.value,
-        provider="demo",
+        provider="instaloader",
         status="completed",
         completed_at=now,
         expires_at=exp,

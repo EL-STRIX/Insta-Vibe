@@ -161,11 +161,8 @@ export function renderVibe(container, router, vibeId) {
     const username = vibeData?.profile?.username || 'user';
     userLabel.textContent = `@${username}`;
 
-    // Stamps: Demo data, Backup roast
+    // Stamps: Backup roast
     stampsBox.innerHTML = '';
-    if (vibeData.collection?.provider === 'demo') {
-      stampsBox.innerHTML += `<span class="stamp-tag">Demo data</span>`;
-    }
     if (report.meta?.fallback) {
       stampsBox.innerHTML += `<span class="stamp-tag safelight">Backup roast</span>`;
     }

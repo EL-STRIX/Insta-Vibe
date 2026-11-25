@@ -16,15 +16,12 @@ from backend.app.providers.base import (
     ProfileData,
     TaggedPostData,
 )
-from backend.app.providers.demo_provider import DemoProvider
-from backend.app.providers.factory import DEMO_PROFILES, get_provider
+from backend.app.providers.factory import get_provider
 from backend.app.providers.instaloader_provider import InstaloaderProvider
 
 __all__ = [
-    "DEMO_PROFILES",
     "CommentData",
     "DataSourceProvider",
-    "DemoProvider",
     "InstaloaderProvider",
     "LoginRequired",
     "PostData",

@@ -77,7 +77,6 @@ class CollectionPipeline:
 
         provider = self.provider or get_provider(
             username=profile.username,
-            demo_mode=self.settings.DEMO_MODE,
         )
 
         depth = (
@@ -89,22 +88,21 @@ class CollectionPipeline:
         collection.mode = mode
 
         # Check circuit breaker before hitting live provider
-        if provider.name != "demo":
-            is_active, cooldown_until, reason = CircuitBreaker.is_cooldown_active(self.db)
-            if is_active:
-                logger.warning(
-                    "Collector cooldown active until %s. Aborting live collection.", cooldown_until
-                )
-                job.status = JobStatus.FAILED.value
-                job.error_code = ErrorCode.COOLDOWN_ACTIVE.value
-                job.error_message = (
-                    f"Collector cooldown active until {cooldown_until}. Reason: {reason}"
-                )
-                if vibe:
-                    vibe.status = JobStatus.FAILED.value
-                    vibe.error_code = ErrorCode.COOLDOWN_ACTIVE.value
-                self.db.commit()
-                return JobStatus.FAILED.value
+        is_active, cooldown_until, reason = CircuitBreaker.is_cooldown_active(self.db)
+        if is_active:
+            logger.warning(
+                "Collector cooldown active until %s. Aborting live collection.", cooldown_until
+            )
+            job.status = JobStatus.FAILED.value
+            job.error_code = ErrorCode.COOLDOWN_ACTIVE.value
+            job.error_message = (
+                f"Collector cooldown active until {cooldown_until}. Reason: {reason}"
+            )
+            if vibe:
+                vibe.status = JobStatus.FAILED.value
+                vibe.error_code = ErrorCode.COOLDOWN_ACTIVE.value
+            self.db.commit()
+            return JobStatus.FAILED.value
 
         had_partial_failure = False
 

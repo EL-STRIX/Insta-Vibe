@@ -162,10 +162,9 @@ class WorkerLoop:
     def run(self) -> None:
         """Main worker loop."""
         logger.info(
-            "InstaVibe worker starting: id=%s (env=%s, demo_mode=%s)",
+            "InstaVibe worker starting: id=%s (env=%s)",
             self.worker_id,
             self.settings.APP_ENV,
-            self.settings.DEMO_MODE,
         )
         signal.signal(signal.SIGINT, self.stop)
         signal.signal(signal.SIGTERM, self.stop)

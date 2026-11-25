@@ -29,7 +29,7 @@ from backend.app.ai.safety import (
 from backend.app.ai.validator import validate_analysis, validate_report, validate_review
 from backend.app.ai.writer import run_writer_pass
 from backend.app.core.constants import Depth, Tone
-from backend.app.providers.demo_provider import DemoProvider
+from backend.tests.mock_provider import TestMockProvider as DemoProvider
 from backend.app.stats.dossier import compute_profile_facts
 from backend.app.stats.scoring import (
     calculate_radar_axes,
