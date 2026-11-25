@@ -90,6 +90,20 @@ class InstaloaderProvider(DataSourceProvider):
                 quiet=True,
             )
 
+        if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
+            import urllib.parse
+
+            clean_session = urllib.parse.unquote(self.settings.INSTAGRAM_SESSION_ID).strip()
+            if clean_session:
+                user_id = clean_session.split(":")[0]
+                self.loader.context._session.cookies.set(
+                    "sessionid", clean_session, domain=".instagram.com"
+                )
+                self.loader.context._session.cookies.set(
+                    "ds_user_id", user_id, domain=".instagram.com"
+                )
+                self.loader.context.username = user_id
+
     def _verify_version(self) -> None:
         """Verify installed Instaloader version meets minimum required version."""
         installed = instaloader.__version__
@@ -429,6 +443,41 @@ class InstaloaderProvider(DataSourceProvider):
             except Exception as e:
                 logger.debug("Polaris query extraction exception: %s", e)
 
+            # Strategy 1b: If session was rejected or expired by Instagram, retry unauthenticated
+            has_session = any(
+                c.name == "sessionid" for c in self.loader.context._session.cookies
+            )
+            if not converted and has_session:
+                try:
+                    clean_loader = instaloader.Instaloader(
+                        max_connection_attempts=self.settings.INSTALOADER_MAX_CONNECTION_ATTEMPTS,
+                        request_timeout=self.settings.INSTALOADER_REQUEST_TIMEOUT,
+                        download_pictures=False,
+                        download_videos=False,
+                        download_video_thumbnails=False,
+                        download_geotags=False,
+                        download_comments=False,
+                        save_metadata=False,
+                        compress_json=False,
+                        quiet=True,
+                    )
+                    clean_prof = instaloader.Profile.from_username(clean_loader.context, username)
+                    clean_it = clean_prof.get_posts()
+                    clean_q = getattr(clean_it, "_query", None)
+                    if callable(clean_q):
+                        data = clean_q()
+                        edges = []
+                        if isinstance(data, dict):
+                            edges = data.get("edges") or []
+                        for edge in edges:
+                            n = edge.get("node", edge) if isinstance(edge, dict) else {}
+                            p_data = self._convert_raw_node(n)
+                            if p_data and p_data.shortcode not in seen_shortcodes:
+                                converted.append(p_data)
+                                seen_shortcodes.add(p_data.shortcode)
+                except Exception as ex:
+                    logger.debug("Unauthenticated Polaris fallback error: %s", ex)
+
             # Strategy 2: Fallback to standard Instaloader iteration (supports test mocks & legacy structures)
             if not converted:
                 try:
@@ -569,3 +618,63 @@ class InstaloaderProvider(DataSourceProvider):
             return results
         except Exception as e:
             raise self._translate_error(e, target=query) from e
+
+    def fetch_followers_sample(self, username: str, limit: int = 10) -> list[str]:
+        """Sample followers list when session cookie is provided."""
+        self._pace()
+        try:
+            profile = instaloader.Profile.from_username(self.loader.context, username)
+            followers: list[str] = []
+            for f in profile.get_followers():
+                followers.append(f.username)
+                if len(followers) >= limit:
+                    break
+            return followers
+        except Exception as e:
+            raise self._translate_error(e, target=username) from e
+
+    def fetch_following_sample(self, username: str, limit: int = 10) -> list[str]:
+        """Sample following list when session cookie is provided."""
+        self._pace()
+        try:
+            profile = instaloader.Profile.from_username(self.loader.context, username)
+            following: list[str] = []
+            for f in profile.get_followees():
+                following.append(f.username)
+                if len(following) >= limit:
+                    break
+            return following
+        except Exception as e:
+            raise self._translate_error(e, target=username) from e
+
+    def fetch_stories(self, username: str) -> list[dict[str, Any]]:
+        """Fetch active stories when session cookie is provided."""
+        self._pace()
+        try:
+            profile = instaloader.Profile.from_username(self.loader.context, username)
+            items: list[dict[str, Any]] = []
+            for story in self.loader.get_stories(userids=[profile.userid]):
+                for item in story.get_items():
+                    items.append({
+                        "id": str(item.mediaid),
+                        "date": item.date_utc.isoformat() if hasattr(item, "date_utc") else None,
+                        "is_video": item.is_video,
+                    })
+            return items
+        except Exception as e:
+            raise self._translate_error(e, target=username) from e
+
+    def fetch_highlights(self, username: str) -> list[dict[str, Any]]:
+        """Fetch story highlights when session cookie is provided."""
+        self._pace()
+        try:
+            profile = instaloader.Profile.from_username(self.loader.context, username)
+            items: list[dict[str, Any]] = []
+            for h in self.loader.get_highlights(profile.userid):
+                items.append({
+                    "title": h.title,
+                    "item_count": h.itemcount,
+                })
+            return items
+        except Exception as e:
+            raise self._translate_error(e, target=username) from e

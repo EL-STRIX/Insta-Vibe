@@ -173,6 +173,64 @@ class CollectionPipeline:
                     data={"items": []},
                     message="No external link in profile bio",
                 )
+
+            # Sample followers & following if authenticated session is available
+            if getattr(self.settings, "INSTAGRAM_SESSION_ID", None) and hasattr(
+                provider, "fetch_followers_sample"
+            ):
+                try:
+                    fol_sample = provider.fetch_followers_sample(profile.username, limit=10)
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="followers",
+                        status=ModuleStatus.COMPLETED.value
+                        if fol_sample
+                        else ModuleStatus.SKIPPED.value,
+                        records_collected=len(fol_sample),
+                        data={"items": [{"username": u} for u in fol_sample]},
+                        sampling={
+                            "total": profile_data.follower_count,
+                            "collected": len(fol_sample),
+                            "method": "authenticated_sample",
+                        },
+                    )
+                except Exception as e:
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="followers",
+                        status=ModuleStatus.RESTRICTED.value,
+                        records_collected=0,
+                        message=f"Session query restricted by Instagram: {e}",
+                    )
+
+            if getattr(self.settings, "INSTAGRAM_SESSION_ID", None) and hasattr(
+                provider, "fetch_following_sample"
+            ):
+                try:
+                    fng_sample = provider.fetch_following_sample(profile.username, limit=10)
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="following",
+                        status=ModuleStatus.COMPLETED.value
+                        if fng_sample
+                        else ModuleStatus.SKIPPED.value,
+                        records_collected=len(fng_sample),
+                        data={"items": [{"username": u} for u in fng_sample]},
+                        sampling={
+                            "total": profile_data.following_count,
+                            "collected": len(fng_sample),
+                            "method": "authenticated_sample",
+                        },
+                    )
+                except Exception as e:
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="following",
+                        status=ModuleStatus.RESTRICTED.value,
+                        records_collected=0,
+                        message=f"Session query restricted by Instagram: {e}",
+                    )
+
             self.db.commit()
         except ProfileNotFound as e:
             logger.info("Profile '%s' not found.", profile.username)
@@ -466,6 +524,53 @@ class CollectionPipeline:
                 records_collected=0,
                 message="Skipped due to upstream collection constraints",
             )
+            self.db.commit()
+
+        # Collect stories and highlights when authenticated session is configured
+        if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
+            if hasattr(provider, "fetch_stories"):
+                try:
+                    stories = provider.fetch_stories(profile.username)
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="stories",
+                        status=ModuleStatus.COMPLETED.value
+                        if stories
+                        else ModuleStatus.SKIPPED.value,
+                        records_collected=len(stories),
+                        data={"items": stories},
+                        message=None if stories else "No active stories published in last 24h",
+                    )
+                except Exception as e:
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="stories",
+                        status=ModuleStatus.RESTRICTED.value,
+                        records_collected=0,
+                        message=f"Session query restricted by Instagram: {e}",
+                    )
+
+            if hasattr(provider, "fetch_highlights"):
+                try:
+                    highlights = provider.fetch_highlights(profile.username)
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="highlights",
+                        status=ModuleStatus.COMPLETED.value
+                        if highlights
+                        else ModuleStatus.SKIPPED.value,
+                        records_collected=len(highlights),
+                        data={"items": highlights},
+                        message=None if highlights else "No story highlights found",
+                    )
+                except Exception as e:
+                    self.col_repo.update_module_status(
+                        collection.id,
+                        module_key="highlights",
+                        status=ModuleStatus.RESTRICTED.value,
+                        records_collected=0,
+                        message=f"Session query restricted by Instagram: {e}",
+                    )
             self.db.commit()
 
         # =====================================================================

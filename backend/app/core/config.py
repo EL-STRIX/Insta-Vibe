@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     # Provider & Collection
     DATA_PROVIDER: str = "instaloader"
+    INSTAGRAM_SESSION_ID: str = ""
     INSTALOADER_MIN_VERSION: str = "4.14.1"
     INSTALOADER_MAX_CONNECTION_ATTEMPTS: int = Field(default=1, ge=1, le=5)
     INSTALOADER_REQUEST_TIMEOUT: int = Field(default=15, ge=1)
