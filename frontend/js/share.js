@@ -64,10 +64,11 @@ export function createShareSheet(vibeData, report) {
 
     // Profile photo cache image element if requested
     let avatarImg = null;
-    if (vibeData?.profile?.profile_pic_url) {
+    const avatarPic = vibeData?.profile?.avatar_url || vibeData?.profile?.profile_pic_url;
+    if (avatarPic) {
       avatarImg = new Image();
       avatarImg.crossOrigin = 'anonymous';
-      avatarImg.src = vibeData.profile.profile_pic_url;
+      avatarImg.src = avatarPic;
     }
 
     function renderCanvas() {

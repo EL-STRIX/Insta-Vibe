@@ -197,10 +197,24 @@ export function renderScan(container, router, vibeId) {
       devInitial.textContent = currentUsername[0].toUpperCase();
     }
 
-    if (vibeData.profile?.avatar_url && !devImg.src) {
-      devImg.src = vibeData.profile.avatar_url;
-      devImg.style.display = 'block';
-      devInitial.style.display = 'none';
+    if (vibeData.profile?.avatar_url) {
+      const targetUrl = vibeData.profile.avatar_url;
+      if (devImg.getAttribute('data-loaded-url') !== targetUrl) {
+        devImg.setAttribute('data-loaded-url', targetUrl);
+        devImg.onload = () => {
+          devImg.style.display = 'block';
+          devInitial.style.display = 'none';
+        };
+        devImg.onerror = () => {
+          devImg.style.display = 'none';
+          devInitial.style.display = 'flex';
+        };
+        devImg.src = targetUrl;
+        if (devImg.complete && devImg.naturalWidth > 0) {
+          devImg.style.display = 'block';
+          devInitial.style.display = 'none';
+        }
+      }
     }
 
     // Determine current active stage index

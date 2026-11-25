@@ -2,7 +2,9 @@
 
 import hashlib
 import ipaddress
+import logging
 import socket
+import urllib.parse
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -21,6 +23,7 @@ from backend.app.core.limiter import limiter
 from backend.app.db.repositories.counter_repository import CounterRepository
 
 router = APIRouter(tags=["Media Proxy"])
+logger = logging.getLogger(__name__)
 
 # Allowed Instagram CDN host domains (TRD §9, Security §3)
 ALLOWED_MEDIA_DOMAINS = (
@@ -100,6 +103,16 @@ def media_proxy(
     settings: Settings = Depends(get_settings),
 ) -> Response:
     """Safe proxy and disk-cache for Instagram CDN images with strict SSRF protections."""
+    # If the URL query string has 'u=', recover the full target URL in case query parameters
+    # were split across '&' characters (such as Instagram CDN signature tokens)
+    raw_query = request.url.query
+    if "u=http" in raw_query:
+        parts = raw_query.split("u=", 1)
+        raw_u = parts[1]
+        unquoted = urllib.parse.unquote(raw_u)
+        if unquoted.startswith(("http://", "https://")):
+            u = unquoted
+
     parsed = urlparse(u)
     if not parsed.scheme or not parsed.netloc:
         raise MediaForbiddenHostException(parsed.netloc or "unknown")
@@ -121,10 +134,11 @@ def media_proxy(
     counter_repo = CounterRepository(db, settings)
     asset = counter_repo.get_media_asset(url_hash)
 
-    if cache_file.exists() and asset:
+    if cache_file.exists():
+        media_type = asset.content_type if asset else "image/jpeg"
         return FileResponse(
             path=str(cache_file),
-            media_type=asset.content_type,
+            media_type=media_type,
             headers={
                 "Cache-Control": "public, max-age=604800, immutable",
                 "X-Proxy-Cache": "HIT",
@@ -144,8 +158,16 @@ def media_proxy(
         # Use HTTPX client without automatic cross-host redirects
         with httpx.Client(
             follow_redirects=False,
-            timeout=5.0,
-            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=10.0,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0.0.0 Safari/537.36"
+                ),
+                "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
         ) as client:
             resp = client.get(u)
 
@@ -208,7 +230,8 @@ def media_proxy(
         )
     except (MediaForbiddenHostException, MediaTooLargeException):
         raise
-    except Exception:
+    except Exception as e:
+        logger.warning("Media proxy fetch error for %s: %s", u[:60] if u else "empty", e)
         # Graceful placeholder fallback on network errors
         return Response(
             content=PLACEHOLDER_SVG,

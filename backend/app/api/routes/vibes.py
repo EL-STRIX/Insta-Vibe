@@ -3,6 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy import and_, desc, select
@@ -353,7 +354,7 @@ def get_vibe(
 
         avatar = None
         if snap and snap.avatar_source_url:
-            avatar = f"/api/v1/media/proxy?u={snap.avatar_source_url}"
+            avatar = f"/api/v1/media/proxy?u={quote(snap.avatar_source_url, safe='')}"
 
         profile_data = VibeProfileData(
             username=vibe.profile.username,
@@ -494,8 +495,12 @@ def list_device_vibes(
                     archetype = st.details.get("archetype")
                     aura = st.details.get("aura")
 
-        if v.profile:
-            avatar_url = f"/api/v1/media/proxy?u={v.profile.username}"
+        if v.collection_id:
+            snap_row = db.scalars(
+                select(ProfileSnapshot).where(ProfileSnapshot.collection_id == v.collection_id)
+            ).first()
+            if snap_row and snap_row.avatar_source_url:
+                avatar_url = f"/api/v1/media/proxy?u={quote(snap_row.avatar_source_url, safe='')}"
 
         items.append(
             VibeHistoryItem(
@@ -1201,9 +1206,11 @@ def get_vibe_posts(
             "like_count": p.likes_count,  # Null when hidden (API §2)
             "comment_count": p.comments_count,
             "view_count": p.views_count,
-            "thumbnail_url": f"/api/v1/media/proxy?u={p.thumbnail_source_url}"
-            if p.thumbnail_source_url
-            else None,
+            "thumbnail_url": (
+                f"/api/v1/media/proxy?u={quote(p.thumbnail_source_url, safe='')}"
+                if p.thumbnail_source_url
+                else None
+            ),
             "hashtags": p.hashtags,
             "mentions": p.mentions,
             "tagged_users": (p.media_metadata.get("tagged_users", []) if p.media_metadata else []),
