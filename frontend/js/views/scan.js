@@ -112,11 +112,6 @@ export function renderScan(container, router, vibeId) {
 
   if (retryPollBtn) retryPollBtn.addEventListener('click', () => pollCycle());
   if (abortPollBtn) abortPollBtn.addEventListener('click', () => router.navigate('/'));
-    router.navigate(`/vibe/${vibeId}`);
-  });
-
-  if (retryPollBtn) retryPollBtn.addEventListener('click', () => pollCycle());
-  if (abortPollBtn) abortPollBtn.addEventListener('click', () => router.navigate('/'));
 
   // ---------------------------------------------------------------------------
   // Polling Mechanism with Pause on Hidden Tab (UI/UX §7.1, TRD §10)
