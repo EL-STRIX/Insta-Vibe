@@ -20,6 +20,7 @@ class ModuleItemResponse(BaseModel):
 
     key: str
     number: int
+    name: str = ""
     status: str
     module_class: str = Field(..., alias="class")
     records_collected: int = 0
@@ -32,6 +33,7 @@ class ModuleDetailResponse(BaseModel):
 
     key: str
     number: int
+    name: str = ""
     status: str
     module_class: str = Field(..., alias="class")
     records_collected: int = 0

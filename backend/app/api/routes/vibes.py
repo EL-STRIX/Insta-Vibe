@@ -46,7 +46,7 @@ from backend.app.db.repositories.collection_repository import (
 from backend.app.db.repositories.counter_repository import CounterRepository
 from backend.app.db.repositories.job_repository import JobRepository
 from backend.app.db.repositories.vibe_repository import VibeRepository
-from backend.app.pipeline.registry import MODULE_REGISTRY
+from backend.app.pipeline.registry import MODULE_NAMES, MODULE_REGISTRY
 from backend.app.schemas.envelope import SuccessResponse
 from backend.app.schemas.modules import ModuleDetailResponse, ModuleItemResponse, SamplingInfo
 from backend.app.schemas.reports import CreateReportRequest, ReportVersionSummary
@@ -1075,6 +1075,7 @@ def get_vibe_modules(
             ModuleItemResponse(
                 key=m.key,
                 number=m.number,
+                name=MODULE_NAMES.get(m.key, m.key.replace("-", " ").title()),
                 status=status_val,
                 module_class=m.module_class.value,
                 records_collected=recs,
@@ -1198,6 +1199,7 @@ def get_vibe_module_detail(
         data=ModuleDetailResponse(
             key=m_def.key,
             number=m_def.number,
+            name=MODULE_NAMES.get(m_def.key, m_def.key.replace("-", " ").title()),
             status=status_val,
             module_class=m_def.module_class.value,
             records_collected=recs,

@@ -201,6 +201,31 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
 
 REGISTRY_BY_KEY: dict[str, ModuleDefinition] = {m.key: m for m in MODULE_REGISTRY}
 
+MODULE_NAMES: dict[str, str] = {
+    "profile": "Profile Identity",
+    "followers": "Follower Network",
+    "following": "Following Network",
+    "posts": "Posts & Grid Media",
+    "reels": "Reels & Video Media",
+    "comments": "Audience Comments",
+    "likes": "Post Likes & Reach",
+    "stories": "Active Stories",
+    "highlights": "Story Highlights",
+    "tagged-posts": "Tagged Posts",
+    "mentions": "Account Mentions",
+    "reposts": "Shared Reposts",
+    "live": "Live Streams",
+    "locations": "Geo Locations",
+    "hashtags": "Hashtags & Trends",
+    "audio": "Reel Audio Tracks",
+    "collaboration": "Brand Collaborations",
+    "broadcast-channels": "Broadcast Channels",
+    "fundraisers": "Fundraisers",
+    "external-links": "External & Bio Links",
+    "analytics": "Performance Analytics",
+    "history": "Scan History",
+}
+
 
 def create_initial_module_results(collection_id: int) -> list[ModuleResult]:
     """Create the 22 initial ModuleResult rows for a newly created collection.

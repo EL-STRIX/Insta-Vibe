@@ -68,7 +68,8 @@ export function createUnderTheHoodSheet(vibeId, vibeData) {
 
       filtered.forEach((mod) => {
         const item = document.createElement('div');
-        item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--surface-2); border-radius:var(--radius-sm); border:1px solid var(--line); font-size:13px;';
+        item.style.cssText =
+          'display:flex; justify-content:space-between; align-items:flex-start; padding:10px 12px; background:var(--surface-2); border-radius:var(--radius-sm); border:1px solid var(--line); font-size:13px;';
 
         const statusColor =
           mod.status === 'completed' || mod.status === 'sampled'
@@ -77,12 +78,27 @@ export function createUnderTheHoodSheet(vibeId, vibeData) {
             ? 'var(--safelight)'
             : 'var(--muted)';
 
+        const modNum = String(mod.number || mod.module_number || 0).padStart(2, '0');
+        const modName = mod.name || (mod.key ? mod.key.replace(/-/g, ' ') : 'Module');
+        const countBadge =
+          mod.records_collected > 0
+            ? `<span class="mono" style="font-size:11px; color:var(--muted); margin-left:6px;">(${mod.records_collected} ${mod.records_collected === 1 ? 'item' : 'items'})</span>`
+            : '';
+
+        const explanation = mod.message
+          ? `<div class="mono" style="font-size:10px; color:var(--muted); margin-top:2px;">${escapeHtml(mod.message)}</div>`
+          : '';
+
         item.innerHTML = `
-          <div>
-            <span class="mono" style="color:var(--muted); font-size:11px; margin-right:6px;">#${String(mod.module_number).padStart(2, '0')}</span>
-            <span style="font-weight:500;">${escapeHtml(mod.name)}</span>
+          <div style="flex:1; padding-right:12px;">
+            <div style="display:flex; align-items:center;">
+              <span class="mono" style="color:var(--muted); font-size:11px; margin-right:6px;">#${modNum}</span>
+              <span style="font-weight:500; text-transform:capitalize;">${escapeHtml(modName)}</span>
+              ${countBadge}
+            </div>
+            ${explanation}
           </div>
-          <span class="mono" style="font-size:11px; color:${statusColor}; text-transform:capitalize;">${escapeHtml(mod.status)}</span>
+          <span class="mono" style="font-size:11px; color:${statusColor}; text-transform:capitalize; flex-shrink:0; margin-top:2px;">${escapeHtml(mod.status)}</span>
         `;
 
         modulesList.appendChild(item);
