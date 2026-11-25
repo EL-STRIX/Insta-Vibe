@@ -115,11 +115,22 @@ class WorkerLoop:
                     pipeline = CollectionPipeline(session)
                     pipeline.run(active_job)
                 elif job_type == JobType.AI_ANALYSIS.value:
+                    from sqlalchemy import select
+
                     from backend.app.ai.service import AIService
+                    from backend.app.db.models.vibe import Vibe
 
                     ai_service = AIService(session)
-                    if active_job.vibe_id:
-                        ai_service.generate_vibe_report(active_job.vibe_id)
+                    vibe_target_id = active_job.vibe_id
+                    if not vibe_target_id and active_job.collection_id:
+                        v = session.scalars(
+                            select(Vibe).where(Vibe.collection_id == active_job.collection_id)
+                        ).first()
+                        if v:
+                            vibe_target_id = v.id
+
+                    if vibe_target_id:
+                        ai_service.generate_vibe_report(vibe_target_id)
                     active_job.status = JobStatus.COMPLETED.value
                     active_job.stage = "analysis_complete"
                     active_job.completed_at = datetime.now(UTC)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import get_settings
@@ -137,6 +137,7 @@ class CollectionPipeline:
                 collection.id,
                 module_key="profile",
                 status=ModuleStatus.COMPLETED.value,
+                records_collected=1,
                 sampling={
                     "total": 1,
                     "collected": 1,
@@ -145,6 +146,33 @@ class CollectionPipeline:
                     "timestamp": now.isoformat(),
                 },
             )
+            if profile_data.external_url:
+                self.col_repo.upsert_external_link(
+                    collection.id, profile_data.external_url, link_type="bio"
+                )
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="external-links",
+                    status=ModuleStatus.COMPLETED.value,
+                    records_collected=1,
+                    data={"items": [{"url": profile_data.external_url, "link_type": "bio"}]},
+                    sampling={
+                        "total": 1,
+                        "collected": 1,
+                        "limit": 1,
+                        "method": "bio_link",
+                        "timestamp": now.isoformat(),
+                    },
+                )
+            else:
+                self.col_repo.update_module_status(
+                    collection.id,
+                    module_key="external-links",
+                    status=ModuleStatus.COMPLETED.value,
+                    records_collected=0,
+                    data={"items": []},
+                    message="No external link in profile bio",
+                )
             self.db.commit()
         except ProfileNotFound as e:
             logger.info("Profile '%s' not found.", profile.username)
@@ -237,6 +265,7 @@ class CollectionPipeline:
                 collection.id,
                 module_key="posts",
                 status=ModuleStatus.COMPLETED.value,
+                records_collected=len(raw_posts),
                 sampling={
                     "total": profile_data.media_count or len(raw_posts),
                     "collected": len(raw_posts),
@@ -249,11 +278,34 @@ class CollectionPipeline:
                 collection.id,
                 module_key="reels",
                 status=ModuleStatus.COMPLETED.value,
+                records_collected=reels_count,
                 sampling={
                     "total": reels_count,
                     "collected": reels_count,
                     "limit": posts_limit,
                     "method": "posts_extraction",
+                    "timestamp": datetime.now(UTC).isoformat(),
+                },
+            )
+            saved_hashtags = self.col_repo.save_hashtags_from_posts(
+                collection.id, collected_posts
+            )
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="hashtags",
+                status=ModuleStatus.COMPLETED.value,
+                records_collected=len(saved_hashtags),
+                data={
+                    "items": [
+                        {"hashtag": h.hashtag, "usage_count": h.usage_count}
+                        for h in saved_hashtags
+                    ]
+                },
+                sampling={
+                    "total": len(saved_hashtags),
+                    "collected": len(saved_hashtags),
+                    "limit": len(saved_hashtags),
+                    "method": "caption_extraction",
                     "timestamp": datetime.now(UTC).isoformat(),
                 },
             )
@@ -349,6 +401,24 @@ class CollectionPipeline:
                     error_message=str(e),
                 )
                 self.db.commit()
+        elif not collected_posts:
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="comments",
+                status=ModuleStatus.SKIPPED.value,
+                records_collected=0,
+                message="No posts available to sample comments",
+            )
+            self.db.commit()
+        else:
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="comments",
+                status=ModuleStatus.SKIPPED.value,
+                records_collected=0,
+                message="Skipped due to upstream collection constraints",
+            )
+            self.db.commit()
 
         # =====================================================================
         # Stage 4: collect_tagged (optional, bounded)
@@ -369,6 +439,7 @@ class CollectionPipeline:
                     collection.id,
                     module_key="tagged-posts",
                     status=ModuleStatus.COMPLETED.value,
+                    records_collected=len(tagged_posts),
                     sampling={
                         "collected": len(tagged_posts),
                         "limit": tagged_limit,
@@ -383,9 +454,19 @@ class CollectionPipeline:
                     collection.id,
                     module_key="tagged-posts",
                     status=ModuleStatus.SKIPPED.value,
+                    records_collected=0,
                     error_message=str(e),
                 )
                 self.db.commit()
+        else:
+            self.col_repo.update_module_status(
+                collection.id,
+                module_key="tagged-posts",
+                status=ModuleStatus.SKIPPED.value,
+                records_collected=0,
+                message="Skipped due to upstream collection constraints",
+            )
+            self.db.commit()
 
         # =====================================================================
         # Stage 5: derived_and_statistics (TRD §5.4, Architecture §7)
@@ -434,24 +515,92 @@ class CollectionPipeline:
             overall_label,
         )
 
-        for d_mod in (
-            "likes",
-            "mentions",
-            "locations",
-            "hashtags",
-            "collaboration",
-            "external-links",
-            "analytics",
-            "history",
-        ):
-            self.col_repo.update_module_status(
-                collection.id,
-                module_key=d_mod,
-                status=ModuleStatus.COMPLETED.value
-                if collected_posts
-                else ModuleStatus.RESTRICTED.value,
-                sampling={"method": "derived", "timestamp": datetime.now(UTC).isoformat()},
-            )
+        # Likes module
+        likes_records = sum(p.likes_count for p in collected_posts if p.likes_count is not None)
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="likes",
+            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            records_collected=likes_records,
+            data={"avg_likes": facts.get("avg_likes"), "median_likes": facts.get("median_likes")},
+            sampling={"method": "derived_from_posts", "timestamp": datetime.now(UTC).isoformat()},
+        )
+
+        # Mentions module
+        all_mentions: set[str] = set()
+        for p in collected_posts:
+            if p.mentions:
+                all_mentions.update(p.mentions)
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="mentions",
+            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            records_collected=len(all_mentions),
+            data={"items": [{"username": m} for m in sorted(all_mentions)]},
+            sampling={"method": "caption_mentions", "timestamp": datetime.now(UTC).isoformat()},
+        )
+
+        # Locations module
+        locations_with_data = [p for p in collected_posts if p.location_name]
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="locations",
+            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            records_collected=len(locations_with_data),
+            data={
+                "items": [
+                    {"location_name": p.location_name, "shortcode": p.shortcode}
+                    for p in locations_with_data
+                ]
+            },
+            sampling={"method": "post_locations", "timestamp": datetime.now(UTC).isoformat()},
+        )
+
+        # Collaboration module
+        collab_posts = [
+            p
+            for p in collected_posts
+            if p.is_sponsored or (p.media_metadata and p.media_metadata.get("tagged_users"))
+        ]
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="collaboration",
+            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            records_collected=len(collab_posts),
+            data={"items": [{"shortcode": p.shortcode} for p in collab_posts]},
+            sampling={"method": "sponsor_and_tagged", "timestamp": datetime.now(UTC).isoformat()},
+        )
+
+        # Analytics module
+        saved_stats_count = len(facts) + len(radar.to_dict()) + len(baselines) + 2
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="analytics",
+            status=ModuleStatus.COMPLETED.value,
+            records_collected=saved_stats_count,
+            data={"vibe_score": vibe_score, "archetype": archetype.name},
+            sampling={"method": "derived_analytics", "timestamp": datetime.now(UTC).isoformat()},
+        )
+
+        # History module
+        prev_count = (
+            self.db.scalars(
+                select(func.count(Collection.id)).where(
+                    Collection.profile_id == collection.profile_id,
+                    Collection.status == JobStatus.COMPLETED.value,
+                    Collection.id != collection.id,
+                )
+            ).first()
+            or 0
+        )
+        self.col_repo.update_module_status(
+            collection.id,
+            module_key="history",
+            status=ModuleStatus.COMPLETED.value,
+            records_collected=prev_count + 1,
+            data={"historical_snapshots": prev_count},
+            sampling={"method": "profile_history", "timestamp": datetime.now(UTC).isoformat()},
+        )
         self.db.commit()
 
         # =====================================================================

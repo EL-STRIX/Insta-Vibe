@@ -7,7 +7,7 @@ from sqlalchemy import and_, desc, select
 from sqlalchemy.orm import Session
 
 from backend.app.core.constants import JobStatus, ModuleStatus
-from backend.app.db.models.content import Comment, Post, TaggedPost
+from backend.app.db.models.content import Comment, ExternalLink, Hashtag, Post, TaggedPost
 from backend.app.db.models.module_result import ModuleResult
 from backend.app.db.models.profile import Collection, Profile, ProfileSnapshot
 from backend.app.pipeline.registry import create_initial_module_results
@@ -127,9 +127,13 @@ class CollectionRepository:
         collection_id: int,
         module_key: str,
         status: str,
+        records_collected: int | None = None,
         payload: dict[str, Any] | None = None,
+        data: dict[str, Any] | None = None,
         sampling: dict[str, Any] | None = None,
         error_message: str | None = None,
+        message: str | None = None,
+        error_code: str | None = None,
     ) -> ModuleResult | None:
         """Update a module result row for the collection (Database §4.4)."""
         stmt = select(ModuleResult).where(
@@ -149,25 +153,101 @@ class CollectionRepository:
                 module_number=defn.number if defn else 0,
                 module_class=defn.module_class.value if defn else "direct",
                 status=status,
-                records_collected=0,
+                records_collected=records_collected or 0,
             )
             self.db.add(row)
 
         row.status = status
-        if payload is not None:
-            row.result_payload = payload
+        if records_collected is not None:
+            row.records_collected = records_collected
+
+        data_to_set = data if data is not None else payload
+        if data_to_set is not None:
+            row.data = data_to_set
+
         if sampling is not None:
             row.sampling = sampling
-        if error_message is not None:
-            row.error_message = error_message
+
+        msg_to_set = message if message is not None else error_message
+        if msg_to_set is not None:
+            row.message = msg_to_set
+
+        if error_code is not None:
+            row.error_code = error_code
+
         if status in (
             ModuleStatus.COMPLETED.value,
             ModuleStatus.PARTIAL.value,
             ModuleStatus.FAILED.value,
+            ModuleStatus.SKIPPED.value,
+            ModuleStatus.RESTRICTED.value,
+            ModuleStatus.UNSUPPORTED.value,
         ):
             row.completed_at = datetime.now(UTC)
 
         self.db.flush()
+        return row
+
+    def upsert_hashtag(self, collection_id: int, tag: str, usage_count: int = 1) -> Hashtag:
+        """Upsert a hashtag row with its usage frequency."""
+        cleaned_tag = tag.lstrip("#").lower().strip()
+        stmt = select(Hashtag).where(
+            and_(
+                Hashtag.collection_id == collection_id,
+                Hashtag.hashtag == cleaned_tag,
+            )
+        )
+        row = self.db.scalars(stmt).first()
+        if not row:
+            row = Hashtag(
+                collection_id=collection_id,
+                hashtag=cleaned_tag,
+                usage_count=usage_count,
+            )
+            self.db.add(row)
+        else:
+            row.usage_count = usage_count
+
+        self.db.flush()
+        return row
+
+    def save_hashtags_from_posts(self, collection_id: int, posts: list[Post]) -> list[Hashtag]:
+        """Extract all hashtags across collected posts and upsert them with usage counts."""
+        from collections import Counter
+
+        all_tags: list[str] = []
+        for p in posts:
+            if p.hashtags:
+                for t in p.hashtags:
+                    clean = t.lstrip("#").strip()
+                    if clean:
+                        all_tags.append(clean.lower())
+
+        counts = Counter(all_tags)
+        results: list[Hashtag] = []
+        for tag, count in counts.items():
+            results.append(self.upsert_hashtag(collection_id, tag, count))
+        return results
+
+    def upsert_external_link(
+        self, collection_id: int, url: str, link_type: str = "bio"
+    ) -> ExternalLink:
+        """Upsert an external link (bio link, linktree, etc.)."""
+        stmt = select(ExternalLink).where(
+            and_(
+                ExternalLink.collection_id == collection_id,
+                ExternalLink.url == url,
+            )
+        )
+        row = self.db.scalars(stmt).first()
+        if not row:
+            row = ExternalLink(
+                collection_id=collection_id,
+                url=url,
+                link_type=link_type,
+            )
+            self.db.add(row)
+            self.db.flush()
         return row
 
     def upsert_post(self, collection_id: int, p: PostData) -> Post:

@@ -1143,6 +1143,52 @@ def get_vibe_module_detail(
     else:
         total_items = recs
 
+    if not items and vibe.collection_id:
+        if module_key in ("posts", "reels"):
+            post_stmt = select(Post).where(Post.collection_id == vibe.collection_id)
+            if module_key == "reels":
+                post_stmt = post_stmt.where(Post.post_type == "reel")
+            all_posts = list(db.scalars(post_stmt).all())
+            total_items = len(all_posts)
+            offset = (page - 1) * page_size
+            items = [
+                {
+                    "shortcode": p.shortcode,
+                    "post_type": p.post_type,
+                    "caption": p.caption,
+                    "posted_at": p.posted_at.isoformat() if p.posted_at else None,
+                    "likes_count": p.likes_count,
+                    "comments_count": p.comments_count,
+                }
+                for p in all_posts[offset : offset + page_size]
+            ]
+        elif module_key == "hashtags":
+            from backend.app.db.models.content import Hashtag
+
+            h_stmt = (
+                select(Hashtag)
+                .where(Hashtag.collection_id == vibe.collection_id)
+                .order_by(desc(Hashtag.usage_count))
+            )
+            all_h = list(db.scalars(h_stmt).all())
+            total_items = len(all_h)
+            offset = (page - 1) * page_size
+            items = [
+                {"hashtag": h.hashtag, "usage_count": h.usage_count}
+                for h in all_h[offset : offset + page_size]
+            ]
+        elif module_key == "external-links":
+            from backend.app.db.models.content import ExternalLink
+
+            el_stmt = select(ExternalLink).where(ExternalLink.collection_id == vibe.collection_id)
+            all_el = list(db.scalars(el_stmt).all())
+            total_items = len(all_el)
+            offset = (page - 1) * page_size
+            items = [
+                {"url": el.url, "link_type": el.link_type}
+                for el in all_el[offset : offset + page_size]
+            ]
+
     if m_def.module_class == ModuleClass.CONDITIONAL:
         limitations.append("Needs an Instagram login; not collected in this version")
     elif m_def.module_class == ModuleClass.UNSUPPORTED:
