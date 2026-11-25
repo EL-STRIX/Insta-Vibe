@@ -434,9 +434,13 @@ def get_vibe(
     if vibe.error_code:
         err_data = VibeErrorData(code=vibe.error_code, message=vibe.error_message or "Scan failed.")
 
-    # Poll after ms: None when terminal status, otherwise 1500
+    # Poll after ms: None when terminal status with report ready, otherwise 1500
     poll_after: int | None = None
-    if vibe.status in (JobStatus.QUEUED.value, JobStatus.RUNNING.value):
+    if vibe.status in (JobStatus.QUEUED.value, JobStatus.RUNNING.value) or (
+        vibe.status in (JobStatus.COMPLETED.value, JobStatus.PARTIAL.value)
+        and vibe.report_state == ReportState.PENDING.value
+        and report_dict is None
+    ):
         poll_after = 1500
 
     data = VibeDetailResponseData(

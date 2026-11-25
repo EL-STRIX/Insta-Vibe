@@ -153,7 +153,7 @@ export function renderScan(container, router, vibeId) {
       updateUI(data);
 
       const status = data?.status;
-      if (status === 'completed' || status === 'partial') {
+      if (data?.report) {
         stopPolling();
         handleSuccess(data);
         return;

@@ -12,7 +12,12 @@ export class Router {
   }
 
   navigate(hash) {
-    window.location.hash = hash;
+    const targetHash = hash.startsWith('#') ? hash : `#${hash}`;
+    if (window.location.hash === targetHash) {
+      this.handleRoute();
+    } else {
+      window.location.hash = targetHash;
+    }
   }
 
   handleRoute() {

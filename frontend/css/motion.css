@@ -58,6 +58,11 @@
   animation: sheetUp var(--duration-slide) var(--ease-out) forwards;
 }
 
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Reduced motion overrides (WCAG AA & UI/UX §5, §13) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

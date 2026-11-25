@@ -136,22 +136,53 @@ export function renderVibe(container, router, vibeId) {
     }
   }
 
+  let pollTimer = null;
+
   // ---------------------------------------------------------------------------
   // Load Vibe Data & Initialize
   // ---------------------------------------------------------------------------
   async function loadData() {
     try {
       vibeData = await api.getVibe(vibeId);
-      report = vibeData?.report;
+      if (vibeData?.profile?.username) {
+        userLabel.textContent = `@${vibeData.profile.username}`;
+      }
 
-      if (!report) {
-        showToast('Report is still preparing...');
+      if (vibeData?.status === 'failed') {
+        showToast('Scan could not be completed');
         router.navigate(`/scan/${vibeId}`);
         return;
       }
 
+      report = vibeData?.report;
+
+      if (!report) {
+        // Report still developing in background: show friendly status and poll
+        mainContent.innerHTML = `
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:72px 20px; gap:20px; text-align:center;">
+            <div style="width:40px; height:40px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--acid); animation:spin 1s linear infinite;"></div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:var(--ink);">
+                Developing vibe report${vibeData?.profile?.username ? ` for @${vibeData.profile.username}` : ''}...
+              </div>
+              <div style="font-size:13px; color:var(--muted);">
+                Analyzing grid patterns and synthesizing dossier. Almost ready.
+              </div>
+            </div>
+          </div>
+        `;
+        pollTimer = setTimeout(loadData, vibeData?.poll_after_ms || 2000);
+        return;
+      }
+
+      if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+
       setupRoll();
     } catch (err) {
+      if (pollTimer) clearTimeout(pollTimer);
       showToast('Could not load roll');
       router.navigate('/');
     }
@@ -258,7 +289,7 @@ export function renderVibe(container, router, vibeId) {
     const redFlags = report?.red_flags || [];
     const greenFlags = report?.green_flags || [];
     const facts = vibeData?.facts || {};
-    const twist = report?.plot_twist?.text;
+    const twist = typeof report?.plot_twist === 'string' ? report.plot_twist : report?.plot_twist?.text;
 
     const avatarHtml = avatarUrl
       ? `<img src="${avatarUrl}" alt="${escapeHtml(username)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
@@ -354,7 +385,7 @@ export function renderVibe(container, router, vibeId) {
                       .map(
                         (r) => `
                     <div style="padding:14px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; font-size:14px; line-height:1.45; color:var(--ink);">
-                      "${escapeHtml(r.text)}"
+                      "${escapeHtml(typeof r === 'string' ? r : r?.text || '')}"
                     </div>
                   `
                       )
@@ -376,7 +407,7 @@ export function renderVibe(container, router, vibeId) {
                   (f) => `
                 <div style="padding:12px 14px; background:var(--surface-2); border-left:3px solid var(--acid); border-radius:8px; font-size:13px; line-height:1.4;">
                   <span style="font-family:var(--font-mono); font-size:10px; text-transform:uppercase; color:var(--acid); font-weight:700;">Green Flag</span>
-                  <div style="color:var(--ink); margin-top:2px;">${escapeHtml(f.text)}</div>
+                  <div style="color:var(--ink); margin-top:2px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
                 </div>
               `
                 )
@@ -387,7 +418,7 @@ export function renderVibe(container, router, vibeId) {
                   (f) => `
                 <div style="padding:12px 14px; background:var(--surface-2); border-left:3px solid var(--safelight); border-radius:8px; font-size:13px; line-height:1.4;">
                   <span style="font-family:var(--font-mono); font-size:10px; text-transform:uppercase; color:var(--safelight); font-weight:700;">Red Flag</span>
-                  <div style="color:var(--ink); margin-top:2px;">${escapeHtml(f.text)}</div>
+                  <div style="color:var(--ink); margin-top:2px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
                 </div>
               `
                 )
@@ -621,6 +652,7 @@ export function renderVibe(container, router, vibeId) {
 
   return {
     destroy: () => {
+      if (pollTimer) clearTimeout(pollTimer);
       document.removeEventListener('keydown', handleKeyDown);
     },
   };
