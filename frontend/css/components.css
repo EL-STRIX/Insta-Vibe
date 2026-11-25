@@ -1243,17 +1243,17 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px 40px;
+  padding: 16px;
   position: relative;
 }
 
 .edge-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 440px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 28px;
-  padding: 44px 32px 36px;
+  padding: 38px 28px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1397,60 +1397,4 @@
   border-color: var(--muted);
 }
 
-.edge-samples-section {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  z-index: 1;
-}
-
-.edge-samples-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.edge-samples-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-
-.edge-sample-chip {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  padding: 6px 14px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: all var(--duration-state) var(--ease-out);
-}
-.edge-sample-chip:hover {
-  background: var(--surface-hover);
-  border-color: var(--acid);
-  color: var(--acid);
-  transform: translateY(-1px);
-}
-
-.edge-guarantee-footer {
-  margin-top: 24px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  z-index: 1;
-}
 

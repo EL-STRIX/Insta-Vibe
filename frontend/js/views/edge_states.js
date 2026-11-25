@@ -179,31 +179,6 @@ export function renderEdgeState(container, router, errorCode, details = {}) {
               : ''
           }
         </div>
-
-        ${
-          state.samples && state.samples.length
-            ? `<div class="edge-samples-section">
-                <span class="edge-samples-label">Popular public profiles to test</span>
-                <div class="edge-samples-pills">
-                  ${state.samples
-                    .map(
-                      (handle) => `
-                    <button class="edge-sample-chip spring-press" data-handle="${handle}">
-                      @${handle}
-                    </button>
-                  `
-                    )
-                    .join('')}
-                </div>
-              </div>`
-            : ''
-        }
-
-        <div class="edge-guarantee-footer">
-          <span>🔒 100% Public Data</span>
-          <span>•</span>
-          <span>Zero Credentials Needed</span>
-        </div>
       </div>
     </main>
   `;
@@ -233,16 +208,4 @@ export function renderEdgeState(container, router, errorCode, details = {}) {
   if (quietBtn) {
     quietBtn.addEventListener('click', () => router.navigate('/'));
   }
-
-  // Sample chips click handler
-  const sampleChips = container.querySelectorAll('.edge-sample-chip');
-  sampleChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const handle = chip.getAttribute('data-handle');
-      if (handle) {
-        sessionStorage.setItem('prefill_handle', handle);
-        router.navigate('/');
-      }
-    });
-  });
 }
