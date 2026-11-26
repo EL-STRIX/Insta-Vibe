@@ -19,7 +19,7 @@ class ModuleDefinition:
     description: str
 
 
-# All 22 modules defined in API §9
+# All 18 active modules (unsupported modules removed)
 MODULE_REGISTRY: list[ModuleDefinition] = [
     ModuleDefinition(
         key="profile",
@@ -110,24 +110,8 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
         description="Derived from captions, bio, and comments",
     ),
     ModuleDefinition(
-        key="reposts",
-        number=12,
-        module_class=ModuleClass.UNSUPPORTED,
-        phase="Never",
-        vibe_section="network",
-        description="No reliable source; never show counts or identities",
-    ),
-    ModuleDefinition(
-        key="live",
-        number=13,
-        module_class=ModuleClass.UNSUPPORTED,
-        phase="Never",
-        vibe_section="content",
-        description="No live archives or viewers",
-    ),
-    ModuleDefinition(
         key="locations",
-        number=14,
+        number=12,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="places",
@@ -135,7 +119,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="hashtags",
-        number=15,
+        number=13,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="text",
@@ -143,7 +127,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="audio",
-        number=16,
+        number=14,
         module_class=ModuleClass.LIMITED,
         phase="Later",
         vibe_section="audio",
@@ -151,31 +135,15 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="collaboration",
-        number=17,
+        number=15,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="commercial",
         description="Exposed sponsor and co-author fields only",
     ),
     ModuleDefinition(
-        key="broadcast-channels",
-        number=18,
-        module_class=ModuleClass.UNSUPPORTED,
-        phase="Never",
-        vibe_section="network",
-        description="No membership or messages",
-    ),
-    ModuleDefinition(
-        key="fundraisers",
-        number=19,
-        module_class=ModuleClass.UNSUPPORTED,
-        phase="Never",
-        vibe_section="commercial",
-        description="Unsupported; never infer donations from captions",
-    ),
-    ModuleDefinition(
         key="external-links",
-        number=20,
+        number=16,
         module_class=ModuleClass.DIRECT,
         phase="MVP",
         vibe_section="identity",
@@ -183,7 +151,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="analytics",
-        number=21,
+        number=17,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="metrics",
@@ -191,7 +159,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="history",
-        number=22,
+        number=18,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="history",
@@ -213,14 +181,10 @@ MODULE_NAMES: dict[str, str] = {
     "highlights": "Story Highlights",
     "tagged-posts": "Tagged Posts",
     "mentions": "Account Mentions",
-    "reposts": "Shared Reposts",
-    "live": "Live Streams",
     "locations": "Geo Locations",
     "hashtags": "Hashtags & Trends",
     "audio": "Reel Audio Tracks",
     "collaboration": "Brand Collaborations",
-    "broadcast-channels": "Broadcast Channels",
-    "fundraisers": "Fundraisers",
     "external-links": "External & Bio Links",
     "analytics": "Performance Analytics",
     "history": "Scan History",

@@ -102,8 +102,8 @@ def test_emoji_and_mixed_script_captions(db_session: Session):
     assert loaded2.caption == mixed_caption
 
 
-def test_initial_22_module_results(db_session: Session):
-    """A new collection gets exactly 22 module rows with correct statuses (Database §13 Gate)."""
+def test_initial_18_module_results(db_session: Session):
+    """A new collection gets exactly 18 module rows with correct statuses."""
     prof_repo = ProfileRepository(db_session)
     col_repo = CollectionRepository(db_session)
 
@@ -111,17 +111,13 @@ def test_initial_22_module_results(db_session: Session):
     collection = col_repo.create_collection(profile.id, mode=Mode.STANDARD.value)
 
     modules = col_repo.get_module_results(collection.id)
-    assert len(modules) == 22
+    assert len(modules) == 18
 
     by_key = {m.module_key: m for m in modules}
     assert by_key["profile"].status == ModuleStatus.PENDING.value
     assert by_key["posts"].status == ModuleStatus.PENDING.value
     assert by_key["followers"].status == ModuleStatus.SKIPPED.value
     assert by_key["following"].status == ModuleStatus.SKIPPED.value
-    assert by_key["reposts"].status == ModuleStatus.UNSUPPORTED.value
-    assert by_key["live"].status == ModuleStatus.UNSUPPORTED.value
-    assert by_key["broadcast-channels"].status == ModuleStatus.UNSUPPORTED.value
-    assert by_key["fundraisers"].status == ModuleStatus.UNSUPPORTED.value
 
 
 def test_null_counts_stay_null(db_session: Session):

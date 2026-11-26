@@ -38,7 +38,7 @@ def test_instaloader_provider_contract_mocked():
 
     # Capabilities
     caps = provider.capabilities()
-    assert len(caps) == 22
+    assert len(caps) == 18
 
     # Mock profile
     mock_prof = MagicMock()

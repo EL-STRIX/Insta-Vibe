@@ -44,7 +44,7 @@ class InstaloaderProvider(DataSourceProvider):
 
     name: str = "instaloader"
 
-    # Capability mapping per API §9 Module Registry
+    # Capability mapping per API §9 Module Registry (18 active modules)
     CAPABILITIES: dict[str, str] = {
         "profile": "direct",
         "followers": "conditional",
@@ -57,14 +57,10 @@ class InstaloaderProvider(DataSourceProvider):
         "highlights": "conditional",
         "tagged-posts": "limited",
         "mentions": "derived",
-        "reposts": "unsupported",
-        "live": "unsupported",
         "locations": "derived",
         "hashtags": "derived",
         "audio": "limited",
         "collaboration": "derived",
-        "broadcast-channels": "unsupported",
-        "fundraisers": "unsupported",
         "external-links": "direct",
         "analytics": "derived",
         "history": "derived",
@@ -90,19 +86,85 @@ class InstaloaderProvider(DataSourceProvider):
                 quiet=True,
             )
 
-        if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
-            import urllib.parse
+        self._profile_cache: dict[str, instaloader.Profile] = {}
+        self._session_valid: bool = False
 
-            clean_session = urllib.parse.unquote(self.settings.INSTAGRAM_SESSION_ID).strip()
-            if clean_session:
-                user_id = clean_session.split(":")[0]
-                self.loader.context._session.cookies.set(
-                    "sessionid", clean_session, domain=".instagram.com"
+        if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
+            self._configure_session(self.settings.INSTAGRAM_SESSION_ID)
+
+    def _configure_session(self, raw_session_id: str) -> None:
+        """Configure session cookies + csrftoken and validate upfront when not testing."""
+        import urllib.parse
+
+        clean_session = urllib.parse.unquote(raw_session_id).strip()
+        if not clean_session:
+            return
+
+        user_id = clean_session.split(":")[0]
+        sess = self.loader.context._session
+        sess.headers.update(
+            {
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/124.0.0.0 Safari/537.36"
+                ),
+                "X-IG-App-ID": "936619743392459",
+            }
+        )
+
+        if self.settings.APP_ENV != "testing":
+            try:
+                sess.get("https://www.instagram.com/", timeout=10)
+                csrf = sess.cookies.get("csrftoken", "")
+                if csrf:
+                    sess.headers["X-CSRFToken"] = csrf
+            except Exception as exc:
+                logger.debug("Could not prefetch Instagram csrftoken: %s", exc)
+
+        sess.cookies.set("sessionid", clean_session, domain=".instagram.com")
+        sess.cookies.set("ds_user_id", user_id, domain=".instagram.com")
+        self.loader.context.username = user_id
+
+        if self.settings.APP_ENV == "testing":
+            self._session_valid = True
+            return
+
+        # Validate session upfront so expired cookies don't poison public Polaris/GraphQL requests
+        try:
+            logged_in_user = self.loader.test_login()
+            if logged_in_user:
+                self.loader.context.username = logged_in_user
+                self._session_valid = True
+                logger.info("Authenticated Instagram session active for '%s'", logged_in_user)
+            else:
+                logger.warning(
+                    "INSTAGRAM_SESSION_ID was rejected by Instagram (not logged in). "
+                    "Clearing stale cookies and falling back to public extraction."
                 )
-                self.loader.context._session.cookies.set(
-                    "ds_user_id", user_id, domain=".instagram.com"
-                )
-                self.loader.context.username = user_id
+                self._clear_session_cookies()
+        except Exception as exc:
+            logger.warning("Instagram session validation failed (%s); falling back to public.", exc)
+            self._clear_session_cookies()
+
+    def _clear_session_cookies(self) -> None:
+        """Remove stale session cookies so public requests are not redirected to login."""
+        self._session_valid = False
+        self.loader.context.username = None
+        for name in ("sessionid", "ds_user_id"):
+            try:
+                self.loader.context._session.cookies.clear(domain=".instagram.com", name=name)
+            except KeyError:
+                pass
+
+    def _get_cached_profile(self, username: str) -> instaloader.Profile:
+        """Return cached instaloader.Profile to avoid redundant profile fetches per scan."""
+        key = username.lower()
+        if key not in self._profile_cache:
+            self._profile_cache[key] = instaloader.Profile.from_username(
+                self.loader.context, username
+            )
+        return self._profile_cache[key]
 
     def _verify_version(self) -> None:
         """Verify installed Instaloader version meets minimum required version."""
@@ -173,7 +235,7 @@ class InstaloaderProvider(DataSourceProvider):
         """Fetch profile metadata."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             raw_node = getattr(profile, "_node", None)
             node = raw_node if isinstance(raw_node, dict) else {}
 
@@ -210,6 +272,16 @@ class InstaloaderProvider(DataSourceProvider):
             if is_private:
                 raise ProfilePrivate(f"Instagram profile '{username}' is private.")
 
+            has_public_story = bool(
+                node.get("has_public_story")
+                or (node.get("latest_reel_media") or 0) > 0
+            )
+            igtv_count = (
+                node.get("edge_felix_video_timeline", {}).get("count", 0)
+                if isinstance(node.get("edge_felix_video_timeline"), dict)
+                else 0
+            )
+
             return ProfileData(
                 username=node.get("username") or profile.username,
                 full_name=full_name,
@@ -224,8 +296,8 @@ class InstaloaderProvider(DataSourceProvider):
                 is_business=is_business,
                 business_category=category,
                 extra_metadata={
-                    "has_public_story": False,
-                    "igtv_count": 0,
+                    "has_public_story": has_public_story,
+                    "igtv_count": igtv_count,
                 },
             )
         except Exception as e:
@@ -300,6 +372,23 @@ class InstaloaderProvider(DataSourceProvider):
         location_obj = node.get("location")
         loc_name = location_obj.get("name") if isinstance(location_obj, dict) else None
 
+        tagged_users: list[str] = []
+        tagged_conn = node.get("edge_media_to_tagged_user")
+        if isinstance(tagged_conn, dict):
+            for t_edge in tagged_conn.get("edges", []):
+                uname = (
+                    t_edge.get("node", {}).get("user", {}).get("username")
+                    if isinstance(t_edge, dict)
+                    else None
+                )
+                if uname:
+                    tagged_users.append(uname)
+        elif isinstance(node.get("usertags"), dict):
+            for ut in node["usertags"].get("in", []):
+                uname = ut.get("user", {}).get("username") if isinstance(ut, dict) else None
+                if uname:
+                    tagged_users.append(uname)
+
         return PostData(
             shortcode=shortcode,
             post_type=post_type,
@@ -313,7 +402,7 @@ class InstaloaderProvider(DataSourceProvider):
             location_name=loc_name,
             hashtags=hashtags,
             mentions=mentions,
-            tagged_users=[],
+            tagged_users=tagged_users,
             media_urls=media_urls,
             accessibility_caption=node.get("accessibility_caption"),
             extra_metadata={
@@ -387,13 +476,62 @@ class InstaloaderProvider(DataSourceProvider):
         posts = self.fetch_posts(username, limit=limit, strategy=strategy)
         yield from posts
 
+    @staticmethod
+    def _extract_polaris_edges(data: Any) -> tuple[list[Any], dict[str, Any]]:
+        """Extract edges and page_info from Polaris or GraphQL timeline responses."""
+        if not isinstance(data, dict):
+            return [], {}
+        edges = data.get("edges") or []
+        page_info = data.get("page_info") or {}
+        if not edges and isinstance(data.get("data"), dict):
+            node_dict = data["data"].get("node", {})
+            if isinstance(node_dict, dict):
+                conn = (
+                    node_dict.get("polaris_ordered_timeline_connection")
+                    or node_dict.get("edge_owner_to_timeline_media")
+                )
+                if isinstance(conn, dict):
+                    edges = conn.get("edges", [])
+                    page_info = conn.get("page_info", {})
+        return edges, page_info
+
+    def _run_polaris_pagination(
+        self,
+        profile: instaloader.Profile,
+        fetch_cap: int,
+        converted: list[PostData],
+        seen_shortcodes: set[str],
+    ) -> None:
+        """Paginate Polaris/GraphQL timeline using Instaloader's internal iterator."""
+        it = profile.get_posts()
+        query_fn = getattr(it, "_query", None)
+        if not callable(query_fn):
+            return
+        cursor = None
+        while len(converted) < fetch_cap:
+            data = query_fn(after=cursor) if cursor else query_fn()
+            edges, page_info = self._extract_polaris_edges(data)
+            if not edges:
+                break
+            for edge in edges:
+                n = edge.get("node", edge) if isinstance(edge, dict) else {}
+                p_data = self._convert_raw_node(n)
+                if p_data and p_data.shortcode not in seen_shortcodes:
+                    converted.append(p_data)
+                    seen_shortcodes.add(p_data.shortcode)
+                    if len(converted) >= fetch_cap:
+                        break
+            if not page_info.get("has_next_page") or not page_info.get("end_cursor"):
+                break
+            cursor = page_info.get("end_cursor")
+
     def fetch_posts(
         self, username: str, limit: int = 24, strategy: str = "recent"
     ) -> list[PostData]:
         """Fetch posts with strategy: 'recent' (Quick) or 'full'/'balanced' (API §10)."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             if profile.is_private:
                 raise ProfilePrivate(f"Profile '{username}' is private.")
 
@@ -404,46 +542,11 @@ class InstaloaderProvider(DataSourceProvider):
 
             # Strategy 1: Fast direct Polaris query (reliable against modern Instagram formats)
             try:
-                it = profile.get_posts()
-                query_fn = getattr(it, "_query", None)
-                if callable(query_fn):
-                    cursor = None
-                    while len(converted) < fetch_cap:
-                        data = query_fn(after=cursor) if cursor else query_fn()
-                        edges = []
-                        page_info = {}
-                        if isinstance(data, dict):
-                            edges = data.get("edges") or []
-                            page_info = data.get("page_info") or {}
-                            if not edges and "data" in data and isinstance(data["data"], dict):
-                                node_dict = data["data"].get("node", {})
-                                conn = (
-                                    node_dict.get("polaris_ordered_timeline_connection")
-                                    or node_dict.get("edge_owner_to_timeline_media")
-                                )
-                                if conn and isinstance(conn, dict):
-                                    edges = conn.get("edges", [])
-                                    page_info = conn.get("page_info", {})
-
-                        if not edges:
-                            break
-
-                        for edge in edges:
-                            n = edge.get("node", edge) if isinstance(edge, dict) else {}
-                            p_data = self._convert_raw_node(n)
-                            if p_data and p_data.shortcode not in seen_shortcodes:
-                                converted.append(p_data)
-                                seen_shortcodes.add(p_data.shortcode)
-                                if len(converted) >= fetch_cap:
-                                    break
-
-                        if not page_info.get("has_next_page") or not page_info.get("end_cursor"):
-                            break
-                        cursor = page_info.get("end_cursor")
+                self._run_polaris_pagination(profile, fetch_cap, converted, seen_shortcodes)
             except Exception as e:
                 logger.debug("Polaris query extraction exception: %s", e)
 
-            # Strategy 1b: If session was rejected or expired by Instagram, retry unauthenticated
+            # Strategy 1b: If session was rejected or expired by Instagram, retry unauthenticated with full pagination
             has_session = any(
                 c.name == "sessionid" for c in self.loader.context._session.cookies
             )
@@ -462,19 +565,7 @@ class InstaloaderProvider(DataSourceProvider):
                         quiet=True,
                     )
                     clean_prof = instaloader.Profile.from_username(clean_loader.context, username)
-                    clean_it = clean_prof.get_posts()
-                    clean_q = getattr(clean_it, "_query", None)
-                    if callable(clean_q):
-                        data = clean_q()
-                        edges = []
-                        if isinstance(data, dict):
-                            edges = data.get("edges") or []
-                        for edge in edges:
-                            n = edge.get("node", edge) if isinstance(edge, dict) else {}
-                            p_data = self._convert_raw_node(n)
-                            if p_data and p_data.shortcode not in seen_shortcodes:
-                                converted.append(p_data)
-                                seen_shortcodes.add(p_data.shortcode)
+                    self._run_polaris_pagination(clean_prof, fetch_cap, converted, seen_shortcodes)
                 except Exception as ex:
                     logger.debug("Unauthenticated Polaris fallback error: %s", ex)
 
@@ -589,7 +680,7 @@ class InstaloaderProvider(DataSourceProvider):
         """Fetch tagged posts for a user, up to limit."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             tagged: list[PostData] = []
             for post in profile.get_tagged_posts():
                 tagged.append(self._convert_post(post))
@@ -623,7 +714,7 @@ class InstaloaderProvider(DataSourceProvider):
         """Sample followers list when session cookie is provided."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             followers: list[str] = []
             for f in profile.get_followers():
                 followers.append(f.username)
@@ -637,7 +728,7 @@ class InstaloaderProvider(DataSourceProvider):
         """Sample following list when session cookie is provided."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             following: list[str] = []
             for f in profile.get_followees():
                 following.append(f.username)
@@ -651,7 +742,7 @@ class InstaloaderProvider(DataSourceProvider):
         """Fetch active stories when session cookie is provided."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             items: list[dict[str, Any]] = []
             for story in self.loader.get_stories(userids=[profile.userid]):
                 for item in story.get_items():
@@ -668,7 +759,7 @@ class InstaloaderProvider(DataSourceProvider):
         """Fetch story highlights when session cookie is provided."""
         self._pace()
         try:
-            profile = instaloader.Profile.from_username(self.loader.context, username)
+            profile = self._get_cached_profile(username)
             items: list[dict[str, Any]] = []
             for h in self.loader.get_highlights(profile.userid):
                 items.append({

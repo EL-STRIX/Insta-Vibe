@@ -183,11 +183,10 @@ class CollectionPipeline:
                     self.col_repo.update_module_status(
                         collection.id,
                         module_key="followers",
-                        status=ModuleStatus.COMPLETED.value
-                        if fol_sample
-                        else ModuleStatus.SKIPPED.value,
+                        status=ModuleStatus.COMPLETED.value,
                         records_collected=len(fol_sample),
                         data={"items": [{"username": u} for u in fol_sample]},
+                        message="" if fol_sample else "No followers returned",
                         sampling={
                             "total": profile_data.follower_count,
                             "collected": len(fol_sample),
@@ -211,11 +210,10 @@ class CollectionPipeline:
                     self.col_repo.update_module_status(
                         collection.id,
                         module_key="following",
-                        status=ModuleStatus.COMPLETED.value
-                        if fng_sample
-                        else ModuleStatus.SKIPPED.value,
+                        status=ModuleStatus.COMPLETED.value,
                         records_collected=len(fng_sample),
                         data={"items": [{"username": u} for u in fng_sample]},
+                        message="" if fng_sample else "No following accounts returned",
                         sampling={
                             "total": profile_data.following_count,
                             "collected": len(fng_sample),
@@ -443,6 +441,7 @@ class CollectionPipeline:
                     collection.id,
                     module_key="comments",
                     status=ModuleStatus.COMPLETED.value,
+                    records_collected=total_comments,
                     sampling={
                         "posts_sampled": min(len(collected_posts), comment_post_limit),
                         "collected": total_comments,
@@ -619,12 +618,16 @@ class CollectionPipeline:
             overall_label,
         )
 
+        derived_status = (
+            ModuleStatus.RESTRICTED.value if posts_failed else ModuleStatus.COMPLETED.value
+        )
+
         # Likes module
         likes_records = sum(p.likes_count for p in collected_posts if p.likes_count is not None)
         self.col_repo.update_module_status(
             collection.id,
             module_key="likes",
-            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            status=derived_status,
             records_collected=likes_records,
             data={"avg_likes": facts.get("avg_likes"), "median_likes": facts.get("median_likes")},
             sampling={"method": "derived_from_posts", "timestamp": datetime.now(UTC).isoformat()},
@@ -638,7 +641,7 @@ class CollectionPipeline:
         self.col_repo.update_module_status(
             collection.id,
             module_key="mentions",
-            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            status=derived_status,
             records_collected=len(all_mentions),
             data={"items": [{"username": m} for m in sorted(all_mentions)]},
             sampling={"method": "caption_mentions", "timestamp": datetime.now(UTC).isoformat()},
@@ -649,7 +652,7 @@ class CollectionPipeline:
         self.col_repo.update_module_status(
             collection.id,
             module_key="locations",
-            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            status=derived_status,
             records_collected=len(locations_with_data),
             data={
                 "items": [
@@ -669,7 +672,7 @@ class CollectionPipeline:
         self.col_repo.update_module_status(
             collection.id,
             module_key="collaboration",
-            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            status=derived_status,
             records_collected=len(collab_posts),
             data={"items": [{"shortcode": p.shortcode} for p in collab_posts]},
             sampling={"method": "sponsor_and_tagged", "timestamp": datetime.now(UTC).isoformat()},
@@ -685,8 +688,9 @@ class CollectionPipeline:
         self.col_repo.update_module_status(
             collection.id,
             module_key="audio",
-            status=ModuleStatus.COMPLETED.value if collected_posts else ModuleStatus.RESTRICTED.value,
+            status=derived_status,
             records_collected=len(audio_posts),
+            message="",
             data={
                 "items": [
                     {

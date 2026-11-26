@@ -44,7 +44,6 @@ class TestMockProvider:
             "posts": "direct",
             "comments": "direct",
             "tagged_posts": "direct",
-            "reposts": "unsupported",
         }
 
     def get_profile(self, username: str) -> ProfileData:

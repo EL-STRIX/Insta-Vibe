@@ -114,9 +114,9 @@ def test_collection_pipeline_fixed_order_and_module_progress(db_session: Session
     assert job.stage == "finalize"
     assert vibe.status == JobStatus.COMPLETED.value
 
-    # Verify module status progress across the 22 modules
+    # Verify module status progress across the 18 modules
     modules = col_repo.get_module_results(collection.id)
-    assert len(modules) == 22
+    assert len(modules) == 18
     by_key = {m.module_key: m for m in modules}
 
     assert by_key["profile"].status == ModuleStatus.COMPLETED.value
@@ -128,10 +128,6 @@ def test_collection_pipeline_fixed_order_and_module_progress(db_session: Session
     assert by_key["reels"].status == ModuleStatus.COMPLETED.value
     assert by_key["comments"].status == ModuleStatus.COMPLETED.value
     assert by_key["tagged-posts"].status == ModuleStatus.COMPLETED.value
-
-    # Unsupported modules remain unsupported
-    assert by_key["reposts"].status == ModuleStatus.UNSUPPORTED.value
-    assert by_key["broadcast-channels"].status == ModuleStatus.UNSUPPORTED.value
 
     # Verify rows saved in content tables
     saved_posts = db_session.scalars(select(Post).where(Post.collection_id == collection.id)).all()

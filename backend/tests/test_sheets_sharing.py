@@ -25,12 +25,11 @@ def test_phase_12_frontend_files_exist():
 
 
 def test_under_the_hood_requirements():
-    """Verify Under the Hood checks 22 modules and never marks unsupported/restricted as completed."""
+    """Verify Under the Hood checks 18 modules and never marks restricted as completed."""
     hood_js = Path("frontend/js/sheets/under_the_hood_sheet.js").read_text(encoding="utf-8")
-    assert "All (22)" in hood_js
+    assert "All (18)" in hood_js
     assert "completed" in hood_js
     assert "restricted" in hood_js
-    assert "unsupported" in hood_js
     assert "getModules" in hood_js
     # Ensure completed filter only includes completed and sampled
     assert "m.status === 'completed' || m.status === 'sampled'" in hood_js

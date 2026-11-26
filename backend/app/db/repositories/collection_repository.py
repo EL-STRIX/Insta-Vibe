@@ -170,7 +170,7 @@ class CollectionRepository:
 
         msg_to_set = message if message is not None else error_message
         if msg_to_set is not None:
-            row.message = msg_to_set
+            row.message = None if msg_to_set == "" else msg_to_set
 
         if error_code is not None:
             row.error_code = error_code
