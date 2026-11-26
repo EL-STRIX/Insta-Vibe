@@ -153,8 +153,10 @@ class InstaloaderProvider(DataSourceProvider):
         self.loader.context.username = None
         for name in ("sessionid", "ds_user_id"):
             try:
-                self.loader.context._session.cookies.clear(domain=".instagram.com", name=name)
-            except KeyError:
+                self.loader.context._session.cookies.clear(
+                    domain=".instagram.com", path="/", name=name
+                )
+            except (KeyError, ValueError):
                 pass
 
     def _get_cached_profile(self, username: str) -> instaloader.Profile:
