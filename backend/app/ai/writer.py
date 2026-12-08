@@ -66,7 +66,12 @@ def run_writer_pass(
 
     facts = dossier.get("facts", {})
     scores = dossier.get("scores", {})
-    archetype = dossier.get("archetype", {})
+    raw_arch = dossier.get("archetype", {})
+    archetype = {
+        "key": raw_arch.get("key", "the_main_character"),
+        "name": raw_arch.get("name", "The Main Character"),
+        "aura": raw_arch.get("aura", "dusk-violet"),
+    }
     radar = dossier.get("radar", {})
     handle = dossier.get("profile", {}).get("username", "creator")
     posts_sample = dossier.get("posts", [])[:8]

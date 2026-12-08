@@ -92,6 +92,9 @@ def execute_ladder(
                     "confidence": "high",
                 }
 
+            if not cand.get("full_summary"):
+                cand["full_summary"] = cand.get("tldr") or "Grid vibe analyzed."
+
             # Enforce topics covered rule
             avail_topics = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
             cand["topics_covered"] = list(avail_topics)
