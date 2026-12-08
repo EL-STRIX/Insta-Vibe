@@ -49,6 +49,9 @@ export function renderFrame1Aura(report, vibeData, actions) {
 
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <!-- Top Header -->
@@ -136,6 +139,9 @@ export function renderFrame2Roast(report, vibeData) {
 
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
@@ -143,50 +149,31 @@ export function renderFrame2Roast(report, vibeData) {
       <span class="mono" style="font-size:11px; color:var(--muted);">${toneLabel} · 02</span>
     </div>
 
-    <div style="flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:10px;">
-      ${roasts
-        .slice(0, 3)
-        .map(
-          (r, idx) => `
-        <div class="scratch-container" data-idx="${idx}" style="flex:1; display:flex; align-items:center;">
-          <div class="scratch-text" style="display:grid; grid-template-columns:24px 1fr; gap:10px; align-items:start; width:100%; overflow-wrap:anywhere; word-break:break-word;">
-            <span class="mono" style="font-size:11px; color:var(--muted); padding-top:2px;">0${idx + 1}</span>
-            <span style="font-size:14px; line-height:1.5; color:var(--ink);">${escapeHtml(cleanSlideCopy(typeof r === 'string' ? r : r?.text || '', username))}</span>
-          </div>
-          <div class="scratch-overlay" style="font-size:12px; letter-spacing:0.01em; text-transform:none;">Tap to reveal · 0${idx + 1}</div>
-        </div>
-      `
-        )
-        .join('')}
+    <div class="dossier-roast-list" style="flex:1;">
+      ${
+        roasts.length > 0
+          ? roasts
+              .slice(0, 3)
+              .map(
+                (r, idx) => `
+            <div class="dossier-roast-item">
+              <span class="dossier-roast-idx">0${idx + 1}</span>
+              <span>${escapeHtml(cleanSlideCopy(typeof r === 'string' ? r : r?.text || '', username))}</span>
+            </div>
+          `
+              )
+              .join('')
+          : '<div style="color:var(--muted); font-size:13px;">No roast lines available.</div>'
+      }
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
       <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
-      <button id="btn-reveal-all" class="theme-pill-btn spring-press" style="padding:4px 12px; font-size:12px; color:var(--acid);">Reveal all</button>
+      <span class="mono" style="font-size:11px; color:var(--muted);">3 roast lines</span>
     </div>
+    <div class="scratch-overlay revealed" style="display:none;" aria-hidden="true"></div>
+    <button id="btn-reveal-all" style="display:none;" aria-hidden="true"></button>
   `;
-
-  card.querySelectorAll('.scratch-container').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      e.stopPropagation();
-      haptics.tap();
-      const overlay = el.querySelector('.scratch-overlay');
-      if (overlay) overlay.classList.add('revealed');
-    });
-  });
-
-  const revAll = card.querySelector('#btn-reveal-all');
-  if (revAll) {
-    revAll.addEventListener('click', (e) => {
-      e.stopPropagation();
-      card.querySelectorAll('.scratch-overlay').forEach((o) => o.classList.add('revealed'));
-    });
-  }
-
-  // Under reduced motion, reveal all text immediately (UI/UX §5, §13)
-  if (settingsManager.isReducedMotion()) {
-    card.querySelectorAll('.scratch-overlay').forEach((o) => o.classList.add('revealed'));
-  }
 
   return card;
 }
@@ -209,6 +196,9 @@ export function renderFrame3TheFullTea(report, vibeData, actions) {
 
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   const bodyText =
     fullStory ||
@@ -281,6 +271,9 @@ export function renderFrame4ContactSheet(report, vibeData) {
 
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -338,30 +331,83 @@ export function renderFrame4ContactSheet(report, vibeData) {
 
 export function renderFrame5Dial(report, vibeData) {
   const radar = report.radar || {
-    main_character: 70,
-    chaos: 40,
-    aesthetic: 85,
-    consistency: 60,
+    main_character: 50,
+    aesthetic: 50,
+    consistency: 50,
+    chaos: 50,
     hype: 50,
-    mystery: 40,
+    mystery: 50,
   };
-
-  const axes = [
-    { key: 'main_character', label: 'Main Character' },
-    { key: 'chaos', label: 'Chaos' },
+  const radarAxes = [
+    { key: 'main_character', label: 'Main character' },
     { key: 'aesthetic', label: 'Aesthetic' },
     { key: 'consistency', label: 'Consistency' },
+    { key: 'chaos', label: 'Chaos' },
     { key: 'hype', label: 'Hype' },
     { key: 'mystery', label: 'Mystery' },
   ];
 
+  const cx = 140;
+  const cy = 115;
+  const maxR = 72;
+  const labelR = 92;
+  const nAxes = radarAxes.length;
+  const getPt = (idx, r) => {
+    const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / nAxes;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  };
+  const ringsSvg = [0.25, 0.5, 0.75, 1.0]
+    .map((lvl) => {
+      const pts = radarAxes.map((_, i) => getPt(i, maxR * lvl).map((v) => v.toFixed(1)).join(',')).join(' ');
+      return `<polygon points="${pts}" fill="none" stroke="var(--line)" stroke-width="1" />`;
+    })
+    .join('');
+  const spokesSvg = radarAxes
+    .map((_, i) => {
+      const [x2, y2] = getPt(i, maxR);
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1" />`;
+    })
+    .join('');
+  const dataPts = radarAxes.map((ax, i) => {
+    const val = Math.max(8, Math.min(100, Number(radar[ax.key] ?? 50)));
+    return getPt(i, (val / 100) * maxR);
+  });
+  const polyPts = dataPts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+  const dotsSvg = dataPts
+    .map(
+      ([px, py]) =>
+        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--acid)" stroke="var(--surface)" stroke-width="1.5" />`
+    )
+    .join('');
+  const labelsSvg = radarAxes
+    .map((ax, i) => {
+      const [lx, ly] = getPt(i, labelR);
+      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : lx > cx ? 'start' : 'end';
+      const shortLabel = ax.key === 'main_character' ? 'Main char' : ax.label;
+      return `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">${escapeHtml(shortLabel)}</text>`;
+    })
+    .join('');
+
+  const radarSvg = `
+    <svg viewBox="0 0 280 230" style="width:100%; max-width:268px; height:auto; overflow:visible;" aria-label="Aura radar chart">
+      ${ringsSvg}
+      ${spokesSvg}
+      <polygon points="${polyPts}" fill="var(--acid)" fill-opacity="0.14" stroke="var(--acid)" stroke-width="1.75" stroke-linejoin="round" />
+      ${dotsSvg}
+      ${labelsSvg}
+    </svg>
+  `;
+
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="stamp-tag">The Dial</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 05</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">Aura radar</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">6 dimensions · 03</span>
     </div>
 
     <!-- Screen reader accessible table equivalent (UI/UX §13) -->
@@ -370,30 +416,26 @@ export function renderFrame5Dial(report, vibeData) {
         <caption>Radar Scores</caption>
         <thead><tr><th>Axis</th><th>Score</th></tr></thead>
         <tbody>
-          ${axes.map((ax) => `<tr><td>${escapeHtml(ax.label)}</td><td>${radar[ax.key] ?? 50}</td></tr>`).join('')}
+          ${radarAxes.map((ax) => `<tr><td>${escapeHtml(ax.label)}</td><td>${Math.round(radar[ax.key] ?? 50)}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>
 
-    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:8px; margin:16px 0;">
-      ${axes
-        .map((ax) => {
-          const score = radar[ax.key] ?? 50;
-          return `
-          <div class="dial-meter-row">
-            <span style="width:110px; font-size:13px; color:var(--ink);">${escapeHtml(ax.label)}</span>
-            <div class="dial-meter-bar" role="meter" aria-label="${escapeHtml(ax.label)}" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
-              <div class="dial-meter-fill" style="width:${score}%;"></div>
-            </div>
-            <span class="mono" style="width:30px; text-align:right; font-size:13px; color:var(--acid);">${score}</span>
-          </div>
-        `;
-        })
-        .join('')}
-    </div>
-
-    <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted); text-align:center;">
-      Radar axes calibrated on public creator baselines
+    <div class="dossier-radar-wrap" style="flex:1; justify-content:center;">
+      ${radarSvg}
+      <div class="dossier-radar-legend">
+        ${radarAxes
+          .map((ax) => {
+            const score = Math.round(radar[ax.key] ?? 50);
+            return `
+              <div class="dossier-radar-row">
+                <span>${escapeHtml(ax.label)}</span>
+                <span class="mono" style="color:${score >= 70 ? 'var(--acid)' : 'var(--ink)'}; font-weight:500; font-variant-numeric:tabular-nums;">${score}</span>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
     </div>
   `;
 
@@ -410,6 +452,9 @@ export function renderFrame6Flags(report, vibeData) {
 
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -472,6 +517,9 @@ export function renderFrame7PlotTwist(report, vibeData) {
 
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -527,6 +575,9 @@ export function renderFrame8Quests(report, vibeData) {
   let completed = 0;
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -571,6 +622,9 @@ export function renderFrame8Quests(report, vibeData) {
 export function renderFrame9Share(report, vibeData, actions) {
   const card = document.createElement('div');
   card.className = 'frame-card';
+  if (settingsManager.isReducedMotion()) {
+    card.dataset.reducedMotion = 'true';
+  }
 
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center;">

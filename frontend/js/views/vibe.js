@@ -223,12 +223,24 @@ export function renderVibe(container, router, vibeId) {
       dockMoreDot.style.display = 'block';
     }
 
-    // Build Story Frames List
+    // Build Story Frames List (matching main Dossier order)
     framesList = [];
     framesList.push({ name: 'Aura', render: () => renderFrame1Aura(report, vibeData) });
 
     if (report.roast_lines && report.roast_lines.length > 0) {
       framesList.push({ name: 'Roast', render: () => renderFrame2Roast(report, vibeData) });
+    }
+
+    framesList.push({ name: 'Aura Radar', render: () => renderFrame5Dial(report, vibeData) });
+
+    framesList.push({ name: 'Contact Sheet', render: () => renderFrame4ContactSheet(report, vibeData) });
+
+    if ((report.red_flags && report.red_flags.length > 0) || (report.green_flags && report.green_flags.length > 0)) {
+      framesList.push({ name: 'Signals', render: () => renderFrame6Flags(report, vibeData) });
+    }
+
+    if (report.quests && report.quests.length > 0) {
+      framesList.push({ name: 'Quests', render: () => renderFrame8Quests(report, vibeData) });
     }
 
     if (report.full_summary || (report.profile_story && report.profile_story.length > 0)) {
@@ -242,21 +254,6 @@ export function renderVibe(container, router, vibeId) {
             },
           }),
       });
-    }
-
-    framesList.push({ name: 'Contact Sheet', render: () => renderFrame4ContactSheet(report, vibeData) });
-    framesList.push({ name: 'Dial', render: () => renderFrame5Dial(report, vibeData) });
-
-    if ((report.red_flags && report.red_flags.length > 0) || (report.green_flags && report.green_flags.length > 0)) {
-      framesList.push({ name: 'Signals', render: () => renderFrame6Flags(report, vibeData) });
-    }
-
-    if (report.plot_twist?.text) {
-      framesList.push({ name: 'Plot Twist', render: () => renderFrame7PlotTwist(report, vibeData) });
-    }
-
-    if (report.quests && report.quests.length > 0) {
-      framesList.push({ name: 'Quests', render: () => renderFrame8Quests(report, vibeData) });
     }
 
     framesList.push({
