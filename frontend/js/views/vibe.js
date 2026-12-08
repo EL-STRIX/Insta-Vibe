@@ -294,14 +294,60 @@ export function renderVibe(container, router, vibeId) {
     const activeTone = (vibeData?.tone_applied || 'medium').toLowerCase();
 
     const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
-    const fmtDec = (n, d = 1) =>
-      typeof n === 'number' && !Number.isNaN(n) ? Number(n).toFixed(d).replace(/\.0$/, '') : '0';
     const fixHandle = (s) => (s ? String(s).replace(/@user\b/gi, `@${username}`) : s);
     const tldrText = fixHandle(report?.tldr || report?.full_summary || 'Grid analyzed.');
-    const topHourVal =
-      typeof facts.top_hour === 'number' && !Number.isNaN(facts.top_hour)
-        ? `${String(facts.top_hour).padStart(2, '0')}:00`
-        : '—';
+
+    // Human-friendly Vibe DNA derived from real profile report & facts
+    const radarAxes = [
+      { key: 'main_character', label: 'Main character' },
+      { key: 'aesthetic', label: 'Aesthetic' },
+      { key: 'consistency', label: 'Consistency' },
+      { key: 'chaos', label: 'Chaos' },
+      { key: 'hype', label: 'Hype' },
+      { key: 'mystery', label: 'Mystery' },
+    ];
+    const topAxis = radarAxes.reduce(
+      (best, cur) => ((radar[cur.key] ?? 0) > (radar[best.key] ?? 0) ? cur : best),
+      radarAxes[0]
+    );
+    const topAuraVal = `${topAxis.label} · ${Math.round(radar[topAxis.key] ?? 50)}`;
+
+    const gapDays = typeof facts.gap_median_days === 'number' && !Number.isNaN(facts.gap_median_days)
+      ? Math.round(facts.gap_median_days)
+      : null;
+    const dropPaceVal = gapDays === null
+      ? 'Irregular drops'
+      : gapDays >= 21
+        ? `Rare eclipse (~${gapDays}d)`
+        : gapDays >= 7
+          ? `Slow burn (~${gapDays}d)`
+          : gapDays >= 2
+            ? `Steady drip (~${gapDays}d)`
+            : 'Daily dropper';
+
+    const capLen = facts.avg_caption_len ?? 0;
+    const emojiRate = facts.emoji_per_caption ?? 0;
+    const captionStyleVal = capLen < 25
+      ? (emojiRate >= 1 ? 'Emoji-only mood' : 'Cryptic one-liner')
+      : capLen < 110
+        ? (emojiRate >= 1 ? 'Short & expressive' : 'Minimalist notes')
+        : (emojiRate >= 1 ? 'Storyteller & emojis' : 'Deep dive essays');
+
+    const avgTags = facts.hashtags_per_post ?? 0;
+    const tagEnergyVal = avgTags <= 0.2
+      ? 'No-tag purist'
+      : avgTags <= 4
+        ? 'Lowkey & minimal'
+        : avgTags <= 10
+          ? 'Balanced discovery'
+          : 'Algorithm maxxing';
+
+    const nicheLabel = report?.profile_type?.niche || '';
+    const rawChips = [
+      ...(Array.isArray(report?.profile_type?.secondary) ? report.profile_type.secondary : []),
+      ...(Array.isArray(report?.profile_story) ? report.profile_story.flatMap((s) => s.chips || []) : []),
+    ];
+    const vibeChips = [...new Set(rawChips.map((c) => String(c).trim()).filter(Boolean))].slice(0, 4);
 
     const avatarHtml = avatarUrl
       ? `<img src="${avatarUrl}" alt="${escapeHtml(username)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
@@ -454,28 +500,40 @@ export function renderVibe(container, router, vibeId) {
             </div>
           </div>
 
-          <!-- Grid Rhythm (100% Real Profile Metrics) -->
+          <!-- Vibe DNA (Human-Friendly Real Profile Highlights) -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">Grid rhythm</span>
-              <span class="dossier-card-meta">Observed metrics</span>
+              <span class="dossier-card-title">Vibe DNA</span>
+              <span class="dossier-card-meta">${escapeHtml(nicheLabel || 'Feed signature')}</span>
             </div>
+            ${
+              vibeChips.length > 0
+                ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+                    ${vibeChips
+                      .map(
+                        (chip) =>
+                          `<span style="font-size:11px; padding:4px 10px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink);">${escapeHtml(chip)}</span>`
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
             <div class="stat-tile-grid" style="margin-top:2px;">
               <div class="stat-tile">
-                <div class="dossier-stat-label">Weekly rhythm</div>
-                <div class="dossier-stat-value">${fmtDec(facts.posts_per_week, 2)} / wk</div>
+                <div class="dossier-stat-label">Top aura</div>
+                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(topAuraVal)}</div>
               </div>
               <div class="stat-tile">
-                <div class="dossier-stat-label">Hashtag stack</div>
-                <div class="dossier-stat-value">${fmtDec(facts.hashtags_per_post, 1)} tags</div>
+                <div class="dossier-stat-label">Drop pace</div>
+                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(dropPaceVal)}</div>
               </div>
               <div class="stat-tile">
-                <div class="dossier-stat-label">Caption length</div>
-                <div class="dossier-stat-value">${Math.round(facts.avg_caption_len ?? 0)} chars</div>
+                <div class="dossier-stat-label">Caption style</div>
+                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(captionStyleVal)}</div>
               </div>
               <div class="stat-tile">
-                <div class="dossier-stat-label">Peak hour</div>
-                <div class="dossier-stat-value">${topHourVal}</div>
+                <div class="dossier-stat-label">Tag energy</div>
+                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(tagEnergyVal)}</div>
               </div>
             </div>
           </div>
