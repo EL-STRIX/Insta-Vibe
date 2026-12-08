@@ -38,3 +38,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Agent & skill metadata (never push to GitHub)
+.agent/
+.agents/
+skills-lock.json
