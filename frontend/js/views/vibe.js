@@ -373,12 +373,17 @@ export function renderVibe(container, router, vibeId) {
           ? 'Balanced discovery'
           : 'Tag maxxing';
 
-    const nicheLabel = report?.profile_type?.niche || '';
+    const nicheLabel = report?.profile_type?.niche || report?.profile_type?.nische || '';
+    const fixChipTypo = (c) =>
+      String(c)
+        .trim()
+        .replace(/\bfashio\b/gi, 'fashion')
+        .replace(/\bcinemtic\b/gi, 'cinematic');
     const rawChips = [
       ...(Array.isArray(report?.profile_type?.secondary) ? report.profile_type.secondary : []),
       ...(Array.isArray(report?.profile_story) ? report.profile_story.flatMap((s) => s.chips || []) : []),
     ];
-    const vibeChips = [...new Set(rawChips.map((c) => String(c).trim()).filter(Boolean))].slice(0, 4);
+    const vibeChips = [...new Set(rawChips.map(fixChipTypo).filter(Boolean))].slice(0, 4);
 
     const avatarHtml = avatarUrl
       ? `<img src="${avatarUrl}" alt="${escapeHtml(username)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
