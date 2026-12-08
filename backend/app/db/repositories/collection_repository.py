@@ -263,6 +263,7 @@ class CollectionRepository:
             "video_duration": p.video_duration,
             "is_pinned": p.is_pinned,
             "tagged_users": p.tagged_users,
+            "accessibility_caption": p.accessibility_caption,
             **p.extra_metadata,
         }
         post = self.db.scalars(stmt).first()

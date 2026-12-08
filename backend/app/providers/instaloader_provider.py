@@ -176,8 +176,21 @@ class InstaloaderProvider(DataSourceProvider):
                 is_business = bool(node.get("is_business_account", False))
                 category = node.get("category_name")
                 ext_url = node.get("external_url")
-                if not ext_url and node.get("bio_links"):
-                    ext_url = node["bio_links"][0].get("url")
+                bio_links: list[dict[str, Any]] = []
+                raw_bio_links = node.get("bio_links") or []
+                if isinstance(raw_bio_links, list):
+                    for link in raw_bio_links:
+                        if isinstance(link, dict) and link.get("url"):
+                            bio_links.append(
+                                {
+                                    "url": link["url"],
+                                    "title": link.get("title") or "",
+                                    "link_type": link.get("link_type") or "external",
+                                    "is_pinned": bool(link.get("is_pinned", False)),
+                                }
+                            )
+                if not ext_url and bio_links:
+                    ext_url = bio_links[0]["url"]
             else:
                 # Fallback for test mocks where profile is a Mock object
                 full_name = getattr(profile, "full_name", None)
@@ -191,6 +204,11 @@ class InstaloaderProvider(DataSourceProvider):
                 is_business = bool(getattr(profile, "is_business_account", False))
                 category = getattr(profile, "business_category_name", None)
                 ext_url = getattr(profile, "external_url", None)
+                bio_links = (
+                    [{"url": ext_url, "title": "", "link_type": "bio", "is_pinned": False}]
+                    if ext_url
+                    else []
+                )
 
             if is_private:
                 raise ProfilePrivate(f"Instagram profile '{username}' is private.")
@@ -220,7 +238,14 @@ class InstaloaderProvider(DataSourceProvider):
                 business_category=category,
                 extra_metadata={
                     "has_public_story": has_public_story,
+                    "latest_reel_media": node.get("latest_reel_media"),
+                    "has_any_clips": bool(node.get("has_any_clips", False)),
                     "igtv_count": igtv_count,
+                    "bio_links": bio_links,
+                    "threads_connected": bool(node.get("show_text_post_app_badge", False)),
+                    "threads_badge_label": node.get("text_post_app_badge_label"),
+                    "has_linked_fb": bool(node.get("linked_fb_info")),
+                    "pronouns": list(node.get("pronouns") or []),
                 },
             )
         except Exception as e:

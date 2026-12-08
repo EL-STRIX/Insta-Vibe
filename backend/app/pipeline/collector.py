@@ -146,21 +146,39 @@ class CollectionPipeline:
                     "timestamp": now.isoformat(),
                 },
             )
-            if profile_data.external_url:
-                self.col_repo.upsert_external_link(
-                    collection.id, profile_data.external_url, link_type="bio"
+            extra_meta = profile_data.extra_metadata or {}
+            raw_links = list(extra_meta.get("bio_links") or [])
+            if profile_data.external_url and not any(
+                lnk.get("url") == profile_data.external_url for lnk in raw_links
+            ):
+                raw_links.insert(
+                    0,
+                    {
+                        "url": profile_data.external_url,
+                        "title": "",
+                        "link_type": "bio",
+                        "is_pinned": False,
+                    },
                 )
+
+            if raw_links:
+                for lnk in raw_links:
+                    self.col_repo.upsert_external_link(
+                        collection.id,
+                        lnk["url"],
+                        link_type=lnk.get("link_type") or "bio",
+                    )
                 self.col_repo.update_module_status(
                     collection.id,
                     module_key="external-links",
                     status=ModuleStatus.COMPLETED.value,
-                    records_collected=1,
-                    data={"items": [{"url": profile_data.external_url, "link_type": "bio"}]},
+                    records_collected=len(raw_links),
+                    data={"items": raw_links},
                     sampling={
-                        "total": 1,
-                        "collected": 1,
-                        "limit": 1,
-                        "method": "bio_link",
+                        "total": len(raw_links),
+                        "collected": len(raw_links),
+                        "limit": len(raw_links),
+                        "method": "bio_links",
                         "timestamp": now.isoformat(),
                     },
                 )
@@ -494,13 +512,30 @@ class CollectionPipeline:
         )
 
         # Analytics module
+        visual_descriptions = [
+            {
+                "shortcode": p.shortcode,
+                "description": (p.media_metadata or {}).get("accessibility_caption"),
+            }
+            for p in collected_posts
+            if (p.media_metadata or {}).get("accessibility_caption")
+        ]
+        snap_extra = (snapshot.extra if snapshot and isinstance(snapshot.extra, dict) else {})
         saved_stats_count = len(facts) + len(radar.to_dict()) + len(baselines) + 2
         self.col_repo.update_module_status(
             collection.id,
             module_key="analytics",
             status=ModuleStatus.COMPLETED.value,
             records_collected=saved_stats_count,
-            data={"vibe_score": vibe_score, "archetype": archetype.name},
+            data={
+                "vibe_score": vibe_score,
+                "archetype": archetype.name,
+                "threads_connected": bool(snap_extra.get("threads_connected", False)),
+                "has_public_story": bool(snap_extra.get("has_public_story", False)),
+                "has_any_clips": bool(snap_extra.get("has_any_clips", False)),
+                "visual_descriptions_count": len(visual_descriptions),
+                "visual_descriptions": visual_descriptions[:10],
+            },
             sampling={"method": "derived_analytics", "timestamp": datetime.now(UTC).isoformat()},
         )
 
