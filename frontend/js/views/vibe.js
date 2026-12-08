@@ -35,7 +35,7 @@ export function renderVibe(container, router, vibeId) {
     <div id="story-progress" class="story-progress-group" style="display:none;"></div>
 
     <!-- Header bar -->
-    <div class="story-header-row" style="margin-bottom:18px;">
+    <div class="story-header-row" style="width:100%; max-width:1040px; margin:0 auto 20px; padding:0;">
       <div style="display:flex; align-items:center; gap:10px;">
         <button id="btn-vibe-back" class="theme-pill-btn" style="padding:4px 10px;" aria-label="Back to home">← New</button>
         <span id="vibe-user-label" class="story-handle">@...</span>
@@ -354,89 +354,144 @@ export function renderVibe(container, router, vibeId) {
          <div class="dossier-avatar-inner" style="display:none;">${(username[0] || 'I').toUpperCase()}</div>`
       : `<div class="dossier-avatar-inner">${(username[0] || 'I').toUpperCase()}</div>`;
 
+    // Build custom 6-axis SVG Radar Polygon (the primary visual moment)
+    const cx = 140;
+    const cy = 120;
+    const maxR = 76;
+    const labelR = 96;
+    const nAxes = radarAxes.length;
+    const getPt = (idx, r) => {
+      const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / nAxes;
+      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    };
+    const ringLevels = [0.25, 0.5, 0.75, 1.0];
+    const ringsSvg = ringLevels
+      .map((lvl) => {
+        const pts = radarAxes
+          .map((_, i) => getPt(i, maxR * lvl).map((v) => v.toFixed(1)).join(','))
+          .join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--line)" stroke-width="1" />`;
+      })
+      .join('');
+    const spokesSvg = radarAxes
+      .map((_, i) => {
+        const [x2, y2] = getPt(i, maxR);
+        return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1" />`;
+      })
+      .join('');
+    const dataPts = radarAxes.map((ax, i) => {
+      const val = Math.max(8, Math.min(100, Number(radar[ax.key] ?? 50)));
+      return getPt(i, (val / 100) * maxR);
+    });
+    const polyPts = dataPts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+    const dotsSvg = dataPts
+      .map(
+        ([px, py]) =>
+          `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--acid)" stroke="var(--surface)" stroke-width="1.5" />`
+      )
+      .join('');
+    const labelsSvg = radarAxes
+      .map((ax, i) => {
+        const [lx, ly] = getPt(i, labelR);
+        const anchor = Math.abs(lx - cx) < 12 ? 'middle' : lx > cx ? 'start' : 'end';
+        const shortLabel = ax.key === 'main_character' ? 'Main char' : ax.label;
+        return `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">${escapeHtml(shortLabel)}</text>`;
+      })
+      .join('');
+
+    const radarSvg = `
+      <svg viewBox="0 0 280 240" style="width:100%; max-width:290px; height:auto; overflow:visible;" aria-label="Aura radar chart">
+        ${ringsSvg}
+        ${spokesSvg}
+        <polygon points="${polyPts}" fill="var(--acid)" fill-opacity="0.14" stroke="var(--acid)" stroke-width="1.75" stroke-linejoin="round" />
+        ${dotsSvg}
+        ${labelsSvg}
+      </svg>
+    `;
+
     mainContent.innerHTML = `
       <div class="vibe-dossier">
-        <!-- Hero Dossier Card -->
+        <!-- Editorial Hero + Integrated Vibe Check -->
         <div class="dossier-hero">
-          <div class="dossier-avatar-wrap" style="background:${getAuraGradient(archetype.key)};">
-            ${avatarHtml}
+          <div class="dossier-hero-top">
+            <div class="dossier-avatar-wrap">
+              ${avatarHtml}
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="dossier-type-pill">
+                  <span class="dossier-dot dossier-dot-green"></span>
+                  ${escapeHtml(report?.profile_type?.label || 'Creator')}
+                </span>
+                ${isVerified ? '<span style="color:var(--run); font-size:13px;" title="Verified">✓</span>' : ''}
+                <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">@${escapeHtml(username)}</span>
+                ${fullName ? `<span style="font-size:12px; color:var(--muted);">· ${escapeHtml(fullName)}</span>` : ''}
+              </div>
+
+              <h1 style="font-family:var(--font-display); font-size:clamp(26px, 4vw, 34px); font-weight:600; letter-spacing:-0.025em; line-height:1.15; margin-top:2px;">
+                ${escapeHtml(archetype.name)}
+              </h1>
+
+              <div style="font-size:14px; color:var(--muted-light); line-height:1.5;">
+                ${escapeHtml(archetype.tagline)}
+              </div>
+
+              <div style="display:flex; gap:16px; margin-top:4px; font-family:var(--font-mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;">
+                <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.follower_count)}</strong> followers</span>
+                <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.following_count)}</strong> following</span>
+                <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.total_posts ?? vibeData?.collection?.posts_collected)}</strong> posts</span>
+              </div>
+            </div>
+
+            <!-- Vibe Score Dial -->
+            <div class="dossier-score-badge">
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Vibe score</span>
+              <span style="font-family:var(--font-mono); font-size:44px; font-weight:600; color:var(--acid); line-height:1.0; margin:4px 0; font-variant-numeric:tabular-nums;">${vibeScore}</span>
+              <div style="width:100%; height:4px; background:var(--surface); border-radius:999px; overflow:hidden; margin-top:4px;">
+                <div style="width:${Math.max(4, Math.min(100, vibeScore))}%; height:100%; background:var(--acid); border-radius:999px;"></div>
+              </div>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums;">out of 100</span>
+            </div>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="dossier-type-pill">${escapeHtml(report?.profile_type?.label || 'Creator')}</span>
-              ${isVerified ? '<span style="color:#0095F6; font-size:13px;" title="Verified">✓</span>' : ''}
-              <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">@${escapeHtml(username)}</span>
-              ${fullName ? `<span style="font-size:12px; color:var(--muted);">· ${escapeHtml(fullName)}</span>` : ''}
-            </div>
-
-            <h1 style="font-size:clamp(24px, 4vw, 32px); font-weight:600; letter-spacing:-0.025em; line-height:1.15; margin-top:2px;">
-              ${escapeHtml(archetype.name)}
-            </h1>
-
-            <div style="font-size:14px; color:var(--muted); line-height:1.45;">
-              ${escapeHtml(archetype.tagline)}
-            </div>
-
-            <div style="display:flex; gap:16px; margin-top:4px; font-family:var(--font-mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;">
-              <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.follower_count)}</strong> followers</span>
-              <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.following_count)}</strong> following</span>
-              <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.total_posts ?? vibeData?.collection?.posts_collected)}</strong> posts</span>
-            </div>
-          </div>
-
-          <!-- Score Badge -->
-          <div class="dossier-score-badge">
-            <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Vibe score</span>
-            <span style="font-family:var(--font-mono); font-size:40px; font-weight:600; color:var(--acid); line-height:1.05; margin:4px 0; font-variant-numeric:tabular-nums;">${vibeScore}</span>
-            <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;">out of 100</span>
+          <div class="dossier-tldr">
+            <div class="dossier-section-label">Vibe check</div>
+            <p style="margin:0; font-size:16px; line-height:1.55; color:var(--ink); font-weight:400;">
+              ${escapeHtml(tldrText)}
+            </p>
           </div>
         </div>
 
-        <!-- Vibe Check TL;DR Callout -->
-        <div class="dossier-tldr">
-          <div class="dossier-section-label" style="color:var(--acid);">Vibe check</div>
-          <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink);">
-            ${escapeHtml(tldrText)}
-          </p>
-        </div>
-
-        <!-- Bento Grid Sections -->
+        <!-- Primary Bento Row (Aura Radar Moment + Editorial Roasts) -->
         <div class="dossier-grid">
-          <!-- Radar Dimensions -->
+          <!-- Aura Radar Chart -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">Radar dimensions</span>
-              <span class="dossier-card-meta">Public baselines</span>
+              <span class="dossier-card-title">Aura radar</span>
+              <span class="dossier-card-meta">6 dimensions</span>
             </div>
-            <div style="display:flex; flex-direction:column; gap:12px; margin-top:4px;">
-              ${[
-                { key: 'main_character', label: 'Main character' },
-                { key: 'aesthetic', label: 'Aesthetic' },
-                { key: 'consistency', label: 'Consistency' },
-                { key: 'chaos', label: 'Chaos' },
-                { key: 'hype', label: 'Hype' },
-                { key: 'mystery', label: 'Mystery' },
-              ]
-                .map((ax) => {
-                  const score = radar[ax.key] ?? 50;
-                  return `
-                    <div style="display:flex; align-items:center; gap:12px;">
-                      <span style="width:120px; font-size:13px; color:var(--ink); flex-shrink:0;">${escapeHtml(ax.label)}</span>
-                      <div class="dial-meter-bar" style="margin:0;">
-                        <div class="dial-meter-fill" style="width:${score}%;"></div>
+            <div class="dossier-radar-wrap">
+              ${radarSvg}
+              <div class="dossier-radar-legend">
+                ${radarAxes
+                  .map((ax) => {
+                    const score = Math.round(radar[ax.key] ?? 50);
+                    return `
+                      <div class="dossier-radar-row">
+                        <span>${escapeHtml(ax.label)}</span>
+                        <span class="mono" style="color:${score >= 70 ? 'var(--acid)' : 'var(--ink)'}; font-weight:500; font-variant-numeric:tabular-nums;">${score}</span>
                       </div>
-                      <span class="mono" style="width:28px; text-align:right; font-size:13px; color:var(--acid); font-weight:500; font-variant-numeric:tabular-nums;">${score}</span>
-                    </div>
-                  `;
-                })
-                .join('')}
+                    `;
+                  })
+                  .join('')}
+              </div>
             </div>
           </div>
 
-          <!-- The Roast with Interactive Tone Switcher -->
+          <!-- The Roast (Editorial Numbered Feed + Tone Switcher) -->
           <div class="dossier-card">
-            <div class="dossier-card-header" style="gap:8px; flex-wrap:wrap;">
+            <div class="dossier-card-header">
               <span class="dossier-card-title">The roast</span>
               <div class="dossier-tone-pills" role="group" aria-label="Switch roast tone">
                 ${['wholesome', 'medium', 'unhinged']
@@ -450,15 +505,16 @@ export function renderVibe(container, router, vibeId) {
                   .join('')}
               </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="dossier-roast-list">
               ${
                 roasts.length > 0
                   ? roasts
                       .slice(0, 3)
                       .map(
-                        (r) => `
+                        (r, idx) => `
                     <div class="dossier-roast-item">
-                      ${escapeHtml(typeof r === 'string' ? r : r?.text || '')}
+                      <span class="dossier-roast-idx">0${idx + 1}</span>
+                      <span>${escapeHtml(typeof r === 'string' ? r : r?.text || '')}</span>
                     </div>
                   `
                       )
@@ -467,40 +523,11 @@ export function renderVibe(container, router, vibeId) {
               }
             </div>
           </div>
+        </div>
 
-          <!-- Signals & Flags -->
-          <div class="dossier-card">
-            <div class="dossier-card-header">
-              <span class="dossier-card-title">Signals &amp; flags</span>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-              ${greenFlags
-                .slice(0, 2)
-                .map(
-                  (f) => `
-                <div class="dossier-flag dossier-flag-green">
-                  <span class="dossier-flag-label" style="color:var(--acid);">Green flag</span>
-                  <div style="color:var(--ink); margin-top:4px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
-                </div>
-              `
-                )
-                .join('')}
-              ${redFlags
-                .slice(0, 2)
-                .map(
-                  (f) => `
-                <div class="dossier-flag dossier-flag-red">
-                  <span class="dossier-flag-label" style="color:var(--safelight);">Red flag</span>
-                  <div style="color:var(--ink); margin-top:4px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
-                </div>
-              `
-                )
-                .join('')}
-              ${greenFlags.length === 0 && redFlags.length === 0 ? '<div style="color:var(--muted); font-size:13px;">No flag anomalies noted.</div>' : ''}
-            </div>
-          </div>
-
-          <!-- Vibe DNA (Human-Friendly Real Profile Highlights) -->
+        <!-- Secondary Bento Row (Flipped Asymmetry: Vibe DNA + Signals & Flags) -->
+        <div class="dossier-grid dossier-grid-flipped">
+          <!-- Vibe DNA -->
           <div class="dossier-card">
             <div class="dossier-card-header">
               <span class="dossier-card-title">Vibe DNA</span>
@@ -508,11 +535,11 @@ export function renderVibe(container, router, vibeId) {
             </div>
             ${
               vibeChips.length > 0
-                ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+                ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">
                     ${vibeChips
                       .map(
                         (chip) =>
-                          `<span style="font-size:11px; padding:4px 10px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink);">${escapeHtml(chip)}</span>`
+                          `<span style="font-size:12px; padding:4px 10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line); color:var(--muted-light);">${escapeHtml(chip)}</span>`
                       )
                       .join('')}
                   </div>`
@@ -521,69 +548,110 @@ export function renderVibe(container, router, vibeId) {
             <div class="stat-tile-grid" style="margin-top:2px;">
               <div class="stat-tile">
                 <div class="dossier-stat-label">Top aura</div>
-                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(topAuraVal)}</div>
+                <div class="dossier-stat-value">${escapeHtml(topAuraVal)}</div>
               </div>
               <div class="stat-tile">
                 <div class="dossier-stat-label">Drop pace</div>
-                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(dropPaceVal)}</div>
+                <div class="dossier-stat-value">${escapeHtml(dropPaceVal)}</div>
               </div>
               <div class="stat-tile">
                 <div class="dossier-stat-label">Caption style</div>
-                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(captionStyleVal)}</div>
+                <div class="dossier-stat-value">${escapeHtml(captionStyleVal)}</div>
               </div>
               <div class="stat-tile">
                 <div class="dossier-stat-label">Tag energy</div>
-                <div class="dossier-stat-value" style="font-size:15px;">${escapeHtml(tagEnergyVal)}</div>
+                <div class="dossier-stat-value">${escapeHtml(tagEnergyVal)}</div>
               </div>
             </div>
           </div>
 
-          <!-- Plot Twist -->
-          ${
-            twist
-              ? `
-            <div class="dossier-card dossier-card-full" style="background:var(--surface-2);">
-              <div class="dossier-card-header">
-                <span class="dossier-card-title">Plot twist</span>
-              </div>
-              <div style="font-size:15px; line-height:1.5; color:var(--ink);">
-                ${escapeHtml(twist)}
-              </div>
+          <!-- Signals & Flags (Clean Status Dots) -->
+          <div class="dossier-card">
+            <div class="dossier-card-header">
+              <span class="dossier-card-title">Signals &amp; flags</span>
+              <span class="dossier-card-meta">Observed patterns</span>
             </div>
-          `
-              : ''
-          }
-
-          <!-- Side Quests -->
-          ${
-            quests.length > 0
-              ? `
-            <div class="dossier-card dossier-card-full">
-              <div class="dossier-card-header">
-                <span class="dossier-card-title">Side quests</span>
-                <span class="dossier-card-meta">3 next moves</span>
-              </div>
-              <div class="dossier-quests-grid">
-                ${quests
-                  .slice(0, 3)
-                  .map(
-                    (q) => `
-                  <div class="dossier-quest-item">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <span style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(q.title || '')}</span>
-                      <span class="mono" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">+${q.xp ?? 50} XP</span>
-                    </div>
-                    <div style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(q.why || '')}</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${greenFlags
+                .slice(0, 2)
+                .map(
+                  (f) => `
+                <div class="dossier-flag">
+                  <div class="dossier-flag-head">
+                    <span class="dossier-dot dossier-dot-green"></span>
+                    <span>Green flag</span>
                   </div>
-                `
-                  )
-                  .join('')}
-              </div>
+                  <div style="color:var(--ink);">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
+                </div>
+              `
+                )
+                .join('')}
+              ${redFlags
+                .slice(0, 2)
+                .map(
+                  (f) => `
+                <div class="dossier-flag">
+                  <div class="dossier-flag-head">
+                    <span class="dossier-dot dossier-dot-red"></span>
+                    <span>Red flag</span>
+                  </div>
+                  <div style="color:var(--ink);">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
+                </div>
+              `
+                )
+                .join('')}
+              ${greenFlags.length === 0 && redFlags.length === 0 ? '<div style="color:var(--muted); font-size:13px;">No flag anomalies noted.</div>' : ''}
             </div>
-          `
-              : ''
-          }
+          </div>
         </div>
+
+        <!-- Plot Twist -->
+        ${
+          twist
+            ? `
+          <div class="dossier-card">
+            <div class="dossier-card-header">
+              <span class="dossier-card-title">Plot twist</span>
+              <span class="dossier-card-meta">Beneath the grid</span>
+            </div>
+            <div style="font-size:15px; line-height:1.55; color:var(--ink);">
+              ${escapeHtml(twist)}
+            </div>
+          </div>
+        `
+            : ''
+        }
+
+        <!-- Side Quests -->
+        ${
+          quests.length > 0
+            ? `
+          <div class="dossier-card">
+            <div class="dossier-card-header">
+              <span class="dossier-card-title">Side quests</span>
+              <span class="dossier-card-meta">3 next moves</span>
+            </div>
+            <div class="dossier-quests-grid">
+              ${quests
+                .slice(0, 3)
+                .map(
+                  (q, idx) => `
+                <div class="dossier-quest-item">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span class="mono" style="font-size:11px; color:var(--muted);">0${idx + 1}</span>
+                    <span class="mono" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">+${q.xp ?? 50} XP</span>
+                  </div>
+                  <div style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(q.title || '')}</div>
+                  <div style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(q.why || '')}</div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+            : ''
+        }
 
         <!-- Action Row -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:8px; padding-top:16px; border-top:1px solid var(--line);">
