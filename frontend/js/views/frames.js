@@ -618,12 +618,9 @@ export function renderFrame7PlotTwist(report, vibeData) {
 }
 
 export function renderFrame8Quests(report, vibeData) {
-  const quests = report.quests || [
-    { title: 'Story Hook Quest', why: 'Add a 3-word question to your next reel.', xp: 50 },
-    { title: 'Local Tag Switch', why: 'Swap 3 generic tags for local community tags.', xp: 50 },
-  ];
+  const username = vibeData.profile?.username || 'user';
+  const quests = (report.quests || []).slice(0, 3);
 
-  let completed = 0;
   const card = document.createElement('div');
   card.className = 'frame-card';
   if (settingsManager.isReducedMotion()) {
@@ -631,41 +628,33 @@ export function renderFrame8Quests(report, vibeData) {
   }
 
   card.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="stamp-tag">Level Up Quests</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 08</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">Side quests</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">3 next moves · 06</span>
     </div>
 
-    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:12px; margin:16px 0;">
+    <div style="display:flex; flex-direction:column; flex:1; justify-content:space-evenly; gap:10px;">
       ${quests
         .map(
-          (q, i) => `
-        <div class="quest-row spring-press" data-idx="${i}" style="padding:14px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); cursor:pointer; display:flex; align-items:center; gap:12px;">
-          <input type="checkbox" class="quest-check" style="width:18px; height:18px; accent-color:var(--acid);" />
-          <div style="flex:1;">
-            <div style="font-size:14px; font-weight:600; color:var(--ink);">${escapeHtml(q.title)}</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(q.why)}</div>
+          (q, idx) => `
+        <div class="dossier-quest-item" style="flex:1; justify-content:center; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="mono" style="font-size:11px; color:var(--muted);">0${idx + 1}</span>
+            <span class="mono" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">+${q.xp ?? 50} XP</span>
           </div>
-          <span class="mono" style="font-size:12px; color:var(--acid);">+${q.xp || 50}xp</span>
+          <div style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(cleanSlideCopy(q.title || '', username))}</div>
+          <div style="font-size:12.5px; color:var(--muted); line-height:1.45;">${escapeHtml(cleanSlideCopy(q.why || '', username))}</div>
         </div>
       `
         )
         .join('')}
     </div>
 
-    <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted); text-align:center;">
-      Saved to your device checklists
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">Action plan</span>
     </div>
   `;
-
-  card.querySelectorAll('.quest-row').forEach((row) => {
-    row.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const chk = row.querySelector('.quest-check');
-      if (chk) chk.checked = !chk.checked;
-      haptics.tap();
-    });
-  });
 
   return card;
 }
