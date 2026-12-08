@@ -155,10 +155,20 @@ def validate_report(
     if len(quests) != 3:
         errors.append(f"Quests count must be exactly 3, got {len(quests)}.")
 
-    # 3. Number verification against facts
+    # 3. Number verification against facts, profile, radar, and vibe_score
     facts = dossier.get("facts", {})
     profile = dossier.get("profile", {})
     known_facts = gather_known_numeric_facts(facts, profile)
+    if isinstance(dossier.get("vibe_score"), (int, float)):
+        known_facts.add(float(dossier["vibe_score"]))
+    radar_dict = dossier.get("radar") or dossier.get("scores", {}).get("radar") or {}
+    if isinstance(radar_dict, dict):
+        for rval in radar_dict.values():
+            if isinstance(rval, (int, float)):
+                known_facts.add(float(rval))
+    sample_dict = dossier.get("sample") or {}
+    if isinstance(sample_dict, dict) and isinstance(sample_dict.get("posts"), (int, float)):
+        known_facts.add(float(sample_dict["posts"]))
 
     # Check claims
     claim_texts: list[str] = [

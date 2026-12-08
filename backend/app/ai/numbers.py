@@ -136,9 +136,16 @@ def is_number_verified(
         if round(num) == round(fact):
             return True
 
-        # Check percentage tolerance
+        # Check ratio-to-percentage match (e.g. fact=0.667 vs text='66.7%')
+        if 0.0 < fact <= 1.0:
+            pct_fact = fact * 100.0
+            if round(num) == round(pct_fact) or abs(num - pct_fact) / pct_fact * 100.0 <= tolerance_pct:
+                return True
+
+        # Check percentage tolerance (allow up to 5% when LLM uses clean k/M rounding like 2k for 2052)
         diff_pct = abs(num - fact) / abs(fact) * 100.0
-        if diff_pct <= tolerance_pct:
+        effective_tol = 5.0 if (fact >= 1000 and num >= 1000 and num % 100 == 0) else tolerance_pct
+        if diff_pct <= effective_tol:
             return True
 
         # Check 12-hour vs 24-hour clock match (e.g. 21 top hour vs 9 PM)

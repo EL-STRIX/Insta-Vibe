@@ -242,6 +242,7 @@ def build_writer_digest(
         age_days = (
             int((datetime.now(UTC) - posted_at_tz).total_seconds() / 86400.0) if posted_at_tz else 0
         )
+        visual_desc = (p.media_metadata or {}).get("accessibility_caption")
         post_entries.append(
             {
                 "id": f"P{i:02d}",
@@ -252,6 +253,7 @@ def build_writer_digest(
                 "caption": (p.caption[:150] + "...")
                 if p.caption and len(p.caption) > 150
                 else p.caption,
+                "visual_tags": visual_desc[:120] if visual_desc else None,
                 "location": p.location_name,
             }
         )
@@ -265,6 +267,13 @@ def build_writer_digest(
             alias = post_id_to_alias.get(c.post_id, "P01")
             comments_sample.append({"on": alias, "text": c.text[:80], "likes": c.likes_count or 0})
 
+    raw_extra = getattr(snapshot, "extra", None) if snapshot else None
+    snap_extra = raw_extra if isinstance(raw_extra, dict) else {}
+    bio_links = snap_extra.get("bio_links") or []
+    limitations_list = [f"Based on {len(posts)} public posts"]
+    if posts and all(p.likes_count is None for p in posts):
+        limitations_list.append("Per-post like and comment counters are hidden on public grid view")
+
     digest: dict[str, Any] = {
         "tone": tone,
         "language_out": settings.AI_OUTPUT_LANGUAGE,
@@ -277,11 +286,17 @@ def build_writer_digest(
             "username": username,
             "full_name": snapshot.full_name if snapshot else None,
             "bio": (snapshot.biography[:200] if snapshot and snapshot.biography else None),
-            "bio_has_link": bool(snapshot and snapshot.external_url),
+            "bio_has_link": bool((snapshot and snapshot.external_url) or bio_links),
+            "bio_links_count": len(bio_links),
+            "bio_link_titles": [lnk.get("title") for lnk in bio_links if lnk.get("title")][:4],
             "verified": bool(snapshot and snapshot.is_verified),
             "category": snapshot.business_category if snapshot else None,
             "followers": snapshot.follower_count if snapshot else None,
             "following": snapshot.following_count if snapshot else None,
+            "threads_connected": bool(snap_extra.get("threads_connected", False)),
+            "has_public_story": bool(snap_extra.get("has_public_story", False)),
+            "has_any_clips": bool(snap_extra.get("has_any_clips", False)),
+            "pronouns": list(snap_extra.get("pronouns") or []),
         },
         "facts": facts,
         "radar": radar.to_dict(),
@@ -316,7 +331,7 @@ def build_writer_digest(
             "rhythm",
             "engagement",
         ],
-        "limitations": [f"Based on {len(posts)} public posts"],
+        "limitations": limitations_list,
     }
 
     # Budget enforcement: Trim in order: comments -> shorten captions -> drop middle posts
@@ -363,10 +378,15 @@ def build_analyst_dossier(
     overall_rating, overall_label = calculate_overall_rating(baselines)
     size_band = get_size_band(facts.get("follower_count"))
 
+    raw_extra_a = getattr(snapshot, "extra", None) if snapshot else None
+    snap_extra_a = raw_extra_a if isinstance(raw_extra_a, dict) else {}
+    bio_links_a = snap_extra_a.get("bio_links") or []
+
     post_entries: list[dict[str, Any]] = []
     cap_limit = settings.AI_ANALYST_CAPTION_CHARS
     for i, p in enumerate(posts, start=1):
         cap = p.caption[:cap_limit] if p.caption else None
+        visual_desc = (p.media_metadata or {}).get("accessibility_caption")
         post_entries.append(
             {
                 "id": f"P{i:02d}",
@@ -375,6 +395,7 @@ def build_analyst_dossier(
                 "likes": p.likes_count,
                 "comments": p.comments_count,
                 "caption": cap,
+                "visual_tags": visual_desc[:140] if visual_desc else None,
                 "hashtags": p.hashtags,
                 "location": p.location_name,
             }
@@ -386,9 +407,15 @@ def build_analyst_dossier(
             "full_name": snapshot.full_name if snapshot else None,
             "bio": snapshot.biography if snapshot else None,
             "external_url": snapshot.external_url if snapshot else None,
+            "bio_links_count": len(bio_links_a),
+            "bio_link_titles": [lnk.get("title") for lnk in bio_links_a if lnk.get("title")][:4],
             "followers": snapshot.follower_count if snapshot else None,
             "following": snapshot.following_count if snapshot else None,
             "size_band": size_band.name,
+            "threads_connected": bool(snap_extra_a.get("threads_connected", False)),
+            "has_public_story": bool(snap_extra_a.get("has_public_story", False)),
+            "has_any_clips": bool(snap_extra_a.get("has_any_clips", False)),
+            "pronouns": list(snap_extra_a.get("pronouns") or []),
         },
         "facts": facts,
         "radar": radar.to_dict(),
