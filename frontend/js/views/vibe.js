@@ -142,7 +142,7 @@ export function renderVibe(container, router, vibeId) {
 
       progressBox.style.display = 'flex';
       counterLabel.style.display = 'inline-block';
-      storyDock.style.display = 'flex';
+      storyDock.style.display = 'none';
 
       renderStoryViewer();
     }
