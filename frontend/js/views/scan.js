@@ -7,31 +7,29 @@ import { settingsManager } from '../settings.js';
 import { renderEdgeState } from './edge_states.js';
 
 const ORDERED_STAGES = [
-  'resolve_profile',
-  'collect_posts',
-  'collect_comments',
-  'collect_tagged',
-  'derive',
-  'statistics',
-  'ai_analysis',
+  { key: 'resolve_profile', label: 'Resolving public profile' },
+  { key: 'collect_posts', label: 'Reading posts & reels' },
+  { key: 'statistics', label: 'Computing grid signals' },
+  { key: 'ai_analysis', label: 'Writing Gen-Z vibe check' },
+  { key: 'completed', label: 'Finalizing dossier' },
 ];
 
 const STAGE_ORDER_MAP = {
   resolve_profile: 1,
   resolving: 1,
   collect_posts: 2,
-  collect_comments: 3,
-  collect_tagged: 4,
-  statistics: 5,
-  derive: 5,
-  ai_analysis: 6,
-  finalize: 6,
-  analysis_complete: 7,
-  completed: 7,
+  collect_comments: 2,
+  collect_tagged: 2,
+  statistics: 3,
+  derive: 3,
+  ai_analysis: 4,
+  finalize: 4,
+  analysis_complete: 5,
+  completed: 5,
 };
 
-// Blur levels in px from stage 0 (unresolved) to 7 (completed)
-const BLUR_STEPS = [24, 18, 14, 10, 6, 3, 1, 0];
+// Blur levels in px from stage 0 (unresolved) to 4 (completed)
+const BLUR_STEPS = [20, 12, 6, 2, 0];
 
 export function renderScan(container, router, vibeId) {
   let isPolling = true;
@@ -50,40 +48,52 @@ export function renderScan(container, router, vibeId) {
     existingConfetti.parentNode.removeChild(existingConfetti);
   }
 
-  // Render centered, clean layout without guess card or particle distraction
+  // Render darkroom contact-sheet scan card
   container.innerHTML = `
     <header class="app-header">
       <button id="btn-scan-back" class="theme-pill-btn spring-press" aria-label="Cancel and return">← Back</button>
       <button id="btn-scan-skip" class="theme-pill-btn spring-press" style="display:none; color:var(--acid);" aria-label="Skip waiting">Skip ▸</button>
     </header>
 
-    <main style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:24px 20px; text-align:center; max-width:480px; margin:auto;">
-      <!-- Developing Photo Frame (Sharpening photo, never backward) -->
-      <div id="developing-frame" class="developing-frame">
-        <div id="developing-initial" class="developing-initial">?</div>
-        <img id="developing-img" class="developing-photo" style="display:none; filter:blur(${BLUR_STEPS[0]}px);" alt="Profile preview developing" />
-      </div>
-
-      <!-- Handle & Stage Info -->
-      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
-        <div id="scan-handle" class="mono" style="font-size:18px; color:var(--ink); font-weight:700;">@...</div>
-        <div id="scan-stage-line" style="font-size:16px; color:var(--muted-light); min-height:24px;">Locating the grid...</div>
-
-        <!-- Stage dots & Mono counter (only discrete stages, no ratio calculations) -->
-        <div style="display:flex; align-items:center; gap:16px; margin-top:8px;">
-          <div id="stage-dots" class="stage-dots-group" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="7">
-            ${ORDERED_STAGES.map((s, idx) => `<div class="stage-dot ${idx === 0 ? 'running' : ''}" data-stage="${s}"></div>`).join('')}
+    <main style="flex:1; display:flex; align-items:center; justify-content:center; padding:24px 20px;">
+      <div class="scan-sheet-card">
+        <!-- Top row: Developing frame + Handle & Counter -->
+        <div style="display:flex; align-items:center; gap:20px;">
+          <div id="developing-frame" class="developing-frame scan-frame-compact">
+            <div id="developing-initial" class="developing-initial" style="font-size:28px;">?</div>
+            <img id="developing-img" class="developing-photo" style="display:none; filter:blur(${BLUR_STEPS[0]}px);" alt="Profile preview developing" />
           </div>
-          <span id="stage-counter" class="mono" style="font-size:13px; color:var(--stamp); font-weight:600;">1 / 7</span>
-        </div>
-      </div>
 
-      <!-- Long wait helper (shown if polling exceeds max duration) -->
-      <div id="long-wait-card" style="display:none; font-size:13px; color:var(--muted-light); font-family:var(--font-mono); margin-top:12px;">
-        Taking a little longer than usual.
-        <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
-          <button id="btn-retry-poll" class="theme-pill-btn spring-press">Retry</button>
-          <button id="btn-abort-poll" class="theme-pill-btn spring-press">Back</button>
+          <div style="display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; text-align:left;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Developing roll</span>
+              <span id="stage-counter" class="mono" style="font-size:12px; color:var(--acid); font-weight:500; font-variant-numeric:tabular-nums;">1 / 5</span>
+            </div>
+            <div id="scan-handle" class="mono" style="font-size:18px; color:var(--ink); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@...</div>
+            <div id="scan-stage-line" style="font-size:13px; color:var(--muted); min-height:20px;">Locating the grid</div>
+          </div>
+        </div>
+
+        <!-- Discrete 5-step progress track -->
+        <div id="stage-dots" class="scan-step-list" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="5">
+          ${ORDERED_STAGES.map(
+            (s, idx) => `
+            <div class="scan-step-row ${idx === 0 ? 'running' : ''}" data-stage="${s.key}">
+              <span class="scan-step-dot"></span>
+              <span class="scan-step-label">${s.label}</span>
+              <span class="scan-step-state">${idx === 0 ? 'Active' : ''}</span>
+            </div>
+          `
+          ).join('')}
+        </div>
+
+        <!-- Long wait helper (shown if polling exceeds max duration) -->
+        <div id="long-wait-card" style="display:none; padding-top:14px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); font-family:var(--font-mono); text-align:center;">
+          Taking a little longer than usual.
+          <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
+            <button id="btn-retry-poll" class="theme-pill-btn spring-press">Retry</button>
+            <button id="btn-abort-poll" class="theme-pill-btn spring-press">Back</button>
+          </div>
         </div>
       </div>
     </main>
@@ -94,7 +104,7 @@ export function renderScan(container, router, vibeId) {
   const scanHandle = container.querySelector('#scan-handle');
   const scanStageLine = container.querySelector('#scan-stage-line');
   const stageCounter = container.querySelector('#stage-counter');
-  const stageDots = container.querySelectorAll('.stage-dot');
+  const stageDots = container.querySelectorAll('.scan-step-row');
   const devImg = container.querySelector('#developing-img');
   const devInitial = container.querySelector('#developing-initial');
   const longWaitCard = container.querySelector('#long-wait-card');
@@ -229,9 +239,9 @@ export function renderScan(container, router, vibeId) {
     }
     let stepNum = STAGE_ORDER_MAP[activeStageKey] || 1;
     if (vibeData.report) {
-      stepNum = 7;
+      stepNum = 5;
     }
-    const activeIdx = Math.max(0, Math.min(stepNum - 1, 6));
+    const activeIdx = Math.max(0, Math.min(stepNum - 1, 4));
 
     // Stage progression is strictly monotonic (NEVER BACKWARD)
     if (activeIdx > maxStageReached) {
@@ -253,16 +263,21 @@ export function renderScan(container, router, vibeId) {
     scanStageLine.textContent = stageLine;
     announceLiveRegion(stageLine);
 
-    // Update stage counter (1 / 7 format, no percentages)
-    stageCounter.textContent = `${Math.min(currentStageIdx + 1, 7)} / 7`;
+    // Update stage counter (1 / 5 format)
+    stageCounter.textContent = `${Math.min(currentStageIdx + 1, 5)} / 5`;
 
-    // Update stage dots
-    stageDots.forEach((dot, idx) => {
-      dot.className = 'stage-dot';
+    // Update stage step rows
+    stageDots.forEach((row, idx) => {
+      row.classList.remove('completed', 'running');
+      const stateEl = row.querySelector('.scan-step-state');
       if (idx < currentStageIdx) {
-        dot.classList.add('completed');
+        row.classList.add('completed');
+        if (stateEl) stateEl.textContent = 'Done';
       } else if (idx === currentStageIdx) {
-        dot.classList.add('running');
+        row.classList.add('running');
+        if (stateEl) stateEl.textContent = 'Active';
+      } else {
+        if (stateEl) stateEl.textContent = '';
       }
     });
   }

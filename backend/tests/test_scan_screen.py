@@ -18,7 +18,7 @@ def test_scan_no_percentages_rule():
     for line in scan_js.splitlines():
         if not line.strip().startswith("//") and not line.strip().startswith("<!--"):
             assert "%" not in line or "width:100%" in line
-    assert "/ 7" in scan_js
+    assert "/ 5" in scan_js
 
 
 def test_edge_states_coverage_map():
