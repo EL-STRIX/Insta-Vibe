@@ -73,17 +73,36 @@ def run_writer_pass(
         "aura": raw_arch.get("aura", "dusk-violet"),
     }
     radar = dossier.get("radar", {})
-    handle = dossier.get("profile", {}).get("username", "creator")
-    posts_sample = dossier.get("posts", [])[:8]
+    prof_raw = dossier.get("profile", {})
+    profile_ctx = {
+        "username": prof_raw.get("username", "creator"),
+        "full_name": prof_raw.get("full_name"),
+        "bio": prof_raw.get("bio"),
+        "category": prof_raw.get("category"),
+        "verified": prof_raw.get("verified", False),
+        "bio_link_titles": prof_raw.get("bio_link_titles", []),
+        "threads_connected": prof_raw.get("threads_connected", False),
+        "has_public_story": prof_raw.get("has_public_story", False),
+        "pronouns": prof_raw.get("pronouns", []),
+    }
+    handle = profile_ctx["username"] or "creator"
+    posts_sample = dossier.get("posts", [])[:10]
     top_hashtags = dossier.get("top_hashtags", [])[:8]
+    top_emojis = dossier.get("top_emojis", [])[:8]
+    locations = dossier.get("locations", [])[:5]
+    comments_sample = dossier.get("comments_sample", [])[:5]
     topics_available = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
 
     user_prompt = (
         f"<handle>@{handle}</handle>\n\n"
-        f"<analysis>\n{json.dumps(analysis, separators=(',', ':'))}\n</analysis>\n\n"
+        f"<profile>\n{json.dumps(profile_ctx, separators=(',', ':'), ensure_ascii=False)}\n</profile>\n\n"
+        f"<analysis>\n{json.dumps(analysis, separators=(',', ':'), ensure_ascii=False)}\n</analysis>\n\n"
         f"<facts>\n{json.dumps(facts, separators=(',', ':'))}\n</facts>\n\n"
-        f"<posts_sample>\n{json.dumps(posts_sample, separators=(',', ':'))}\n</posts_sample>\n\n"
-        f"<top_hashtags>\n{json.dumps(top_hashtags, separators=(',', ':'))}\n</top_hashtags>\n\n"
+        f"<posts_sample>\n{json.dumps(posts_sample, separators=(',', ':'), ensure_ascii=False)}\n</posts_sample>\n\n"
+        f"<top_hashtags>\n{json.dumps(top_hashtags, separators=(',', ':'), ensure_ascii=False)}\n</top_hashtags>\n\n"
+        f"<top_emojis>\n{json.dumps(top_emojis, separators=(',', ':'), ensure_ascii=False)}\n</top_emojis>\n\n"
+        f"<locations>\n{json.dumps(locations, separators=(',', ':'), ensure_ascii=False)}\n</locations>\n\n"
+        f"<comments_sample>\n{json.dumps(comments_sample, separators=(',', ':'), ensure_ascii=False)}\n</comments_sample>\n\n"
         f"<scores>\n{json.dumps(scores, separators=(',', ':'))}\n</scores>\n\n"
         f"<archetype>\n{json.dumps(archetype, separators=(',', ':'))}\n</archetype>\n\n"
         f"<radar>\n{json.dumps(radar, separators=(',', ':'))}\n</radar>\n\n"

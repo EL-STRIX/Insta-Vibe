@@ -296,6 +296,7 @@ export function renderVibe(container, router, vibeId) {
     const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
     const fixHandle = (s) => (s ? String(s).replace(/@user\b/gi, `@${username}`) : s);
     const tldrText = fixHandle(report?.tldr || report?.full_summary || 'Grid analyzed.');
+    const fullStoryText = fixHandle(report?.full_summary || '');
 
     // Human-friendly Vibe DNA derived from real profile report & facts
     const radarAxes = [
@@ -615,7 +616,7 @@ export function renderVibe(container, router, vibeId) {
               <span class="dossier-card-meta">Beneath the grid</span>
             </div>
             <div style="font-size:15px; line-height:1.55; color:var(--ink);">
-              ${escapeHtml(twist)}
+              ${escapeHtml(fixHandle(twist))}
             </div>
           </div>
         `
@@ -648,6 +649,23 @@ export function renderVibe(container, router, vibeId) {
                 )
                 .join('')}
             </div>
+          </div>
+        `
+            : ''
+        }
+
+        <!-- The Full Story (Narrative Profile Portrait) -->
+        ${
+          fullStoryText
+            ? `
+          <div class="dossier-card">
+            <div class="dossier-card-header">
+              <span class="dossier-card-title">The full story</span>
+              <span class="dossier-card-meta">About @${escapeHtml(username)}</span>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.75; color:var(--muted-light); max-width:74ch;">
+              ${escapeHtml(fullStoryText)}
+            </p>
           </div>
         `
             : ''
