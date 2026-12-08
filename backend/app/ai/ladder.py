@@ -99,6 +99,21 @@ def execute_ladder(
             avail_topics = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
             cand["topics_covered"] = list(avail_topics)
 
+            real_handle = str(dossier.get("profile", {}).get("username") or "").lstrip("@")
+            if real_handle:
+                import re
+
+                for key_field in ("tldr", "full_summary"):
+                    val = cand.get(key_field)
+                    if isinstance(val, str) and val:
+                        val = re.sub(r"@user\b", f"@{real_handle}", val, flags=re.IGNORECASE)
+                        val = re.sub(
+                            r"^@[A-Za-z0-9_.]+",
+                            f"@{real_handle}",
+                            val,
+                        )
+                        cand[key_field] = val
+
             if not cand.get("meta") or not isinstance(cand.get("meta"), dict):
                 cand["meta"] = {
                     "provider": "groq",

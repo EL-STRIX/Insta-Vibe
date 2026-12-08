@@ -293,9 +293,16 @@ export function renderVibe(container, router, vibeId) {
     const activeTone = (vibeData?.tone_applied || 'medium').toLowerCase();
 
     const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
-    const fixHandle = (s) => (s ? String(s).replace(/@user\b/gi, `@${username}`) : s);
-    const tldrText = fixHandle(report?.tldr || report?.full_summary || 'Grid analyzed.');
-    const fullStoryText = fixHandle(report?.full_summary || '');
+    const fixHandle = (s, fixLeadHandle = false) => {
+      if (!s) return s;
+      let out = String(s).replace(/@user\b/gi, `@${username}`);
+      if (fixLeadHandle) {
+        out = out.replace(/^@[A-Za-z0-9_.]+/, `@${username}`);
+      }
+      return out;
+    };
+    const tldrText = fixHandle(report?.tldr || report?.full_summary || 'Grid analyzed.', true);
+    const fullStoryText = fixHandle(report?.full_summary || '', true);
 
     // Human-friendly Vibe DNA derived from real profile report & facts
     const radarAxes = [
