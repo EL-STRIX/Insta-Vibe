@@ -88,7 +88,66 @@ class InstaloaderProvider(DataSourceProvider):
 
         self._profile_cache: dict[str, instaloader.Profile] = {}
         self._session_valid: bool = False
+        self._auth_error: str | None = None
 
+        if self.settings.APP_ENV != "testing":
+            self._init_auth()
+        elif getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
+            self._configure_session(self.settings.INSTAGRAM_SESSION_ID)
+
+    def _init_auth(self) -> None:
+        """Authenticate using saved session file, username/password login, or sessionid."""
+        from pathlib import Path
+
+        ig_user = (getattr(self.settings, "INSTAGRAM_USERNAME", "") or "").strip()
+        ig_pass = getattr(self.settings, "INSTAGRAM_PASSWORD", "") or ""
+        session_file = Path(
+            getattr(self.settings, "INSTAGRAM_SESSION_FILE", "./.instaloader_session")
+            or "./.instaloader_session"
+        )
+
+        # 1. Try loading existing saved Instaloader session file
+        if ig_user and session_file.exists():
+            try:
+                self.loader.load_session_from_file(ig_user, str(session_file))
+                logged_in = self.loader.test_login()
+                if logged_in:
+                    self.loader.context.username = logged_in
+                    self._session_valid = True
+                    logger.info("Loaded saved Instagram session for '%s'", logged_in)
+                    return
+                logger.warning("Saved Instagram session file is expired; re-authenticating.")
+                self._clear_session_cookies()
+            except Exception as exc:
+                logger.warning("Failed to load saved session file (%s); re-authenticating.", exc)
+                self._clear_session_cookies()
+
+        # 2. Try username/password login and persist session file
+        if ig_user and ig_pass:
+            try:
+                self.loader.login(ig_user, ig_pass)
+                self._session_valid = True
+                self.loader.context.username = ig_user
+                try:
+                    self.loader.save_session_to_file(str(session_file))
+                except Exception as save_exc:
+                    logger.debug("Could not save session file: %s", save_exc)
+                logger.info("Logged into Instagram as '%s' and saved session file.", ig_user)
+                return
+            except instaloader.exceptions.TwoFactorAuthRequiredException:
+                self._auth_error = (
+                    f"Instagram 2FA required for '{ig_user}'. Complete 2FA or use session file."
+                )
+                logger.warning(self._auth_error)
+            except instaloader.exceptions.BadCredentialsException:
+                self._auth_error = f"Instagram rejected username/password for '{ig_user}'."
+                logger.warning(self._auth_error)
+            except Exception as exc:
+                self._auth_error = f"Instagram login failed for '{ig_user}': {exc}"
+                logger.warning(self._auth_error)
+            self._clear_session_cookies()
+
+        # 3. Fallback to raw sessionid cookie if provided
         if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
             self._configure_session(self.settings.INSTAGRAM_SESSION_ID)
 

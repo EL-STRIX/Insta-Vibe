@@ -9,9 +9,10 @@ env/
 venv/
 ENV/
 
-# Environment Variables
+# Environment Variables & Sessions
 .env
 .env.local
+.instaloader_session*
 
 # Media cache & storage
 media_cache/

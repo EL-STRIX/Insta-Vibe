@@ -30,6 +30,9 @@ class Settings(BaseSettings):
 
     # Provider & Collection
     DATA_PROVIDER: str = "instaloader"
+    INSTAGRAM_USERNAME: str = ""
+    INSTAGRAM_PASSWORD: str = ""
+    INSTAGRAM_SESSION_FILE: str = "./.instaloader_session"
     INSTAGRAM_SESSION_ID: str = ""
     INSTALOADER_MIN_VERSION: str = "4.14.1"
     INSTALOADER_MAX_CONNECTION_ATTEMPTS: int = Field(default=1, ge=1, le=5)

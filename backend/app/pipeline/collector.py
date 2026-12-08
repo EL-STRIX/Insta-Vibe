@@ -175,7 +175,11 @@ class CollectionPipeline:
                 )
 
             # Sample followers & following if authenticated session is available
-            if getattr(self.settings, "INSTAGRAM_SESSION_ID", None) and hasattr(
+            has_auth = bool(
+                getattr(provider, "_session_valid", False)
+                or getattr(self.settings, "INSTAGRAM_SESSION_ID", None)
+            )
+            if has_auth and hasattr(
                 provider, "fetch_followers_sample"
             ):
                 try:
@@ -202,7 +206,7 @@ class CollectionPipeline:
                         message=f"Session query restricted by Instagram: {e}",
                     )
 
-            if getattr(self.settings, "INSTAGRAM_SESSION_ID", None) and hasattr(
+            if has_auth and hasattr(
                 provider, "fetch_following_sample"
             ):
                 try:
@@ -529,7 +533,11 @@ class CollectionPipeline:
             self.db.commit()
 
         # Collect stories and highlights when authenticated session is configured
-        if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
+        has_auth = bool(
+            getattr(provider, "_session_valid", False)
+            or getattr(self.settings, "INSTAGRAM_SESSION_ID", None)
+        )
+        if has_auth:
             if hasattr(provider, "fetch_stories"):
                 try:
                     stories = provider.fetch_stories(profile.username)
