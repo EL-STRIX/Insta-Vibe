@@ -23,7 +23,11 @@ export function renderLanding(container, router) {
     <!-- Header bar -->
     <header class="app-header">
       <div class="wordmark-badge">
-        <span class="wordmark-icon">✦</span>
+        <svg class="wordmark-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
         <span class="wordmark">${COPY.brand}</span>
       </div>
       <div class="header-actions">
@@ -31,7 +35,7 @@ export function renderLanding(container, router) {
           ${settingsManager.settings.theme === 'paper' ? 'Dark' : 'Paper'}
         </button>
         <button id="settings-btn" class="settings-btn" aria-label="Open settings" style="display:inline-flex;align-items:center;justify-content:center;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -43,8 +47,8 @@ export function renderLanding(container, router) {
     <main class="landing-main">
       <!-- Minimal Hero Headline -->
       <section class="landing-hero">
-        <h1 class="landing-headline">Instagram vibe check.</h1>
-        <p class="landing-subhead">Visual aesthetic, tone breakdown, and aura benchmarking for any public profile.</p>
+        <h1 class="landing-headline" style="font-weight:600;">Instagram vibe check</h1>
+        <p class="landing-subhead">Public grid analysis, radar scores, and a Gen-Z roast with zero login</p>
         <span id="cycle-word" class="sr-only">${COPY.cycleWords[0]}</span>
       </section>
 
@@ -105,7 +109,7 @@ export function renderLanding(container, router) {
       <!-- Rolls Shelf (Past Rolls) -->
       <section id="shelf-section" class="shelf-section" style="display: none;">
         <div class="shelf-header-row">
-          <span id="shelf-title" class="shelf-title">RECENT ANALYSES</span>
+          <span id="shelf-title" class="shelf-title" style="text-transform:none; letter-spacing:0; font-size:13px;">Recent analyses</span>
         </div>
         <div id="rolls-shelf" class="rolls-shelf"></div>
       </section>
