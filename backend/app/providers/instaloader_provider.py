@@ -6,7 +6,6 @@ All errors are translated into typed exceptions before bubbling up.
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import random
 import re
@@ -29,7 +28,6 @@ from backend.app.core.exceptions import (
     Unsupported,
 )
 from backend.app.providers.base import (
-    CommentData,
     DataSourceProvider,
     PostData,
     ProfileData,
@@ -44,22 +42,16 @@ class InstaloaderProvider(DataSourceProvider):
 
     name: str = "instaloader"
 
-    # Capability mapping per API §9 Module Registry (18 active modules)
+    # Capability mapping for the 12 public & derived modules (zero-login)
     CAPABILITIES: dict[str, str] = {
         "profile": "direct",
-        "followers": "conditional",
-        "following": "conditional",
         "posts": "direct",
         "reels": "direct",
-        "comments": "limited",
         "likes": "derived",
-        "stories": "conditional",
-        "highlights": "conditional",
-        "tagged-posts": "limited",
         "mentions": "derived",
         "locations": "derived",
         "hashtags": "derived",
-        "audio": "limited",
+        "audio": "derived",
         "collaboration": "derived",
         "external-links": "direct",
         "analytics": "derived",
@@ -87,136 +79,6 @@ class InstaloaderProvider(DataSourceProvider):
             )
 
         self._profile_cache: dict[str, instaloader.Profile] = {}
-        self._session_valid: bool = False
-        self._auth_error: str | None = None
-
-        if self.settings.APP_ENV != "testing":
-            self._init_auth()
-        elif getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
-            self._configure_session(self.settings.INSTAGRAM_SESSION_ID)
-
-    def _init_auth(self) -> None:
-        """Authenticate using saved session file, username/password login, or sessionid."""
-        from pathlib import Path
-
-        ig_user = (getattr(self.settings, "INSTAGRAM_USERNAME", "") or "").strip()
-        ig_pass = getattr(self.settings, "INSTAGRAM_PASSWORD", "") or ""
-        session_file = Path(
-            getattr(self.settings, "INSTAGRAM_SESSION_FILE", "./.instaloader_session")
-            or "./.instaloader_session"
-        )
-
-        # 1. Try loading existing saved Instaloader session file
-        if ig_user and session_file.exists():
-            try:
-                self.loader.load_session_from_file(ig_user, str(session_file))
-                logged_in = self.loader.test_login()
-                if logged_in:
-                    self.loader.context.username = logged_in
-                    self._session_valid = True
-                    logger.info("Loaded saved Instagram session for '%s'", logged_in)
-                    return
-                logger.warning("Saved Instagram session file is expired; re-authenticating.")
-                self._clear_session_cookies()
-            except Exception as exc:
-                logger.warning("Failed to load saved session file (%s); re-authenticating.", exc)
-                self._clear_session_cookies()
-
-        # 2. Try username/password login and persist session file
-        if ig_user and ig_pass:
-            try:
-                self.loader.login(ig_user, ig_pass)
-                self._session_valid = True
-                self.loader.context.username = ig_user
-                try:
-                    self.loader.save_session_to_file(str(session_file))
-                except Exception as save_exc:
-                    logger.debug("Could not save session file: %s", save_exc)
-                logger.info("Logged into Instagram as '%s' and saved session file.", ig_user)
-                return
-            except instaloader.exceptions.TwoFactorAuthRequiredException:
-                self._auth_error = (
-                    f"Instagram 2FA required for '{ig_user}'. Complete 2FA or use session file."
-                )
-                logger.warning(self._auth_error)
-            except instaloader.exceptions.BadCredentialsException:
-                self._auth_error = f"Instagram rejected username/password for '{ig_user}'."
-                logger.warning(self._auth_error)
-            except Exception as exc:
-                self._auth_error = f"Instagram login failed for '{ig_user}': {exc}"
-                logger.warning(self._auth_error)
-            self._clear_session_cookies()
-
-        # 3. Fallback to raw sessionid cookie if provided
-        if getattr(self.settings, "INSTAGRAM_SESSION_ID", None):
-            self._configure_session(self.settings.INSTAGRAM_SESSION_ID)
-
-    def _configure_session(self, raw_session_id: str) -> None:
-        """Configure session cookies + csrftoken and validate upfront when not testing."""
-        import urllib.parse
-
-        clean_session = urllib.parse.unquote(raw_session_id).strip()
-        if not clean_session:
-            return
-
-        user_id = clean_session.split(":")[0]
-        sess = self.loader.context._session
-        sess.headers.update(
-            {
-                "User-Agent": (
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                    "AppleWebKit/537.36 (KHTML, like Gecko) "
-                    "Chrome/124.0.0.0 Safari/537.36"
-                ),
-                "X-IG-App-ID": "936619743392459",
-            }
-        )
-
-        if self.settings.APP_ENV != "testing":
-            try:
-                sess.get("https://www.instagram.com/", timeout=10)
-                csrf = sess.cookies.get("csrftoken", "")
-                if csrf:
-                    sess.headers["X-CSRFToken"] = csrf
-            except Exception as exc:
-                logger.debug("Could not prefetch Instagram csrftoken: %s", exc)
-
-        sess.cookies.set("sessionid", clean_session, domain=".instagram.com")
-        sess.cookies.set("ds_user_id", user_id, domain=".instagram.com")
-        self.loader.context.username = user_id
-
-        if self.settings.APP_ENV == "testing":
-            self._session_valid = True
-            return
-
-        # Validate session upfront so expired cookies don't poison public Polaris/GraphQL requests
-        try:
-            logged_in_user = self.loader.test_login()
-            if logged_in_user:
-                self.loader.context.username = logged_in_user
-                self._session_valid = True
-                logger.info("Authenticated Instagram session active for '%s'", logged_in_user)
-            else:
-                logger.warning(
-                    "INSTAGRAM_SESSION_ID was rejected by Instagram (not logged in). "
-                    "Clearing stale cookies and falling back to public extraction."
-                )
-                self._clear_session_cookies()
-        except Exception as exc:
-            logger.warning("Instagram session validation failed (%s); falling back to public.", exc)
-            self._clear_session_cookies()
-
-    def _clear_session_cookies(self) -> None:
-        """Remove stale session cookies so public requests are not redirected to login."""
-        self._session_valid = False
-        self.loader.context.username = None
-        for name in ("sessionid", "ds_user_id"):
-            try:
-                self.loader.context._session.cookies.clear(
-                    domain=".instagram.com", path="/", name=name
-                )
-            except (KeyError, ValueError):
-                pass
 
     def _get_cached_profile(self, username: str) -> instaloader.Profile:
         """Return cached instaloader.Profile to avoid redundant profile fetches per scan."""
@@ -607,29 +469,6 @@ class InstaloaderProvider(DataSourceProvider):
             except Exception as e:
                 logger.debug("Polaris query extraction exception: %s", e)
 
-            # Strategy 1b: If session was rejected or expired by Instagram, retry unauthenticated with full pagination
-            has_session = any(
-                c.name == "sessionid" for c in self.loader.context._session.cookies
-            )
-            if not converted and has_session:
-                try:
-                    clean_loader = instaloader.Instaloader(
-                        max_connection_attempts=self.settings.INSTALOADER_MAX_CONNECTION_ATTEMPTS,
-                        request_timeout=self.settings.INSTALOADER_REQUEST_TIMEOUT,
-                        download_pictures=False,
-                        download_videos=False,
-                        download_video_thumbnails=False,
-                        download_geotags=False,
-                        download_comments=False,
-                        save_metadata=False,
-                        compress_json=False,
-                        quiet=True,
-                    )
-                    clean_prof = instaloader.Profile.from_username(clean_loader.context, username)
-                    self._run_polaris_pagination(clean_prof, fetch_cap, converted, seen_shortcodes)
-                except Exception as ex:
-                    logger.debug("Unauthenticated Polaris fallback error: %s", ex)
-
             # Strategy 2: Fallback to standard Instaloader iteration (supports test mocks & legacy structures)
             if not converted:
                 try:
@@ -700,61 +539,6 @@ class InstaloaderProvider(DataSourceProvider):
                 raise
             raise self._translate_error(e, target=username) from e
 
-    def get_comments(self, shortcode: str, limit: int = 8) -> list[CommentData]:
-        """Fetch comments for a given post shortcode, up to limit."""
-        self._pace()
-        try:
-            post = instaloader.Post.from_shortcode(self.loader.context, shortcode)
-            comments: list[CommentData] = []
-            for comment in post.get_comments():
-                # Author hash: never store plain commenter usernames
-                author_username = getattr(comment.owner, "username", "unknown")
-                author_hash = hashlib.sha256(
-                    f"{self.settings.HASH_SALT}:{author_username}".encode()
-                ).hexdigest()[:16]
-
-                posted_at = comment.created_at_utc if hasattr(comment, "created_at_utc") else None
-                if posted_at and posted_at.tzinfo is None:
-                    posted_at = posted_at.replace(tzinfo=UTC)
-
-                comments.append(
-                    CommentData(
-                        external_id=str(comment.id),
-                        text=comment.text or "",
-                        author_hash=author_hash,
-                        likes_count=getattr(comment, "likes_count", None),
-                        posted_at=posted_at,
-                        is_pinned=bool(getattr(comment, "is_pinned", False)),
-                    )
-                )
-                if len(comments) >= limit:
-                    break
-            return comments
-        except Exception as e:
-            raise self._translate_error(e, target=shortcode) from e
-
-    def fetch_comments(self, shortcode: str, limit: int = 8) -> list[CommentData]:
-        """Alias for get_comments."""
-        return self.get_comments(shortcode, limit=limit)
-
-    def get_tagged_posts(self, username: str, limit: int = 10) -> list[PostData]:
-        """Fetch tagged posts for a user, up to limit."""
-        self._pace()
-        try:
-            profile = self._get_cached_profile(username)
-            tagged: list[PostData] = []
-            for post in profile.get_tagged_posts():
-                tagged.append(self._convert_post(post))
-                if len(tagged) >= limit:
-                    break
-            return tagged
-        except Exception as e:
-            raise self._translate_error(e, target=username) from e
-
-    def fetch_tagged(self, username: str, limit: int = 10) -> list[PostData]:
-        """Alias for get_tagged_posts."""
-        return self.get_tagged_posts(username, limit=limit)
-
     def search_hashtags(self, query: str, limit: int = 10) -> list[str]:
         """Search hashtags matching query."""
         self._pace()
@@ -770,63 +554,3 @@ class InstaloaderProvider(DataSourceProvider):
             return results
         except Exception as e:
             raise self._translate_error(e, target=query) from e
-
-    def fetch_followers_sample(self, username: str, limit: int = 10) -> list[str]:
-        """Sample followers list when session cookie is provided."""
-        self._pace()
-        try:
-            profile = self._get_cached_profile(username)
-            followers: list[str] = []
-            for f in profile.get_followers():
-                followers.append(f.username)
-                if len(followers) >= limit:
-                    break
-            return followers
-        except Exception as e:
-            raise self._translate_error(e, target=username) from e
-
-    def fetch_following_sample(self, username: str, limit: int = 10) -> list[str]:
-        """Sample following list when session cookie is provided."""
-        self._pace()
-        try:
-            profile = self._get_cached_profile(username)
-            following: list[str] = []
-            for f in profile.get_followees():
-                following.append(f.username)
-                if len(following) >= limit:
-                    break
-            return following
-        except Exception as e:
-            raise self._translate_error(e, target=username) from e
-
-    def fetch_stories(self, username: str) -> list[dict[str, Any]]:
-        """Fetch active stories when session cookie is provided."""
-        self._pace()
-        try:
-            profile = self._get_cached_profile(username)
-            items: list[dict[str, Any]] = []
-            for story in self.loader.get_stories(userids=[profile.userid]):
-                for item in story.get_items():
-                    items.append({
-                        "id": str(item.mediaid),
-                        "date": item.date_utc.isoformat() if hasattr(item, "date_utc") else None,
-                        "is_video": item.is_video,
-                    })
-            return items
-        except Exception as e:
-            raise self._translate_error(e, target=username) from e
-
-    def fetch_highlights(self, username: str) -> list[dict[str, Any]]:
-        """Fetch story highlights when session cookie is provided."""
-        self._pace()
-        try:
-            profile = self._get_cached_profile(username)
-            items: list[dict[str, Any]] = []
-            for h in self.loader.get_highlights(profile.userid):
-                items.append({
-                    "title": h.title,
-                    "item_count": h.itemcount,
-                })
-            return items
-        except Exception as e:
-            raise self._translate_error(e, target=username) from e

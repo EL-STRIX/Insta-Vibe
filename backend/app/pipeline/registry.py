@@ -19,7 +19,7 @@ class ModuleDefinition:
     description: str
 
 
-# All 18 active modules (unsupported modules removed)
+# All 12 public & derived modules (zero-login, 100% extractable from public profiles)
 MODULE_REGISTRY: list[ModuleDefinition] = [
     ModuleDefinition(
         key="profile",
@@ -30,24 +30,8 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
         description="Username, name, bio, avatar, counts, privacy, verified status",
     ),
     ModuleDefinition(
-        key="followers",
-        number=2,
-        module_class=ModuleClass.CONDITIONAL,
-        phase="Later",
-        vibe_section="numbers",
-        description="Needs login; never promise full lists",
-    ),
-    ModuleDefinition(
-        key="following",
-        number=3,
-        module_class=ModuleClass.CONDITIONAL,
-        phase="Later",
-        vibe_section="numbers",
-        description="Needs login; not collected in MVP",
-    ),
-    ModuleDefinition(
         key="posts",
-        number=4,
+        number=2,
         module_class=ModuleClass.DIRECT,
         phase="MVP",
         vibe_section="content",
@@ -55,63 +39,31 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="reels",
-        number=5,
+        number=3,
         module_class=ModuleClass.DIRECT,
         phase="MVP",
         vibe_section="content",
         description="Stored once with posts as post_type='reel'",
     ),
     ModuleDefinition(
-        key="comments",
-        number=6,
-        module_class=ModuleClass.LIMITED,
-        phase="MVP",
-        vibe_section="audience",
-        description="Few posts, few comments; replies only when exposed",
-    ),
-    ModuleDefinition(
         key="likes",
-        number=7,
+        number=4,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="engagement",
         description="Counts only; hidden counts treated as null; no liker identities",
     ),
     ModuleDefinition(
-        key="stories",
-        number=8,
-        module_class=ModuleClass.CONDITIONAL,
-        phase="Later",
-        vibe_section="content",
-        description="Needs login; expired stories unrecoverable",
-    ),
-    ModuleDefinition(
-        key="highlights",
-        number=9,
-        module_class=ModuleClass.CONDITIONAL,
-        phase="Later",
-        vibe_section="content",
-        description="Needs login; max 10 highlights when enabled",
-    ),
-    ModuleDefinition(
-        key="tagged-posts",
-        number=10,
-        module_class=ModuleClass.LIMITED,
-        phase="MVP",
-        vibe_section="network",
-        description="Attempted, never required; public only",
-    ),
-    ModuleDefinition(
         key="mentions",
-        number=11,
+        number=5,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="network",
-        description="Derived from captions, bio, and comments",
+        description="Derived from captions and bio",
     ),
     ModuleDefinition(
         key="locations",
-        number=12,
+        number=6,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="places",
@@ -119,7 +71,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="hashtags",
-        number=13,
+        number=7,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="text",
@@ -127,15 +79,15 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="audio",
-        number=14,
-        module_class=ModuleClass.LIMITED,
-        phase="Later",
+        number=8,
+        module_class=ModuleClass.DERIVED,
+        phase="MVP",
         vibe_section="audio",
-        description="Reel audio metadata; attribution not guaranteed",
+        description="Reel and video audio metadata derived from collected posts",
     ),
     ModuleDefinition(
         key="collaboration",
-        number=15,
+        number=9,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="commercial",
@@ -143,7 +95,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="external-links",
-        number=16,
+        number=10,
         module_class=ModuleClass.DIRECT,
         phase="MVP",
         vibe_section="identity",
@@ -151,7 +103,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="analytics",
-        number=17,
+        number=11,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="metrics",
@@ -159,7 +111,7 @@ MODULE_REGISTRY: list[ModuleDefinition] = [
     ),
     ModuleDefinition(
         key="history",
-        number=18,
+        number=12,
         module_class=ModuleClass.DERIVED,
         phase="MVP",
         vibe_section="history",
@@ -171,15 +123,9 @@ REGISTRY_BY_KEY: dict[str, ModuleDefinition] = {m.key: m for m in MODULE_REGISTR
 
 MODULE_NAMES: dict[str, str] = {
     "profile": "Profile Identity",
-    "followers": "Follower Network",
-    "following": "Following Network",
     "posts": "Posts & Grid Media",
     "reels": "Reels & Video Media",
-    "comments": "Audience Comments",
     "likes": "Post Likes & Reach",
-    "stories": "Active Stories",
-    "highlights": "Story Highlights",
-    "tagged-posts": "Tagged Posts",
     "mentions": "Account Mentions",
     "locations": "Geo Locations",
     "hashtags": "Hashtags & Trends",

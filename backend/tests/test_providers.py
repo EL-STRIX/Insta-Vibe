@@ -38,7 +38,7 @@ def test_instaloader_provider_contract_mocked():
 
     # Capabilities
     caps = provider.capabilities()
-    assert len(caps) == 18
+    assert len(caps) == 12
 
     # Mock profile
     mock_prof = MagicMock()
@@ -78,7 +78,6 @@ def test_instaloader_provider_contract_mocked():
         mock_posts.append(p)
 
     mock_prof.get_posts.side_effect = lambda: iter(mock_posts)
-    mock_prof.get_tagged_posts.side_effect = lambda: iter(mock_posts[:5])
 
     with patch("instaloader.Profile.from_username", return_value=mock_prof):
         # 1. Get profile
@@ -97,10 +96,6 @@ def test_instaloader_provider_contract_mocked():
         # 3. Iter posts
         iterated = list(provider.iter_posts("mock_creator", limit=5))
         assert len(iterated) == 5
-
-        # 4. Tagged posts
-        tagged = provider.get_tagged_posts("mock_creator", limit=3)
-        assert len(tagged) <= 3
 
 
 # =========================================================================

@@ -114,9 +114,9 @@ def test_collection_pipeline_fixed_order_and_module_progress(db_session: Session
     assert job.stage == "finalize"
     assert vibe.status == JobStatus.COMPLETED.value
 
-    # Verify module status progress across the 18 modules
+    # Verify module status progress across the 12 modules
     modules = col_repo.get_module_results(collection.id)
-    assert len(modules) == 18
+    assert len(modules) == 12
     by_key = {m.module_key: m for m in modules}
 
     assert by_key["profile"].status == ModuleStatus.COMPLETED.value
@@ -126,22 +126,11 @@ def test_collection_pipeline_fixed_order_and_module_progress(db_session: Session
     assert by_key["posts"].sampling["collected"] == 24
 
     assert by_key["reels"].status == ModuleStatus.COMPLETED.value
-    assert by_key["comments"].status == ModuleStatus.COMPLETED.value
-    assert by_key["tagged-posts"].status == ModuleStatus.COMPLETED.value
+    assert by_key["audio"].status == ModuleStatus.COMPLETED.value
 
     # Verify rows saved in content tables
     saved_posts = db_session.scalars(select(Post).where(Post.collection_id == collection.id)).all()
     assert len(saved_posts) == 24
-
-    saved_comments = db_session.scalars(
-        select(Comment).where(Comment.collection_id == collection.id)
-    ).all()
-    assert len(saved_comments) >= 1
-
-    saved_tagged = db_session.scalars(
-        select(TaggedPost).where(TaggedPost.collection_id == collection.id)
-    ).all()
-    assert len(saved_tagged) >= 1
 
 
 # =========================================================================
@@ -276,7 +265,7 @@ def test_circuit_breaker_on_rate_limit(db_session: Session):
     modules = col_repo.get_module_results(collection.id)
     by_key = {m.module_key: m for m in modules}
     assert by_key["posts"].status == ModuleStatus.RESTRICTED.value
-    assert by_key["comments"].status == ModuleStatus.RESTRICTED.value
+    assert by_key["reels"].status == ModuleStatus.RESTRICTED.value
 
     # Cleanup cooldown
     CircuitBreaker.clear_cooldown(db_session)

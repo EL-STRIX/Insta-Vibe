@@ -558,11 +558,11 @@ def test_modules_and_under_the_hood(api_client: TestClient, db_session: Session)
     db_session.add_all([mr, post, stat, vibe])
     db_session.commit()
 
-    # 1. GET /modules (all 18 modules)
+    # 1. GET /modules (all 12 modules)
     res_mods = api_client.get(f"/api/v1/vibes/{vibe.public_id}/modules", headers=headers)
     assert res_mods.status_code == 200
     mods = res_mods.json()["data"]
-    assert len(mods) == 18
+    assert len(mods) == 12
 
     # 2. GET /modules/posts
     res_p = api_client.get(f"/api/v1/vibes/{vibe.public_id}/modules/posts", headers=headers)

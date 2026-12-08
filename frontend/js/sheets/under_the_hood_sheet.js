@@ -15,7 +15,7 @@ export function createUnderTheHoodSheet(vibeId, vibeData) {
 
         <!-- Filter chips -->
         <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;">
-          <button class="hood-filter-btn active" data-filter="all">All (18)</button>
+          <button class="hood-filter-btn active" data-filter="all">All (12)</button>
           <button class="hood-filter-btn" data-filter="completed">Completed</button>
           <button class="hood-filter-btn" data-filter="restricted">Locked</button>
         </div>
