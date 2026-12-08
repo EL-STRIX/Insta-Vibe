@@ -1117,14 +1117,15 @@
 }
 @media (min-width: 820px) {
   .dossier-grid {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   }
   .dossier-grid.dossier-grid-flipped {
-    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 }
 
 .dossier-card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1331,11 +1332,12 @@
 }
 @media (min-width: 768px) {
   .dossier-quests-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 .dossier-quest-item {
+  min-width: 0;
   padding: 16px;
   background: var(--surface-2);
   border: 1px solid var(--line);
@@ -1343,6 +1345,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: border-color var(--duration-state);
 }
 .dossier-quest-item:hover {

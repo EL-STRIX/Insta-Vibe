@@ -295,7 +295,9 @@ export function renderVibe(container, router, vibeId) {
     const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
     const fixHandle = (s, fixLeadHandle = false) => {
       if (!s) return s;
-      let out = String(s).replace(/@user\b/gi, `@${username}`);
+      let out = String(s)
+        .replace(/@user\b/gi, `@${username}`)
+        .replace(/(#[A-Za-z0-9_]{12})[A-Za-z0-9_]{10,}/g, '$1...');
       if (fixLeadHandle) {
         out = out.replace(/^@[A-Za-z0-9_.]+/, `@${username}`);
       }
@@ -528,7 +530,7 @@ export function renderVibe(container, router, vibeId) {
                         (r, idx) => `
                     <div class="dossier-roast-item">
                       <span class="dossier-roast-idx">0${idx + 1}</span>
-                      <span>${escapeHtml(typeof r === 'string' ? r : r?.text || '')}</span>
+                      <span>${escapeHtml(fixHandle(typeof r === 'string' ? r : r?.text || ''))}</span>
                     </div>
                   `
                       )
@@ -603,7 +605,7 @@ export function renderVibe(container, router, vibeId) {
                     <span class="dossier-dot dossier-dot-green"></span>
                     <span>Green flag</span>
                   </div>
-                  <div style="color:var(--ink);">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
+                  <div style="color:var(--ink);">${escapeHtml(fixHandle(typeof f === 'string' ? f : f?.text || ''))}</div>
                 </div>
               `
                 )
@@ -617,7 +619,7 @@ export function renderVibe(container, router, vibeId) {
                     <span class="dossier-dot dossier-dot-red"></span>
                     <span>Red flag</span>
                   </div>
-                  <div style="color:var(--ink);">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
+                  <div style="color:var(--ink);">${escapeHtml(fixHandle(typeof f === 'string' ? f : f?.text || ''))}</div>
                 </div>
               `
                 )
@@ -646,8 +648,8 @@ export function renderVibe(container, router, vibeId) {
                     <span class="mono" style="font-size:11px; color:var(--muted);">0${idx + 1}</span>
                     <span class="mono" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">+${q.xp ?? 50} XP</span>
                   </div>
-                  <div style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(q.title || '')}</div>
-                  <div style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(q.why || '')}</div>
+                  <div style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(fixHandle(q.title || ''))}</div>
+                  <div style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(fixHandle(q.why || ''))}</div>
                 </div>
               `
                 )

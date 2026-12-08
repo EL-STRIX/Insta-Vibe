@@ -100,19 +100,30 @@ def execute_ladder(
             cand["topics_covered"] = list(avail_topics)
 
             real_handle = str(dossier.get("profile", {}).get("username") or "").lstrip("@")
-            if real_handle:
-                import re
+            import re
 
-                for key_field in ("tldr", "full_summary"):
-                    val = cand.get(key_field)
-                    if isinstance(val, str) and val:
-                        val = re.sub(r"@user\b", f"@{real_handle}", val, flags=re.IGNORECASE)
-                        val = re.sub(
-                            r"^@[A-Za-z0-9_.]+",
-                            f"@{real_handle}",
-                            val,
-                        )
-                        cand[key_field] = val
+            def _clean_text(text: Any, fix_lead: bool = False) -> Any:
+                if not isinstance(text, str) or not text:
+                    return text
+                out = re.sub(r"(#[A-Za-z0-9_]{12})[A-Za-z0-9_]{10,}", r"\1...", text)
+                if real_handle:
+                    out = re.sub(r"@user\b", f"@{real_handle}", out, flags=re.IGNORECASE)
+                    if fix_lead:
+                        out = re.sub(r"^@[A-Za-z0-9_.]+", f"@{real_handle}", out)
+                return out
+
+            for key_field in ("tldr", "full_summary"):
+                cand[key_field] = _clean_text(cand.get(key_field), fix_lead=True)
+            for list_field in ("roast_lines", "green_flags", "red_flags"):
+                for item in cand.get(list_field) or []:
+                    if isinstance(item, dict) and "text" in item:
+                        item["text"] = _clean_text(item["text"])
+            for q in cand.get("quests") or []:
+                if isinstance(q, dict):
+                    if "title" in q:
+                        q["title"] = _clean_text(q["title"])
+                    if "why" in q:
+                        q["why"] = _clean_text(q["why"])
 
             if not cand.get("meta") or not isinstance(cand.get("meta"), dict):
                 cand["meta"] = {
