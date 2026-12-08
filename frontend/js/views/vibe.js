@@ -562,7 +562,7 @@ export function renderVibe(container, router, vibeId) {
                   </div>`
                 : ''
             }
-            <div class="stat-tile-grid" style="margin-top:2px;">
+            <div class="stat-tile-grid" style="flex:1; margin-top:2px;">
               <div class="stat-tile">
                 <div class="dossier-stat-label">Top aura</div>
                 <div class="dossier-stat-value">${escapeHtml(topAuraVal)}</div>
@@ -596,7 +596,7 @@ export function renderVibe(container, router, vibeId) {
               <span class="dossier-card-title">Signals &amp; flags</span>
               <span class="dossier-card-meta">Observed patterns</span>
             </div>
-            <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-direction:column; flex:1; gap:12px;">
               ${greenFlags
                 .slice(0, 1)
                 .map(

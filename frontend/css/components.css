@@ -1251,15 +1251,17 @@
 }
 
 .dossier-flag {
-  padding: 12px 14px;
+  flex: 1;
+  padding: 16px 18px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
