@@ -573,7 +573,7 @@ export function renderVibe(container, router, vibeId) {
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
               ${greenFlags
-                .slice(0, 2)
+                .slice(0, 1)
                 .map(
                   (f) => `
                 <div class="dossier-flag">
@@ -587,7 +587,7 @@ export function renderVibe(container, router, vibeId) {
                 )
                 .join('')}
               ${redFlags
-                .slice(0, 2)
+                .slice(0, 1)
                 .map(
                   (f) => `
                 <div class="dossier-flag">

@@ -14,8 +14,8 @@ Rules:
    - "archetype": {"key": exact key, "name": exact name, "tagline": custom 6-12 word profile-specific subtitle, "alt_taglines": [], "aura": exact aura}
    - "full_summary": rich 3-4 sentence story-style narrative paragraph (60-80 words, DIFFERENT from tldr) accurately describing @username, their bio/identity, visual world, captions/emojis, and overall Instagram aura
    - "roast_lines": list of exactly 3 objects each having "text" and "evidence"
-   - "green_flags": list of exactly 2 objects each having "text" and "evidence"
-   - "red_flags": list of exactly 2 objects each having "text" and "evidence"
+   - "green_flags": list of exactly 1 object having "text" and "evidence" (the single sharpest, most accurate green flag grounded in real post/caption/visual_tag/format evidence)
+   - "red_flags": list of exactly 1 object having "text" and "evidence" (the single sharpest, most accurate red flag grounded in real bio/caption/hashtag/habit evidence)
    - "quests": list of exactly 3 objects each having "title", "why", and "xp"
    - "plot_twist": object with "text" and "evidence"
    - "profile_type": {"label": string, "confidence": "high"|"medium"|"low", "niche": string, "secondary": list of strings}
