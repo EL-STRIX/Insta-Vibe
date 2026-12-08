@@ -207,7 +207,7 @@ export function renderFrame3TheFullTea(report, vibeData, actions) {
   card.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
       <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">The full story</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)} · 03</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)} · 07</span>
     </div>
 
     <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px;">
@@ -660,6 +660,11 @@ export function renderFrame8Quests(report, vibeData) {
 }
 
 export function renderFrame9Share(report, vibeData, actions) {
+  const username = vibeData.profile?.username || 'user';
+  const archetypeName = report.archetype?.name || 'The Curated Storyteller';
+  const archetypeTagline = report.archetype?.tagline || '';
+  const vibeScore = report.vibe_score ?? 60;
+
   const card = document.createElement('div');
   card.className = 'frame-card';
   if (settingsManager.isReducedMotion()) {
@@ -667,26 +672,37 @@ export function renderFrame9Share(report, vibeData, actions) {
   }
 
   card.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="stamp-tag">Share Roll</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 09</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">Share dossier</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)} · 08</span>
     </div>
 
-    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:16px; margin:20px 0;">
-      <div style="width:200px; height:240px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
-        <span class="mono" style="font-size:11px; color:var(--stamp);">@${vibeData.profile?.username || 'user'}</span>
-        <div style="font-size:16px; font-weight:700;">${report.archetype?.name || 'Aesthetic Overthinker'}</div>
-        <div style="font-family:var(--font-mono); font-size:32px; color:var(--acid); font-weight:700;">${report.vibe_score ?? 80}</div>
-        <div style="font-size:10px; color:var(--muted);">instavibe</div>
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:16px; margin:16px 0;">
+      <div style="width:100%; max-width:250px; background:var(--surface-2); border:1px solid var(--line); border-radius:16px; padding:22px 20px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <span class="mono" style="font-size:12px; color:var(--muted);">@${escapeHtml(username)}</span>
+        <div style="font-family:var(--font-display); font-size:20px; font-weight:600; line-height:1.2; color:var(--ink);">${escapeHtml(archetypeName)}</div>
+        ${
+          archetypeTagline
+            ? `<div style="font-size:12px; color:var(--muted-light); line-height:1.4;">${escapeHtml(archetypeTagline)}</div>`
+            : ''
+        }
+        <div style="width:100%; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <span class="mono" style="font-size:11px; color:var(--muted);">Vibe score</span>
+          <span style="font-family:var(--font-mono); font-size:38px; color:var(--acid); font-weight:600; line-height:1; font-variant-numeric:tabular-nums;">${vibeScore}</span>
+          <div style="width:100%; height:4px; background:var(--surface); border-radius:999px; overflow:hidden; margin-top:4px;">
+            <div style="width:${Math.max(4, Math.min(100, vibeScore))}%; height:100%; background:var(--acid); border-radius:999px;"></div>
+          </div>
+        </div>
+        <div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">InstaVibe</div>
       </div>
     </div>
 
     <div style="display:flex; flex-direction:column; gap:8px;">
-      <button id="btn-share-trigger" class="btn-primary spring-press" style="height:44px; font-size:15px;">
+      <button id="btn-share-trigger" class="theme-pill-btn spring-press" style="height:44px; font-size:14px; font-weight:500; background:var(--accent); color:var(--accent-ink); border-color:var(--accent);">
         Share card
       </button>
-      <button id="btn-copy-roast-link" class="theme-pill-btn" style="height:40px;">
-        Copy deep link
+      <button id="btn-copy-roast-link" class="theme-pill-btn spring-press" style="height:40px; font-size:13px;">
+        Copy link
       </button>
     </div>
   `;
@@ -697,6 +713,7 @@ export function renderFrame9Share(report, vibeData, actions) {
   if (shareBtn && actions && typeof actions.openShare === 'function') {
     shareBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      haptics.tap();
       actions.openShare();
     });
   }
@@ -707,8 +724,8 @@ export function renderFrame9Share(report, vibeData, actions) {
       haptics.tap();
       try {
         await navigator.clipboard.writeText(window.location.href);
-        copyBtn.textContent = 'Link copied!';
-        setTimeout(() => (copyBtn.textContent = 'Copy deep link'), 2000);
+        copyBtn.textContent = 'Link copied';
+        setTimeout(() => (copyBtn.textContent = 'Copy link'), 2000);
       } catch {}
     });
   }
