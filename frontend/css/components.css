@@ -861,8 +861,10 @@
 .story-progress-group {
   display: flex;
   gap: 4px;
-  padding: 12px 20px 4px;
+  padding: 0;
   width: 100%;
+  max-width: 460px;
+  margin: 0 auto 12px;
 }
 
 .story-progress-seg {
@@ -906,7 +908,8 @@
 .story-counter {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--stamp);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Story interactive touch zones */
@@ -939,17 +942,16 @@
 
 .frame-card {
   width: 100%;
-  max-width: 440px;
-  min-height: 520px;
+  max-width: 460px;
+  min-height: 540px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-print);
-  padding: 24px 22px;
+  border-radius: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
 /* Desktop Arrow Buttons for Story navigation */
@@ -1380,10 +1382,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px 20px;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   width: 100%;
+  max-width: 460px;
+  margin: 12px auto 24px;
   z-index: 20;
 }
 

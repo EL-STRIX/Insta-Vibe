@@ -64,7 +64,7 @@ export function renderFrame1Aura(report, vibeData, actions) {
     </div>
 
     <!-- Center Avatar, Identity & Vibe Score -->
-    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin:14px 0; gap:12px;">
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin:12px 0; gap:12px;">
       <div style="width:88px; height:88px; border-radius:50%; padding:2px; border:1px solid var(--line); background:var(--surface-2); display:flex; align-items:center; justify-content:center;">
         ${avatarHtml}
       </div>
@@ -103,7 +103,7 @@ export function renderFrame1Aura(report, vibeData, actions) {
     </div>
 
     <!-- Vibe Check Summary -->
-    <div style="padding-top:14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:4px;">
+    <div style="padding-top:12px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:4px;">
       <span class="dossier-section-label">Vibe check</span>
       <p style="margin:0; font-size:14px; line-height:1.55; color:var(--ink);">
         ${escapeHtml(tldrText)}
@@ -167,7 +167,7 @@ export function renderFrame2Roast(report, vibeData) {
       }
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
       <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
       <span class="mono" style="font-size:11px; color:var(--muted);">3 roast lines</span>
     </div>
@@ -219,7 +219,7 @@ export function renderFrame3TheFullTea(report, vibeData, actions) {
              </div>`
           : ''
       }
-      <p style="margin:0; font-size:14.5px; color:var(--ink); line-height:1.7; overflow-wrap:anywhere; word-break:break-word;">
+      <p style="margin:0; font-size:15px; color:var(--ink); line-height:1.7; overflow-wrap:anywhere; word-break:break-word;">
         ${escapeHtml(bodyText)}
       </p>
       ${
@@ -236,7 +236,7 @@ export function renderFrame3TheFullTea(report, vibeData, actions) {
       }
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
       <span class="mono" style="font-size:11px; color:var(--muted);">Profile narrative</span>
       <button id="btn-open-full-summary" class="theme-pill-btn spring-press" style="padding:4px 12px; font-size:12px; color:var(--acid);">
         Deep dive →
@@ -389,6 +389,11 @@ export function renderFrame4ContactSheet(report, vibeData) {
         )
         .join('')}
     </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(vibeData.profile?.username || 'user')}</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">6 feed signals</span>
+    </div>
   `;
 
   return card;
@@ -502,6 +507,11 @@ export function renderFrame5Dial(report, vibeData) {
           .join('')}
       </div>
     </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(vibeData.profile?.username || 'user')}</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">Normalized 0–100</span>
+    </div>
   `;
 
   return card;
@@ -554,7 +564,7 @@ export function renderFrame6Flags(report, vibeData) {
       ${greenFlags.length === 0 && redFlags.length === 0 ? '<div style="color:var(--muted); font-size:13px;">No flag anomalies noted.</div>' : ''}
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
       <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
       <span class="mono" style="font-size:11px; color:var(--muted);">1 green · 1 red</span>
     </div>
@@ -650,7 +660,7 @@ export function renderFrame8Quests(report, vibeData) {
         .join('')}
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
       <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
       <span class="mono" style="font-size:11px; color:var(--muted);">Action plan</span>
     </div>
