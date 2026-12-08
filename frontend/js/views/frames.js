@@ -508,12 +508,9 @@ export function renderFrame5Dial(report, vibeData) {
 }
 
 export function renderFrame6Flags(report, vibeData) {
-  const redFlags = report.red_flags || [];
-  const greenFlags = report.green_flags || [];
-  const allFlags = [
-    ...greenFlags.map((f) => ({ ...f, type: 'green' })),
-    ...redFlags.map((f) => ({ ...f, type: 'red' })),
-  ];
+  const username = vibeData.profile?.username || 'user';
+  const greenFlags = (report.green_flags || []).slice(0, 1);
+  const redFlags = (report.red_flags || []).slice(0, 1);
 
   const card = document.createElement('div');
   card.className = 'frame-card';
@@ -522,57 +519,46 @@ export function renderFrame6Flags(report, vibeData) {
   }
 
   card.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="stamp-tag">Signals</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 06</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">Signals &amp; flags</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">Observed patterns · 05</span>
     </div>
 
-    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:12px; margin:14px 0;">
-      ${allFlags
+    <div style="display:flex; flex-direction:column; flex:1; gap:12px;">
+      ${greenFlags
         .map(
           (f) => `
-        <div style="padding:14px; background:var(--surface-2); border-left:3px solid ${f.type === 'green' ? 'var(--acid)' : 'var(--safelight)'}; border-radius:var(--radius-sm); font-size:14px; line-height:1.4;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-family:var(--font-mono); font-size:11px; color:${f.type === 'green' ? 'var(--acid)' : 'var(--safelight)'}; text-transform:uppercase;">
-              ${f.type === 'green' ? 'Green Flag' : 'Red Flag'}
-            </span>
-            <div style="display:flex; gap:6px;">
-              <button class="theme-pill-btn spring-press flag-keep-btn" style="font-size:10px; padding:2px 8px;" aria-label="Keep this signal">Keep</button>
-              <button class="theme-pill-btn spring-press flag-toss-btn" style="font-size:10px; padding:2px 8px; color:var(--muted);" aria-label="Toss this signal">Toss</button>
-            </div>
+        <div class="dossier-flag">
+          <div class="dossier-flag-head">
+            <span class="dossier-dot dossier-dot-green"></span>
+            <span>Green flag</span>
           </div>
-          <div>${escapeHtml(f.text)}</div>
+          <div style="color:var(--ink);">${escapeHtml(cleanSlideCopy(typeof f === 'string' ? f : f?.text || '', username))}</div>
         </div>
       `
         )
         .join('')}
+      ${redFlags
+        .map(
+          (f) => `
+        <div class="dossier-flag">
+          <div class="dossier-flag-head">
+            <span class="dossier-dot dossier-dot-red"></span>
+            <span>Red flag</span>
+          </div>
+          <div style="color:var(--ink);">${escapeHtml(cleanSlideCopy(typeof f === 'string' ? f : f?.text || '', username))}</div>
+        </div>
+      `
+        )
+        .join('')}
+      ${greenFlags.length === 0 && redFlags.length === 0 ? '<div style="color:var(--muted); font-size:13px;">No flag anomalies noted.</div>' : ''}
     </div>
 
-    <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted); text-align:center;">
-      Observations derived from posting patterns
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">1 green · 1 red</span>
     </div>
   `;
-
-  card.querySelectorAll('.flag-keep-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      haptics.tap();
-      btn.style.color = 'var(--acid)';
-      btn.textContent = 'Kept';
-    });
-  });
-
-  card.querySelectorAll('.flag-toss-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      haptics.tap();
-      const parent = btn.closest('div[style*="border-left"]');
-      if (parent) {
-        parent.style.opacity = '0.35';
-        btn.textContent = 'Tossed';
-      }
-    });
-  });
 
   return card;
 }
