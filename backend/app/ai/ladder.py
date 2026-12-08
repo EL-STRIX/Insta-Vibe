@@ -91,6 +91,12 @@ def execute_ladder(
                     "niche": (analysis_for_validation or {}).get("niche", {}).get("primary", "general"),
                     "confidence": "high",
                 }
+            elif not cand["profile_type"].get("niche"):
+                cand["profile_type"]["niche"] = (
+                    cand["profile_type"].pop("nische", None)
+                    or (analysis_for_validation or {}).get("niche", {}).get("primary")
+                    or "general"
+                )
 
             if not cand.get("full_summary"):
                 cand["full_summary"] = cand.get("tldr") or "Grid vibe analyzed."
