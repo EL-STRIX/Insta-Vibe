@@ -231,9 +231,9 @@ export function renderVibe(container, router, vibeId) {
       framesList.push({ name: 'Roast', render: () => renderFrame2Roast(report, vibeData) });
     }
 
-    if (report.profile_story && report.profile_story.length > 0) {
+    if (report.full_summary || (report.profile_story && report.profile_story.length > 0)) {
       framesList.push({
-        name: 'The Full Tea',
+        name: 'The Full Story',
         render: () =>
           renderFrame3TheFullTea(report, vibeData, {
             openFullSummary: () => {

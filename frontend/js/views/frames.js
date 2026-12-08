@@ -192,75 +192,79 @@ export function renderFrame2Roast(report, vibeData) {
 }
 
 export function renderFrame3TheFullTea(report, vibeData, actions) {
+  const username = vibeData.profile?.username || 'user';
   const story = report.profile_story || [];
-  let topicIdx = 0;
+  const fullStory = cleanSlideCopy(report.full_summary || '', username, true);
+  const nicheLabel = report?.profile_type?.niche || report?.profile_type?.nische || '';
+  const fixChip = (c) =>
+    String(c)
+      .trim()
+      .replace(/\bfashio\b/gi, 'fashion')
+      .replace(/\bcinemtic\b/gi, 'cinematic');
+  const rawChips = [
+    ...(Array.isArray(report?.profile_type?.secondary) ? report.profile_type.secondary : []),
+    ...story.flatMap((s) => s.chips || []),
+  ];
+  const chips = [...new Set(rawChips.map(fixChip).filter(Boolean))].slice(0, 4);
 
   const card = document.createElement('div');
   card.className = 'frame-card';
 
-  function updateTopicUI() {
-    const item = story[topicIdx] || { headline: 'The Grid', text: 'No story data.', chips: [] };
-    card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="stamp-tag">${escapeHtml(item.topic || 'Analysis')}</span>
-        <span class="mono" style="font-size:11px; color:var(--muted);">${topicIdx + 1} / ${story.length || 1}</span>
-      </div>
+  const bodyText =
+    fullStory ||
+    (story[0] ? cleanSlideCopy(story[0].text || '', username, true) : 'No story summary available.');
 
-      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; margin:16px 0; gap:12px;">
-        <h3 style="font-size: clamp(20px, 5vw, 24px); line-height:1.2;">${escapeHtml(item.headline)}</h3>
-        <p style="font-size:15px; color:var(--ink); line-height:1.5;">${escapeHtml(item.text)}</p>
+  card.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">The full story</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)} · 03</span>
+    </div>
 
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-          ${(item.chips || []).map((c) => `<span class="stamp-tag">${escapeHtml(c)}</span>`).join('')}
-        </div>
-      </div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px;">
+      ${
+        nicheLabel
+          ? `<div class="dossier-type-pill" style="width:fit-content;">
+               <span class="dossier-dot dossier-dot-green"></span>
+               ${escapeHtml(nicheLabel)}
+             </div>`
+          : ''
+      }
+      <p style="margin:0; font-size:14.5px; color:var(--ink); line-height:1.7; overflow-wrap:anywhere; word-break:break-word;">
+        ${escapeHtml(bodyText)}
+      </p>
+      ${
+        chips.length > 0
+          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+               ${chips
+                 .map(
+                   (c) =>
+                     `<span style="font-size:11.5px; padding:4px 10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line); color:var(--muted-light);">${escapeHtml(c)}</span>`
+                 )
+                 .join('')}
+             </div>`
+          : ''
+      }
+    </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div style="display:flex; gap:8px;">
-          <button id="btn-prev-tea" class="theme-pill-btn" style="padding:4px 8px;">←</button>
-          <button id="btn-next-tea" class="theme-pill-btn" style="padding:4px 8px;">→</button>
-        </div>
-        <button id="btn-open-full-summary" style="font-family:var(--font-mono); font-size:12px; color:var(--acid);">
-          Full summary →
-        </button>
-      </div>
-    `;
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+      <span class="mono" style="font-size:11px; color:var(--muted);">Profile narrative</span>
+      <button id="btn-open-full-summary" class="theme-pill-btn spring-press" style="padding:4px 12px; font-size:12px; color:var(--acid);">
+        Deep dive →
+      </button>
+    </div>
+  `;
 
-    const prevBtn = card.querySelector('#btn-prev-tea');
-    const nextBtn = card.querySelector('#btn-next-tea');
-    const fullBtn = card.querySelector('#btn-open-full-summary');
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (topicIdx > 0) {
-          topicIdx--;
-          updateTopicUI();
-        }
-      });
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (topicIdx < story.length - 1) {
-          topicIdx++;
-          updateTopicUI();
-        }
-      });
-    }
-
-    if (fullBtn) {
-      fullBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (actions && typeof actions.openFullSummary === 'function') {
-          actions.openFullSummary();
-        }
-      });
-    }
+  const fullBtn = card.querySelector('#btn-open-full-summary');
+  if (fullBtn) {
+    fullBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      haptics.tap();
+      if (actions && typeof actions.openFullSummary === 'function') {
+        actions.openFullSummary();
+      }
+    });
   }
 
-  updateTopicUI();
   return card;
 }
 
