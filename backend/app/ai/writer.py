@@ -105,7 +105,15 @@ def run_writer_pass(
     }
     handle = profile_ctx["username"] or "creator"
     posts_sample = dossier.get("posts", [])[:10]
-    top_hashtags = dossier.get("top_hashtags", [])[:8]
+    raw_tags = dossier.get("top_hashtags", [])[:8]
+    top_hashtags = [
+        (
+            f"#{t.lstrip('#')}"
+            if isinstance(t, str)
+            else ({**t, "tag": f"#{str(t.get('tag', '')).lstrip('#')}"} if isinstance(t, dict) and "tag" in t else t)
+        )
+        for t in raw_tags
+    ]
     top_emojis = dossier.get("top_emojis", [])[:8]
     locations = dossier.get("locations", [])[:5]
     comments_sample = dossier.get("comments_sample", [])[:5]

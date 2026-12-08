@@ -299,7 +299,12 @@ export function renderVibe(container, router, vibeId) {
         .replace(/@user\b/gi, `@${username}`)
         .replace(/(#[A-Za-z0-9_]{12})[A-Za-z0-9_]{10,}/g, '$1...');
       if (fixLeadHandle) {
-        out = out.replace(/^@[A-Za-z0-9_.]+/, `@${username}`);
+        out = out
+          .replace(/^@[A-Za-z0-9_.]+/, `@${username}`)
+          .replace(
+            /^[A-Za-z0-9_.]+(?=\s+(?:curates|operates|runs|brings|keeps|posts|drops|blends|is|has|creates|shares)\b)/,
+            `@${username}`
+          );
       }
       return out;
     };

@@ -110,6 +110,11 @@ def execute_ladder(
                     out = re.sub(r"@user\b", f"@{real_handle}", out, flags=re.IGNORECASE)
                     if fix_lead:
                         out = re.sub(r"^@[A-Za-z0-9_.]+", f"@{real_handle}", out)
+                        out = re.sub(
+                            r"^[A-Za-z0-9_.]+(?=\s+(?:curates|operates|runs|brings|keeps|posts|drops|blends|is|has|creates|shares)\b)",
+                            f"@{real_handle}",
+                            out,
+                        )
                 return out
 
             for key_field in ("tldr", "full_summary"):
