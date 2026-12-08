@@ -129,31 +129,40 @@ export function renderFrame1Aura(report, vibeData, actions) {
 
 export function renderFrame2Roast(report, vibeData) {
   const roasts = report.roast_lines || [];
+  const username = vibeData.profile?.username || 'user';
+  const activeTone = (vibeData?.tone_applied || 'medium').toLowerCase();
+  const toneLabel =
+    activeTone === 'wholesome' ? 'Soft tone' : activeTone === 'unhinged' ? 'Unhinged tone' : 'Medium tone';
+
   const card = document.createElement('div');
   card.className = 'frame-card';
 
   card.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <span class="stamp-tag safelight">Roast</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 02</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">The roast</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">${toneLabel} · 02</span>
     </div>
 
-    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:12px;">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:10px;">
       ${roasts
+        .slice(0, 3)
         .map(
           (r, idx) => `
-        <div class="scratch-container" data-idx="${idx}">
-          <div class="scratch-text">${escapeHtml(r.text)}</div>
-          <div class="scratch-overlay">TAP OR SCRATCH TO REVEAL</div>
+        <div class="scratch-container" data-idx="${idx}" style="flex:1; display:flex; align-items:center;">
+          <div class="scratch-text" style="display:grid; grid-template-columns:24px 1fr; gap:10px; align-items:start; width:100%; overflow-wrap:anywhere; word-break:break-word;">
+            <span class="mono" style="font-size:11px; color:var(--muted); padding-top:2px;">0${idx + 1}</span>
+            <span style="font-size:14px; line-height:1.5; color:var(--ink);">${escapeHtml(cleanSlideCopy(typeof r === 'string' ? r : r?.text || '', username))}</span>
+          </div>
+          <div class="scratch-overlay" style="font-size:12px; letter-spacing:0.01em; text-transform:none;">Tap to reveal · 0${idx + 1}</div>
         </div>
       `
         )
         .join('')}
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-      <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono);">Scratched lines</span>
-      <button id="btn-reveal-all" style="font-family:var(--font-mono); font-size:12px; color:var(--acid);">Reveal all</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--line);">
+      <span class="mono" style="font-size:11px; color:var(--muted);">@${escapeHtml(username)}</span>
+      <button id="btn-reveal-all" class="theme-pill-btn spring-press" style="padding:4px 12px; font-size:12px; color:var(--acid);">Reveal all</button>
     </div>
   `;
 
