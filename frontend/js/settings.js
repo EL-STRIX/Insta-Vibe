@@ -4,7 +4,7 @@ import { STORAGE_KEYS, THEMES, TONES } from './constants.js';
 
 const DEFAULT_SETTINGS = {
   theme: THEMES.DARK,
-  tone: TONES.WHOLESOME,
+  tone: TONES.MEDIUM,
   haptics: true,
   sound: false,
   reducedMotion: 'auto', // 'auto' | 'reduce'

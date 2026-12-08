@@ -288,13 +288,23 @@ export function renderVibe(container, router, vibeId) {
     const roasts = report?.roast_lines || [];
     const redFlags = report?.red_flags || [];
     const greenFlags = report?.green_flags || [];
+    const quests = report?.quests || [];
     const facts = vibeData?.facts || {};
     const twist = typeof report?.plot_twist === 'string' ? report.plot_twist : report?.plot_twist?.text;
+    const activeTone = (vibeData?.tone_applied || 'medium').toLowerCase();
+
+    const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
+    const fmtDec = (n, d = 1) =>
+      typeof n === 'number' && !Number.isNaN(n) ? Number(n).toFixed(d).replace(/\.0$/, '') : '0';
+    const topHourVal =
+      typeof facts.top_hour === 'number' && !Number.isNaN(facts.top_hour)
+        ? `${String(facts.top_hour).padStart(2, '0')}:00`
+        : '—';
 
     const avatarHtml = avatarUrl
       ? `<img src="${avatarUrl}" alt="${escapeHtml(username)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-         <div class="dossier-avatar-inner" style="display:none;">${(username[0] || '✦').toUpperCase()}</div>`
-      : `<div class="dossier-avatar-inner">${(username[0] || '✦').toUpperCase()}</div>`;
+         <div class="dossier-avatar-inner" style="display:none;">${(username[0] || 'I').toUpperCase()}</div>`
+      : `<div class="dossier-avatar-inner">${(username[0] || 'I').toUpperCase()}</div>`;
 
     mainContent.innerHTML = `
       <div class="vibe-dossier">
@@ -304,51 +314,56 @@ export function renderVibe(container, router, vibeId) {
             ${avatarHtml}
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="stamp-tag">${escapeHtml(report?.profile_type?.label || 'Profile')}</span>
-              ${isVerified ? '<span style="color:#0095F6; font-size:14px;" title="Verified">✓</span>' : ''}
-              <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">Grid Dossier</span>
+              <span class="dossier-type-pill">${escapeHtml(report?.profile_type?.label || 'Creator')}</span>
+              ${isVerified ? '<span style="color:#0095F6; font-size:13px;" title="Verified">✓</span>' : ''}
+              <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">@${escapeHtml(username)}</span>
+              ${fullName ? `<span style="font-size:12px; color:var(--muted);">· ${escapeHtml(fullName)}</span>` : ''}
             </div>
 
-            <h1 style="font-size:clamp(24px, 4vw, 32px); font-weight:700; letter-spacing:-0.03em; line-height:1.15; margin-top:2px;">
+            <h1 style="font-size:clamp(24px, 4vw, 32px); font-weight:600; letter-spacing:-0.025em; line-height:1.15; margin-top:2px;">
               ${escapeHtml(archetype.name)}
             </h1>
 
-            <div style="font-size:14px; color:var(--muted); line-height:1.4;">
-              "${escapeHtml(archetype.tagline)}"
+            <div style="font-size:14px; color:var(--muted); line-height:1.45;">
+              ${escapeHtml(archetype.tagline)}
             </div>
 
-            <div style="font-size:14px; font-weight:600; color:var(--ink); margin-top:4px;">
-              @${escapeHtml(username)} ${fullName ? `<span style="font-weight:400; color:var(--muted); margin-left:6px;">(${escapeHtml(fullName)})</span>` : ''}
+            <div style="display:flex; gap:16px; margin-top:4px; font-family:var(--font-mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;">
+              <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.follower_count)}</strong> followers</span>
+              <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.following_count)}</strong> following</span>
+              <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.total_posts ?? vibeData?.collection?.posts_collected)}</strong> posts</span>
             </div>
           </div>
 
           <!-- Score Badge -->
           <div class="dossier-score-badge">
-            <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted);">Vibe Score</span>
-            <span style="font-family:var(--font-mono); font-size:42px; font-weight:700; color:var(--acid); line-height:1.05; margin:4px 0;">${vibeScore}</span>
-            <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">/ 100</span>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Vibe score</span>
+            <span style="font-family:var(--font-mono); font-size:40px; font-weight:600; color:var(--acid); line-height:1.05; margin:4px 0; font-variant-numeric:tabular-nums;">${vibeScore}</span>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;">out of 100</span>
           </div>
         </div>
 
-        <!-- Executive TL;DR Callout -->
-        <div style="background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--acid); border-radius:12px; padding:18px 22px; font-size:14.5px; line-height:1.5; color:var(--ink);">
-          <div style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--acid); margin-bottom:4px;">Executive Read</div>
-          ${escapeHtml(report?.tldr || report?.full_summary || 'Grid analyzed.')}
+        <!-- Vibe Check TL;DR Callout -->
+        <div class="dossier-tldr">
+          <div class="dossier-section-label" style="color:var(--acid);">Vibe check</div>
+          <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink);">
+            ${escapeHtml(report?.tldr || report?.full_summary || 'Grid analyzed.')}
+          </p>
         </div>
 
         <!-- Bento Grid Sections -->
         <div class="dossier-grid">
-          <!-- The Dial / Radar Axes -->
+          <!-- Radar Dimensions -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">Radar Dimensions</span>
-              <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Public Baselines</span>
+              <span class="dossier-card-title">Radar dimensions</span>
+              <span class="dossier-card-meta">Public baselines</span>
             </div>
-            <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:4px;">
               ${[
-                { key: 'main_character', label: 'Main Character' },
+                { key: 'main_character', label: 'Main character' },
                 { key: 'aesthetic', label: 'Aesthetic' },
                 { key: 'consistency', label: 'Consistency' },
                 { key: 'chaos', label: 'Chaos' },
@@ -359,11 +374,11 @@ export function renderVibe(container, router, vibeId) {
                   const score = radar[ax.key] ?? 50;
                   return `
                     <div style="display:flex; align-items:center; gap:12px;">
-                      <span style="width:115px; font-size:13px; color:var(--ink);">${escapeHtml(ax.label)}</span>
+                      <span style="width:120px; font-size:13px; color:var(--ink); flex-shrink:0;">${escapeHtml(ax.label)}</span>
                       <div class="dial-meter-bar" style="margin:0;">
                         <div class="dial-meter-fill" style="width:${score}%;"></div>
                       </div>
-                      <span class="mono" style="width:28px; text-align:right; font-size:13px; color:var(--acid); font-weight:600;">${score}</span>
+                      <span class="mono" style="width:28px; text-align:right; font-size:13px; color:var(--acid); font-weight:500; font-variant-numeric:tabular-nums;">${score}</span>
                     </div>
                   `;
                 })
@@ -371,21 +386,31 @@ export function renderVibe(container, router, vibeId) {
             </div>
           </div>
 
-          <!-- Roast Callouts -->
+          <!-- The Roast with Interactive Tone Switcher -->
           <div class="dossier-card">
-            <div class="dossier-card-header">
-              <span class="dossier-card-title">The Roast</span>
-              <span style="font-family:var(--font-mono); font-size:11px; color:var(--stamp);">${vibeData?.tone_applied || 'medium'} tone</span>
+            <div class="dossier-card-header" style="gap:8px; flex-wrap:wrap;">
+              <span class="dossier-card-title">The roast</span>
+              <div class="dossier-tone-pills" role="group" aria-label="Switch roast tone">
+                ${['wholesome', 'medium', 'unhinged']
+                  .map(
+                    (t) => `
+                  <button class="dossier-tone-btn ${activeTone === t ? 'active' : ''}" data-switch-tone="${t}">
+                    ${t.charAt(0).toUpperCase() + t.slice(1)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
             </div>
-            <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; flex-direction:column; gap:10px;">
               ${
                 roasts.length > 0
                   ? roasts
                       .slice(0, 3)
                       .map(
                         (r) => `
-                    <div style="padding:14px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; font-size:14px; line-height:1.45; color:var(--ink);">
-                      "${escapeHtml(typeof r === 'string' ? r : r?.text || '')}"
+                    <div class="dossier-roast-item">
+                      ${escapeHtml(typeof r === 'string' ? r : r?.text || '')}
                     </div>
                   `
                       )
@@ -395,19 +420,19 @@ export function renderVibe(container, router, vibeId) {
             </div>
           </div>
 
-          <!-- Signals (Green & Red Flags) -->
+          <!-- Signals & Flags -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">Signals & Flags</span>
+              <span class="dossier-card-title">Signals &amp; flags</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
               ${greenFlags
                 .slice(0, 2)
                 .map(
                   (f) => `
-                <div style="padding:12px 14px; background:var(--surface-2); border-left:3px solid var(--acid); border-radius:8px; font-size:13px; line-height:1.4;">
-                  <span style="font-family:var(--font-mono); font-size:10px; text-transform:uppercase; color:var(--acid); font-weight:700;">Green Flag</span>
-                  <div style="color:var(--ink); margin-top:2px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
+                <div class="dossier-flag dossier-flag-green">
+                  <span class="dossier-flag-label" style="color:var(--acid);">Green flag</span>
+                  <div style="color:var(--ink); margin-top:4px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
                 </div>
               `
                 )
@@ -416,9 +441,9 @@ export function renderVibe(container, router, vibeId) {
                 .slice(0, 2)
                 .map(
                   (f) => `
-                <div style="padding:12px 14px; background:var(--surface-2); border-left:3px solid var(--safelight); border-radius:8px; font-size:13px; line-height:1.4;">
-                  <span style="font-family:var(--font-mono); font-size:10px; text-transform:uppercase; color:var(--safelight); font-weight:700;">Red Flag</span>
-                  <div style="color:var(--ink); margin-top:2px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
+                <div class="dossier-flag dossier-flag-red">
+                  <span class="dossier-flag-label" style="color:var(--safelight);">Red flag</span>
+                  <div style="color:var(--ink); margin-top:4px;">${escapeHtml(typeof f === 'string' ? f : f?.text || '')}</div>
                 </div>
               `
                 )
@@ -427,42 +452,72 @@ export function renderVibe(container, router, vibeId) {
             </div>
           </div>
 
-          <!-- Grid Rhythm & Stats -->
+          <!-- Grid Rhythm (100% Real Profile Metrics) -->
           <div class="dossier-card">
             <div class="dossier-card-header">
-              <span class="dossier-card-title">Grid Rhythm</span>
-              <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Metrics</span>
+              <span class="dossier-card-title">Grid rhythm</span>
+              <span class="dossier-card-meta">Observed metrics</span>
             </div>
             <div class="stat-tile-grid" style="margin-top:2px;">
               <div class="stat-tile">
-                <div style="font-size:11px; color:var(--muted);">Weekly rhythm</div>
-                <div style="font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--ink);">${facts.posts_per_week || 3.1} / wk</div>
+                <div class="dossier-stat-label">Weekly rhythm</div>
+                <div class="dossier-stat-value">${fmtDec(facts.posts_per_week, 2)} / wk</div>
               </div>
               <div class="stat-tile">
-                <div style="font-size:11px; color:var(--muted);">Hashtag stack</div>
-                <div style="font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--ink);">${facts.hashtags_per_post || 11.4} tags</div>
+                <div class="dossier-stat-label">Hashtag stack</div>
+                <div class="dossier-stat-value">${fmtDec(facts.hashtags_per_post, 1)} tags</div>
               </div>
               <div class="stat-tile">
-                <div style="font-size:11px; color:var(--muted);">Caption length</div>
-                <div style="font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--ink);">${facts.avg_caption_len || 85} chars</div>
+                <div class="dossier-stat-label">Caption length</div>
+                <div class="dossier-stat-value">${Math.round(facts.avg_caption_len ?? 0)} chars</div>
               </div>
               <div class="stat-tile">
-                <div style="font-size:11px; color:var(--muted);">Peak hour</div>
-                <div style="font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--ink);">${facts.top_hour || 21}:00</div>
+                <div class="dossier-stat-label">Peak hour</div>
+                <div class="dossier-stat-value">${topHourVal}</div>
               </div>
             </div>
           </div>
 
-          <!-- Plot Twist (if present) -->
+          <!-- Plot Twist -->
           ${
             twist
               ? `
-            <div class="dossier-card dossier-card-full" style="background:var(--surface-2); border-style:dashed;">
+            <div class="dossier-card dossier-card-full" style="background:var(--surface-2);">
               <div class="dossier-card-header">
-                <span class="dossier-card-title">Plot Twist</span>
+                <span class="dossier-card-title">Plot twist</span>
               </div>
-              <div style="font-size:16px; font-style:italic; line-height:1.45; color:var(--ink); padding:6px 0;">
-                "${escapeHtml(twist)}"
+              <div style="font-size:15px; line-height:1.5; color:var(--ink);">
+                ${escapeHtml(twist)}
+              </div>
+            </div>
+          `
+              : ''
+          }
+
+          <!-- Side Quests -->
+          ${
+            quests.length > 0
+              ? `
+            <div class="dossier-card dossier-card-full">
+              <div class="dossier-card-header">
+                <span class="dossier-card-title">Side quests</span>
+                <span class="dossier-card-meta">3 next moves</span>
+              </div>
+              <div class="dossier-quests-grid">
+                ${quests
+                  .slice(0, 3)
+                  .map(
+                    (q) => `
+                  <div class="dossier-quest-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <span style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(q.title || '')}</span>
+                      <span class="mono" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">+${q.xp ?? 50} XP</span>
+                    </div>
+                    <div style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(q.why || '')}</div>
+                  </div>
+                `
+                  )
+                  .join('')}
               </div>
             </div>
           `
@@ -471,21 +526,44 @@ export function renderVibe(container, router, vibeId) {
         </div>
 
         <!-- Action Row -->
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px; padding-top:16px; border-top:1px solid var(--line);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:8px; padding-top:16px; border-top:1px solid var(--line);">
           <div style="display:flex; gap:8px;">
             <button id="dossier-share-btn" class="theme-pill-btn spring-press" style="padding:8px 16px; font-size:13px; color:var(--acid);">
-              ↗ Share Card
+              Share card
             </button>
             <button id="dossier-hood-btn" class="theme-pill-btn spring-press" style="padding:8px 16px; font-size:13px;">
-              ⓘ Under the Hood
+              Under the hood
             </button>
           </div>
           <button id="dossier-new-btn" class="theme-pill-btn spring-press" style="padding:8px 16px; font-size:13px;">
-            Analyze Another Profile →
+            Analyze another profile →
           </button>
         </div>
       </div>
     `;
+
+    // Interactive Tone Switcher
+    mainContent.querySelectorAll('[data-switch-tone]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const nextTone = btn.getAttribute('data-switch-tone');
+        if (!nextTone || nextTone === activeTone) return;
+        haptics.tap();
+        btn.textContent = '...';
+        btn.disabled = true;
+        try {
+          await api.createReportVersion(vibeId, nextTone);
+          const updated = await api.getVibe(vibeId);
+          if (updated && updated.report) {
+            vibeData = updated;
+            report = updated.report;
+            renderDossier();
+          }
+        } catch (err) {
+          showToast(err?.message || 'Could not switch tone right now');
+          renderDossier();
+        }
+      });
+    });
 
     // Hook up Dossier action buttons
     const shareBtn = mainContent.querySelector('#dossier-share-btn');

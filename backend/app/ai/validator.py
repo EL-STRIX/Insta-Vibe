@@ -130,30 +130,47 @@ def validate_report(
     analysis: dict[str, Any] | None = None,
 ) -> tuple[bool, list[str]]:
     """Validate Pass 2 Report object against schema, numbers, coverage, and voice rules."""
+    import copy
+
     errors: list[str] = []
 
-    # 1. Pydantic schema validation
+    # 1. Check required narrative sections BEFORE Report.model_validate (which normalizes/pads missing lists)
+    roast_lines = data.get("roast_lines") or []
+    if not isinstance(roast_lines, list) or not (3 <= len(roast_lines) <= 5):
+        errors.append(
+            f"Roast lines count must be 3–5, got {len(roast_lines) if isinstance(roast_lines, list) else 0}."
+        )
+
+    red_flags = data.get("red_flags") or []
+    green_flags = data.get("green_flags") or []
+    if not isinstance(red_flags, list) or not (1 <= len(red_flags) <= 5):
+        errors.append(
+            f"Red flags count should be 1–5, got {len(red_flags) if isinstance(red_flags, list) else 0}."
+        )
+    if not isinstance(green_flags, list) or not (1 <= len(green_flags) <= 5):
+        errors.append(
+            f"Green flags count should be 1–5, got {len(green_flags) if isinstance(green_flags, list) else 0}."
+        )
+
+    quests = data.get("quests") or []
+    if not isinstance(quests, list) or len(quests) != 3:
+        errors.append(
+            f"Quests count must be exactly 3, got {len(quests) if isinstance(quests, list) else 0}."
+        )
+
+    plot_twist = data.get("plot_twist")
+    if not plot_twist or (isinstance(plot_twist, dict) and not plot_twist.get("text")):
+        errors.append("plot_twist with non-empty text is required.")
+
+    if errors:
+        return False, errors
+
+    # 2. Pydantic schema validation (on a copy so normalization never masks missing LLM fields)
     try:
-        Report.model_validate(data)
+        Report.model_validate(copy.deepcopy(data))
     except Exception as e:
         errors.append(f"Report schema validation error: {e}")
         return False, errors
-
-    # 2. Counts validation
-    roast_lines = data.get("roast_lines", [])
-    if not (3 <= len(roast_lines) <= 5):
-        errors.append(f"Roast lines count must be 3–5, got {len(roast_lines)}.")
-
-    red_flags = data.get("red_flags", [])
-    green_flags = data.get("green_flags", [])
-    if not (1 <= len(red_flags) <= 5):
-        errors.append(f"Red flags count should be 1–5, got {len(red_flags)}.")
-    if not (1 <= len(green_flags) <= 5):
-        errors.append(f"Green flags count should be 1–5, got {len(green_flags)}.")
-
-    quests = data.get("quests", [])
-    if len(quests) != 3:
-        errors.append(f"Quests count must be exactly 3, got {len(quests)}.")
 
     # 3. Number verification against facts, profile, radar, and vibe_score
     facts = dossier.get("facts", {})

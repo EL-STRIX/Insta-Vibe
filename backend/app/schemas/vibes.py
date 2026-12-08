@@ -77,6 +77,7 @@ class VibeDetailResponseData(BaseModel):
     error: VibeErrorData | None = None
     report_state: str
     review_state: str = "none"
+    facts: dict[str, Any] = Field(default_factory=dict)
     report: dict[str, Any] | None = None
 
 

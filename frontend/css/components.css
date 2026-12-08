@@ -1052,14 +1052,146 @@
 }
 .dossier-card-title {
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.dossier-card-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dossier-type-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--acid);
+}
+
+.dossier-tldr {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--acid);
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dossier-section-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dossier-tone-pills {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.dossier-tone-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.dossier-tone-btn:hover {
+  color: var(--ink);
+}
+
+.dossier-tone-btn.active {
+  background: var(--surface);
+  color: var(--acid);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dossier-roast-item {
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.dossier-flag {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dossier-flag-green {
+  border-left: 3px solid var(--acid);
+}
+
+.dossier-flag-red {
+  border-left: 3px solid var(--safelight);
+}
+
+.dossier-flag-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dossier-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dossier-stat-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.dossier-quests-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .dossier-quests-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.dossier-quest-item {
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 /* Frame Stamp Tag */

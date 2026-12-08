@@ -408,6 +408,7 @@ def get_vibe(
 
     # Report object (if ready or fallback)
     report_dict: dict[str, Any] | None = None
+    facts_dict: dict[str, Any] = {}
     if vibe.report_state in (ReportState.READY.value, ReportState.FALLBACK.value):
         # Find latest report linked to this vibe or collection
         report_stmt = (
@@ -428,6 +429,15 @@ def get_vibe(
 
         if report_row and report_row.report_data:
             report_dict = report_row.report_data
+            if isinstance(report_row.facts, dict):
+                facts_dict = dict(report_row.facts)
+
+    if not facts_dict and vibe.collection_id:
+        for st in db.scalars(
+            select(Statistic).where(Statistic.collection_id == vibe.collection_id)
+        ).all():
+            if st.value is not None:
+                facts_dict[st.metric_key] = st.value
 
     # Error payload if failed
     err_data: VibeErrorData | None = None
@@ -458,6 +468,7 @@ def get_vibe(
         error=err_data,
         report_state=vibe.report_state,
         review_state=vibe.review_state,
+        facts=facts_dict,
         report=report_dict,
     )
     return SuccessResponse(data=data)

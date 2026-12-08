@@ -10,7 +10,7 @@ import { createSettingsSheet, createPrivacySheet } from '../sheets/settings_shee
 import { getAuraGradient } from '../aura.js';
 
 export function renderLanding(container, router) {
-  let selectedTone = settingsManager.settings.tone || TONES.WHOLESOME;
+  let selectedTone = settingsManager.settings.tone || TONES.MEDIUM;
   let selectedDepth = DEPTHS.QUICK;
   let inFlight = false;
   let cycleInterval = null;
