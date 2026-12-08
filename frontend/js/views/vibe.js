@@ -296,6 +296,8 @@ export function renderVibe(container, router, vibeId) {
     const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
     const fmtDec = (n, d = 1) =>
       typeof n === 'number' && !Number.isNaN(n) ? Number(n).toFixed(d).replace(/\.0$/, '') : '0';
+    const fixHandle = (s) => (s ? String(s).replace(/@user\b/gi, `@${username}`) : s);
+    const tldrText = fixHandle(report?.tldr || report?.full_summary || 'Grid analyzed.');
     const topHourVal =
       typeof facts.top_hour === 'number' && !Number.isNaN(facts.top_hour)
         ? `${String(facts.top_hour).padStart(2, '0')}:00`
@@ -349,7 +351,7 @@ export function renderVibe(container, router, vibeId) {
         <div class="dossier-tldr">
           <div class="dossier-section-label" style="color:var(--acid);">Vibe check</div>
           <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink);">
-            ${escapeHtml(report?.tldr || report?.full_summary || 'Grid analyzed.')}
+            ${escapeHtml(tldrText)}
           </p>
         </div>
 

@@ -68,11 +68,17 @@ def run_writer_pass(
     scores = dossier.get("scores", {})
     archetype = dossier.get("archetype", {})
     radar = dossier.get("radar", {})
+    handle = dossier.get("profile", {}).get("username", "creator")
+    posts_sample = dossier.get("posts", [])[:8]
+    top_hashtags = dossier.get("top_hashtags", [])[:8]
     topics_available = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
 
     user_prompt = (
+        f"<handle>@{handle}</handle>\n\n"
         f"<analysis>\n{json.dumps(analysis, separators=(',', ':'))}\n</analysis>\n\n"
         f"<facts>\n{json.dumps(facts, separators=(',', ':'))}\n</facts>\n\n"
+        f"<posts_sample>\n{json.dumps(posts_sample, separators=(',', ':'))}\n</posts_sample>\n\n"
+        f"<top_hashtags>\n{json.dumps(top_hashtags, separators=(',', ':'))}\n</top_hashtags>\n\n"
         f"<scores>\n{json.dumps(scores, separators=(',', ':'))}\n</scores>\n\n"
         f"<archetype>\n{json.dumps(archetype, separators=(',', ':'))}\n</archetype>\n\n"
         f"<radar>\n{json.dumps(radar, separators=(',', ':'))}\n</radar>\n\n"
