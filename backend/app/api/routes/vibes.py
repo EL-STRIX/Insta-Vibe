@@ -410,15 +410,37 @@ def get_vibe(
     report_dict: dict[str, Any] | None = None
     facts_dict: dict[str, Any] = {}
     if vibe.report_state in (ReportState.READY.value, ReportState.FALLBACK.value):
-        # Find latest report linked to this vibe or collection
-        report_stmt = (
-            select(AIReport)
-            .join(VibeReport, VibeReport.report_id == AIReport.id)
-            .where(VibeReport.vibe_id == vibe.id)
-            .order_by(desc(AIReport.version))
-            .limit(1)
-        )
-        report_row = db.scalars(report_stmt).first()
+        target_tone = vibe.tone_applied or vibe.tone_requested
+        report_row = None
+
+        # 1. Prefer report matching the currently selected tone on this vibe
+        if target_tone:
+            tone_stmt = (
+                select(AIReport)
+                .join(VibeReport, VibeReport.report_id == AIReport.id)
+                .where(VibeReport.vibe_id == vibe.id, AIReport.tone == target_tone)
+                .order_by(desc(AIReport.version))
+                .limit(1)
+            )
+            report_row = db.scalars(tone_stmt).first()
+            if not report_row and vibe.collection_id:
+                report_row = db.scalars(
+                    select(AIReport)
+                    .where(AIReport.collection_id == vibe.collection_id, AIReport.tone == target_tone)
+                    .order_by(desc(AIReport.version))
+                    .limit(1)
+                ).first()
+
+        # 2. Fallback to latest report linked to this vibe or collection
+        if not report_row:
+            report_stmt = (
+                select(AIReport)
+                .join(VibeReport, VibeReport.report_id == AIReport.id)
+                .where(VibeReport.vibe_id == vibe.id)
+                .order_by(desc(AIReport.version))
+                .limit(1)
+            )
+            report_row = db.scalars(report_stmt).first()
         if not report_row and vibe.collection_id:
             report_row = db.scalars(
                 select(AIReport)

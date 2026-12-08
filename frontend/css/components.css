@@ -1231,6 +1231,8 @@
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .dossier-roast-item:first-child {
   padding-top: 4px;
@@ -1258,6 +1260,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dossier-flag-head {
