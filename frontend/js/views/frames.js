@@ -1,69 +1,110 @@
-// InstaVibe — The Nine Frames Renderers — UI/UX v2.1 §9.1
+// InstaVibe — The Nine Frames Renderers — UI/UX v2.1 §9.1 (Unslopped)
 
 import { getAuraGradient } from '../aura.js';
 import { haptics } from '../a11y.js';
 import { settingsManager } from '../settings.js';
 
+function cleanSlideCopy(s, username, fixLeadHandle = false) {
+  if (!s) return s;
+  let out = String(s)
+    .replace(/@user\b/gi, `@${username}`)
+    .replace(/(#[A-Za-z0-9_]{12})[A-Za-z0-9_]{10,}/g, '$1...');
+  if (fixLeadHandle) {
+    out = out
+      .replace(/^@[A-Za-z0-9_.]+/, `@${username}`)
+      .replace(
+        /^[A-Za-z0-9_.]+(?=\s+(?:curates|operates|runs|brings|keeps|posts|drops|blends|is|has|creates|shares)\b)/,
+        `@${username}`
+      );
+  }
+  return out;
+}
+
 export function renderFrame1Aura(report, vibeData, actions) {
   const archetype = report.archetype || {
-    name: 'Aesthetic Overthinker',
-    tagline: 'Curating every drop of light.',
+    name: 'The Curated Storyteller',
+    tagline: 'Curated visuals, authentic cadence.',
     alt_taglines: [],
-    key: 'aesthetic_overthinker',
+    key: 'curator',
   };
-  const profileType = report.profile_type?.label || 'creator';
-  const vibeScore = report.vibe_score ?? 80;
+  const profileType = report.profile_type?.label || 'Creator';
+  const vibeScore = report.vibe_score ?? 60;
   const username = vibeData.profile?.username || 'user';
-  const taglines = [archetype.tagline, ...(archetype.alt_taglines || [])];
+  const fullName = vibeData.profile?.full_name || '';
+  const isVerified = Boolean(vibeData.profile?.is_verified);
+  const facts = vibeData.facts || {};
+  const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
+
+  const taglines = [archetype.tagline, ...(archetype.alt_taglines || [])].filter(Boolean);
   let taglineIdx = 0;
 
   const avatarUrl = vibeData.profile?.avatar_url;
+  const fallbackInitial = (username[0] || 'I').toUpperCase();
   const avatarHtml = avatarUrl
     ? `<img src="${avatarUrl}" alt="${escapeHtml(username)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-       <div style="display:none; width:100%; height:100%; border-radius:50%; background:var(--surface-2); align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; font-weight:700; color:var(--ink);">
-         ${(username[0] || '✦').toUpperCase()}
-       </div>`
-    : `<div style="width:100%; height:100%; border-radius:50%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; font-weight:700; color:var(--ink);">
-         ${(username[0] || '✦').toUpperCase()}
-       </div>`;
+       <div class="dossier-avatar-inner" style="display:none; font-size:32px; font-weight:600;">${fallbackInitial}</div>`
+    : `<div class="dossier-avatar-inner" style="font-size:32px; font-weight:600;">${fallbackInitial}</div>`;
+
+  const tldrText = cleanSlideCopy(report.tldr || 'Grid analyzed.', username, true);
 
   const card = document.createElement('div');
   card.className = 'frame-card';
 
   card.innerHTML = `
-    <!-- Top Tags -->
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="stamp-tag">${escapeHtml(profileType)}</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 01</span>
+    <!-- Top Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span class="dossier-type-pill">
+        <span class="dossier-dot dossier-dot-green"></span>
+        ${escapeHtml(profileType)}
+      </span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">01 · Aura</span>
     </div>
 
-    <!-- Center Avatar & Aura -->
-    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin:16px 0; gap:14px;">
-      <div style="width:104px; height:104px; border-radius:50%; padding:3px; background:${getAuraGradient(archetype.key)}; display:flex; align-items:center; justify-content:center; box-shadow:0 0 24px rgba(212,255,58,0.12);">
+    <!-- Center Avatar, Identity & Vibe Score -->
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin:14px 0; gap:12px;">
+      <div style="width:88px; height:88px; border-radius:50%; padding:2px; border:1px solid var(--line); background:var(--surface-2); display:flex; align-items:center; justify-content:center;">
         ${avatarHtml}
       </div>
 
-      <div style="display:inline-flex; align-items:baseline; gap:6px; padding:6px 18px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-full);">
-        <span style="font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted);">VIBE SCORE</span>
-        <span style="font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--acid); line-height:1;">${vibeScore}</span>
-        <span style="font-family:var(--font-mono); font-size:12px; color:var(--muted);">/100</span>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; font-size:12px; color:var(--muted);">
+        <span class="mono">@${escapeHtml(username)}</span>
+        ${isVerified ? '<span style="color:var(--run);" title="Verified">✓</span>' : ''}
+        ${fullName ? `<span>· ${escapeHtml(fullName)}</span>` : ''}
       </div>
 
-      <div>
-        <h2 style="font-size: clamp(24px, 5.5vw, 30px); line-height:1.1; letter-spacing:-0.03em;">
-          ${archetype.name ? archetype.name.split(' ').slice(0, -1).join(' ') : 'The Aesthetic'}&nbsp;<span class="accent-word">${archetype.name ? archetype.name.split(' ').slice(-1)[0] : 'Overthinker'}</span>
-        </h2>
+      <h2 style="font-family:var(--font-display); font-size:clamp(24px, 5vw, 30px); font-weight:600; line-height:1.15; letter-spacing:-0.025em; color:var(--ink);">
+        ${escapeHtml(archetype.name)}
+      </h2>
+
+      <!-- Tagline (Tap to cycle variants if available) -->
+      <div id="tagline-box" class="spring-press" style="font-size:14px; color:var(--muted-light); line-height:1.45; padding:2px 8px; cursor:${taglines.length > 1 ? 'pointer' : 'default'};" ${taglines.length > 1 ? 'tabindex="0" role="button" aria-label="Tap to view alternate tagline"' : ''}>
+        ${escapeHtml(archetype.tagline)}
       </div>
 
-      <!-- Tagline (Tap or shake to re-roll) -->
-      <div id="tagline-box" class="spring-press" style="font-size:14px; color:var(--muted); line-height:1.4; padding:6px 12px; cursor:pointer;" tabindex="0" role="button" aria-label="Tap to re-roll tagline">
-        "${escapeHtml(archetype.tagline)}"
+      <!-- Quiet Profile Counts -->
+      <div style="display:flex; gap:14px; font-family:var(--font-mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;">
+        <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.follower_count)}</strong> followers</span>
+        <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.following_count)}</strong> following</span>
+        <span><strong style="color:var(--ink); font-weight:500;">${fmtNum(facts.total_posts ?? vibeData?.collection?.posts_collected)}</strong> posts</span>
+      </div>
+
+      <!-- Clean Vibe Score Readout -->
+      <div class="dossier-score-badge" style="width:100%; max-width:200px; padding:12px 18px;">
+        <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted);">Vibe score</span>
+        <span style="font-family:var(--font-mono); font-size:36px; font-weight:600; color:var(--acid); line-height:1.05; margin:2px 0; font-variant-numeric:tabular-nums;">${vibeScore}</span>
+        <div style="width:100%; height:4px; background:var(--surface); border-radius:999px; overflow:hidden; margin-top:4px;">
+          <div style="width:${Math.max(4, Math.min(100, vibeScore))}%; height:100%; background:var(--acid); border-radius:999px;"></div>
+        </div>
+        <span style="font-family:var(--font-mono); font-size:11px; color:var(--muted); margin-top:4px;">out of 100</span>
       </div>
     </div>
 
-    <!-- TL;DR Bottom Summary -->
-    <div style="background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:14px; font-size:13px; line-height:1.5; color:var(--ink);">
-      ${escapeHtml(report.tldr || 'Grid analyzed.')}
+    <!-- Vibe Check Summary -->
+    <div style="padding-top:14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:4px;">
+      <span class="dossier-section-label">Vibe check</span>
+      <p style="margin:0; font-size:14px; line-height:1.55; color:var(--ink);">
+        ${escapeHtml(tldrText)}
+      </p>
     </div>
   `;
 
@@ -73,7 +114,7 @@ export function renderFrame1Aura(report, vibeData, actions) {
       e.stopPropagation();
       haptics.tap();
       taglineIdx = (taglineIdx + 1) % taglines.length;
-      taglineBox.textContent = `"${taglines[taglineIdx]}"`;
+      taglineBox.textContent = taglines[taglineIdx];
     });
     taglineBox.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
