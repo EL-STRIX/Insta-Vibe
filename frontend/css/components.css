@@ -1468,6 +1468,19 @@
   border-color: var(--acid);
 }
 
+.vibe-dossier .stat-tile-grid {
+  gap: 10px;
+}
+
+.vibe-dossier .stat-tile {
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: default;
+}
+.vibe-dossier .stat-tile:hover {
+  border-color: var(--line);
+}
+
 /* Frame 5 Radar/Dial Table & Visualization */
 .dial-meter-row {
   display: flex;

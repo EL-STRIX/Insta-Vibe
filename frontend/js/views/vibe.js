@@ -2,6 +2,7 @@
 // UI/UX v2.1 §9, §10
 
 import { api } from '../api.js';
+import { settingsManager } from '../settings.js';
 import { haptics, announceLiveRegion } from '../a11y.js';
 import { showToast } from '../components/toast.js';
 import { createUnderTheHoodSheet } from '../sheets/under_the_hood_sheet.js';
@@ -50,6 +51,9 @@ export function renderVibe(container, router, vibeId) {
       <div style="display:flex; align-items:center; gap:8px;">
         <div id="vibe-stamps-container" style="display:flex; gap:4px;"></div>
         <span id="vibe-counter" class="story-counter" style="display:none;">01 / 09</span>
+        <button id="btn-vibe-theme" class="theme-pill-btn spring-press" style="padding:5px 12px; font-size:12px;" aria-label="Toggle Dark or Paper theme">
+          ${settingsManager.settings.theme === 'paper' ? 'Dark' : 'Paper'}
+        </button>
       </div>
     </div>
 
@@ -77,6 +81,7 @@ export function renderVibe(container, router, vibeId) {
   `;
 
   const backBtn = container.querySelector('#btn-vibe-back');
+  const themeToggleBtn = container.querySelector('#btn-vibe-theme');
   const userLabel = container.querySelector('#vibe-user-label');
   const stampsBox = container.querySelector('#vibe-stamps-container');
   const counterLabel = container.querySelector('#vibe-counter');
@@ -95,6 +100,13 @@ export function renderVibe(container, router, vibeId) {
   const dockMoreDot = container.querySelector('#dock-more-dot');
 
   backBtn.addEventListener('click', () => router.navigate('/'));
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      haptics.tap();
+      const next = settingsManager.toggleTheme();
+      themeToggleBtn.textContent = next === 'paper' ? 'Dark' : 'Paper';
+    });
+  }
 
   modeBtnDossier.addEventListener('click', () => {
     if (currentMode === 'dossier') return;
@@ -688,16 +700,16 @@ export function renderVibe(container, router, vibeId) {
         }
 
         <!-- Action Row -->
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:8px; padding-top:16px; border-top:1px solid var(--line);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:4px; padding-top:20px; border-top:1px solid var(--line);">
           <div style="display:flex; gap:8px;">
-            <button id="dossier-share-btn" class="theme-pill-btn spring-press" style="padding:8px 16px; font-size:13px; color:var(--acid);">
+            <button id="dossier-share-btn" class="theme-pill-btn spring-press" style="padding:9px 18px; font-size:13px; font-weight:500; background:var(--accent); color:var(--accent-ink); border-color:var(--accent);">
               Share card
             </button>
-            <button id="dossier-hood-btn" class="theme-pill-btn spring-press" style="padding:8px 16px; font-size:13px;">
+            <button id="dossier-hood-btn" class="theme-pill-btn spring-press" style="padding:9px 16px; font-size:13px;">
               Under the hood
             </button>
           </div>
-          <button id="dossier-new-btn" class="theme-pill-btn spring-press" style="padding:8px 16px; font-size:13px;">
+          <button id="dossier-new-btn" class="theme-pill-btn spring-press" style="padding:9px 16px; font-size:13px;">
             Analyze another profile →
           </button>
         </div>
