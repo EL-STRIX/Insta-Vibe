@@ -513,21 +513,11 @@ export function renderVibe(container, router, vibeId) {
             </div>
           </div>
 
-          <!-- The Roast (Editorial Numbered Feed + Tone Switcher) -->
+          <!-- The Roast (Editorial Numbered Feed) -->
           <div class="dossier-card">
             <div class="dossier-card-header">
               <span class="dossier-card-title">The roast</span>
-              <div class="dossier-tone-pills" role="group" aria-label="Switch roast tone">
-                ${['wholesome', 'medium', 'unhinged']
-                  .map(
-                    (t) => `
-                  <button class="dossier-tone-btn ${activeTone === t ? 'active' : ''}" data-switch-tone="${t}">
-                    ${t.charAt(0).toUpperCase() + t.slice(1)}
-                  </button>
-                `
-                  )
-                  .join('')}
-              </div>
+              <span class="dossier-card-meta">${activeTone === 'wholesome' ? 'Soft tone' : activeTone === 'unhinged' ? 'Unhinged tone' : 'Medium tone'}</span>
             </div>
             <div class="dossier-roast-list">
               ${
@@ -701,53 +691,6 @@ export function renderVibe(container, router, vibeId) {
         </div>
       </div>
     `;
-
-    // Interactive Tone Switcher (Wholesome | Medium | Unhinged)
-    const toneBtns = mainContent.querySelectorAll('[data-switch-tone]');
-    toneBtns.forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const nextTone = btn.getAttribute('data-switch-tone');
-        if (!nextTone || nextTone === activeTone) return;
-        haptics.tap();
-        toneBtns.forEach((b) => {
-          b.disabled = true;
-          b.classList.remove('active');
-        });
-        btn.classList.add('active');
-        const originalLabel = btn.textContent;
-        btn.textContent = 'Brewing...';
-        try {
-          const res = await api.createReportVersion(vibeId, nextTone);
-          if (res?.cached) {
-            const updated = await api.getVibe(vibeId);
-            if (updated?.report) {
-              vibeData = updated;
-              report = updated.report;
-            }
-            renderDossier();
-            return;
-          }
-          // Poll until the worker finishes generating the requested tone
-          for (let attempt = 0; attempt < 35; attempt += 1) {
-            await new Promise((r) => setTimeout(r, 1500));
-            const updated = await api.getVibe(vibeId);
-            const applied = (updated?.tone_applied || '').toLowerCase();
-            if (updated?.report && applied === nextTone && updated.report_state !== 'pending') {
-              vibeData = updated;
-              report = updated.report;
-              renderDossier();
-              return;
-            }
-          }
-          showToast('Still generating this tone—refresh in a moment');
-          renderDossier();
-        } catch (err) {
-          btn.textContent = originalLabel;
-          showToast(err?.message || 'Could not switch tone right now');
-          renderDossier();
-        }
-      });
-    });
 
     // Hook up Dossier action buttons
     const shareBtn = mainContent.querySelector('#dossier-share-btn');

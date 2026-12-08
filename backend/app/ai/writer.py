@@ -35,11 +35,29 @@ def load_few_shot(filename: str, output_key: str = "report") -> str:
     return ""
 
 
-# Temperature by requested tone (AI Analysis §3.2)
+# Temperature and explicit voice direction by requested tone (AI Analysis §3.2)
 TONE_TEMPERATURES = {
-    "wholesome": 0.4,
+    "wholesome": 0.5,
     "medium": 0.6,
-    "unhinged": 0.8,
+    "unhinged": 0.7,
+}
+
+TONE_GUIDES = {
+    "wholesome": (
+        "Soft / Wholesome mode: Act like an affectionate, hype-up best friend. "
+        "Keep every roast gentle, warm, and encouraging—celebrate what makes their feed special "
+        "with lighthearted teasing and zero harsh burns."
+    ),
+    "medium": (
+        "Medium mode: Sharp, witty Gen-Z group-chat banter. "
+        "Balance clever, affectionate teasing about their bio, captions, hashtags, and habits "
+        "with genuine appreciation for their aesthetic."
+    ),
+    "unhinged": (
+        "Unhinged mode: Feral, dramatic, zero-chill Gen-Z comedy roast. "
+        "Drag their chaotic posting habits, cryptic bio, and hashtag choices with maximum punchy humor—"
+        "while staying 100% faithful to real profile facts (no slurs, no personal/appearance attacks)."
+    ),
 }
 
 
@@ -107,6 +125,7 @@ def run_writer_pass(
         f"<archetype>\n{json.dumps(archetype, separators=(',', ':'))}\n</archetype>\n\n"
         f"<radar>\n{json.dumps(radar, separators=(',', ':'))}\n</radar>\n\n"
         f"<tone>{effective_tone}</tone>\n\n"
+        f"<tone_guide>{TONE_GUIDES.get(effective_tone, TONE_GUIDES['medium'])}</tone_guide>\n\n"
         f"<topics_available>{json.dumps(topics_available)}</topics_available>\n\n"
         "Generate the vibe report JSON matching the schema and rules."
     )
