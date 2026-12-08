@@ -290,7 +290,6 @@ export function renderVibe(container, router, vibeId) {
     const greenFlags = report?.green_flags || [];
     const quests = report?.quests || [];
     const facts = vibeData?.facts || {};
-    const twist = typeof report?.plot_twist === 'string' ? report.plot_twist : report?.plot_twist?.text;
     const activeTone = (vibeData?.tone_applied || 'medium').toLowerCase();
 
     const fmtNum = (n) => (typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString() : '—');
@@ -605,23 +604,6 @@ export function renderVibe(container, router, vibeId) {
             </div>
           </div>
         </div>
-
-        <!-- Plot Twist -->
-        ${
-          twist
-            ? `
-          <div class="dossier-card">
-            <div class="dossier-card-header">
-              <span class="dossier-card-title">Plot twist</span>
-              <span class="dossier-card-meta">Beneath the grid</span>
-            </div>
-            <div style="font-size:15px; line-height:1.55; color:var(--ink);">
-              ${escapeHtml(fixHandle(twist))}
-            </div>
-          </div>
-        `
-            : ''
-        }
 
         <!-- Side Quests -->
         ${
