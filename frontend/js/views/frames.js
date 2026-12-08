@@ -260,13 +260,96 @@ export function renderFrame3TheFullTea(report, vibeData, actions) {
 
 export function renderFrame4ContactSheet(report, vibeData) {
   const facts = vibeData.facts || {};
-  const stats = [
-    { label: 'Weekly rhythm', val: `${facts.posts_per_week || 3.1} / wk`, hint: 'Posts per 7 days' },
-    { label: 'Hashtag stack', val: `${facts.hashtags_per_post || 11.4} tags`, hint: 'Average per post' },
-    { label: 'Caption length', val: `${facts.avg_caption_len || 85} chars`, hint: 'Short & visual' },
-    { label: 'Peak drop time', val: `${facts.top_hour || 21}:00`, hint: 'Top engagement window' },
-    { label: 'Top weekday', val: `${facts.top_day || 'Sunday'}`, hint: 'Highest density day' },
-    { label: 'Sample size', val: `${facts.posts_analyzed || 24} posts`, hint: 'Public data analyzed' },
+  const radar = report?.radar || {
+    main_character: 50,
+    aesthetic: 50,
+    consistency: 50,
+    chaos: 50,
+    hype: 50,
+    mystery: 50,
+  };
+  const radarAxes = [
+    { key: 'main_character', label: 'Main character' },
+    { key: 'aesthetic', label: 'Aesthetic' },
+    { key: 'consistency', label: 'Consistency' },
+    { key: 'chaos', label: 'Chaos' },
+    { key: 'hype', label: 'Hype' },
+    { key: 'mystery', label: 'Mystery' },
+  ];
+  const topAxis = radarAxes.reduce(
+    (best, cur) => ((radar[cur.key] ?? 0) > (radar[best.key] ?? 0) ? cur : best),
+    radarAxes[0]
+  );
+  const topAuraVal = `${topAxis.label} · ${Math.round(radar[topAxis.key] ?? 50)}`;
+
+  const gapDays =
+    typeof facts.gap_median_days === 'number' && !Number.isNaN(facts.gap_median_days)
+      ? Math.round(facts.gap_median_days)
+      : null;
+  const dropPaceVal =
+    gapDays === null
+      ? 'Irregular drops'
+      : gapDays >= 21
+        ? `Rare eclipse (~${gapDays}d)`
+        : gapDays >= 7
+          ? `Slow burn (~${gapDays}d)`
+          : gapDays >= 2
+            ? `Steady drip (~${gapDays}d)`
+            : 'Daily dropper';
+
+  const capLen = facts.avg_caption_len ?? 0;
+  const captionStyleVal =
+    capLen <= 5
+      ? 'No-caption purist'
+      : capLen < 30
+        ? 'Cryptic one-liner'
+        : capLen < 110
+          ? 'Short & punchy'
+          : 'Storyteller essays';
+
+  const avgTags = facts.hashtags_per_post ?? 0;
+  const tagEnergyVal =
+    avgTags <= 0.2
+      ? 'No-tag purist'
+      : avgTags <= 4
+        ? 'Lowkey & minimal'
+        : avgTags <= 10
+          ? 'Balanced discovery'
+          : 'Tag maxxing';
+
+  const emojiRate = facts.emoji_per_caption ?? 0;
+  const emojiEnergyVal =
+    emojiRate <= 0.1
+      ? 'Text-only purist'
+      : emojiRate < 1.0
+        ? 'Subtle accents'
+        : emojiRate < 2.5
+          ? 'Expressive mood'
+          : 'Emoji fluent';
+
+  const locShare = facts.location_share ?? 0;
+  const locationVibeVal =
+    locShare <= 0.01 ? 'Off the grid' : locShare < 0.35 ? 'Selective spots' : 'Map pin dropper';
+
+  const nicheLabel = report?.profile_type?.niche || report?.profile_type?.nische || '';
+  const fixChipTypo = (c) =>
+    String(c)
+      .trim()
+      .replace(/\bfashio\b/gi, 'fashion')
+      .replace(/\bcinemtic\b/gi, 'cinematic');
+  const rawChips = [
+    ...(Array.isArray(report?.profile_type?.secondary) ? report.profile_type.secondary : []),
+    ...(Array.isArray(report?.profile_story) ? report.profile_story.flatMap((s) => s.chips || []) : []),
+  ];
+  const vibeChips = [...new Set(rawChips.map(fixChipTypo).filter(Boolean))].slice(0, 4);
+
+  const dnaTiles = [
+    { label: 'Top aura', val: topAuraVal },
+    { label: 'Drop pace', val: dropPaceVal },
+    { label: 'Caption style', val: captionStyleVal },
+    { label: 'Tag energy', val: tagEnergyVal },
+    { label: 'Emoji energy', val: emojiEnergyVal },
+    { label: 'Location vibe', val: locationVibeVal },
   ];
 
   const card = document.createElement('div');
@@ -276,55 +359,37 @@ export function renderFrame4ContactSheet(report, vibeData) {
   }
 
   card.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="stamp-tag">Contact Sheet</span>
-      <span class="mono" style="font-size:11px; color:var(--muted);">Frame 04</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);">Vibe DNA</span>
+      <span class="mono" style="font-size:11px; color:var(--muted);">${escapeHtml(nicheLabel || 'Feed signature')} · 04</span>
     </div>
 
-    <div style="margin-top:12px;">
-      <div style="font-size:12px; color:var(--muted); font-family:var(--font-mono); margin-bottom:6px;">GRID METRICS</div>
-      <div class="stat-tile-grid">
-        ${stats
-          .map(
-            (s) => `
-          <div class="stat-tile" tabindex="0" role="button" aria-label="${s.label}: ${s.val}">
-            <div style="font-size:11px; color:var(--muted);">${s.label}</div>
-            <div style="font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--ink);">${s.val}</div>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-    </div>
+    ${
+      vibeChips.length > 0
+        ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+            ${vibeChips
+              .map(
+                (chip) =>
+                  `<span style="font-size:11.5px; padding:4px 10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line); color:var(--muted-light);">${escapeHtml(chip)}</span>`
+              )
+              .join('')}
+          </div>`
+        : ''
+    }
 
-    <!-- Guess game comparison if user guessed -->
-    <div id="guess-comparison-box" style="margin-top:12px; padding:10px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); font-size:12px; font-family:var(--font-mono); color:var(--stamp);">
-      Tap tiles for formula details
+    <div class="stat-tile-grid" style="flex:1; gap:10px; margin-top:0;">
+      ${dnaTiles
+        .map(
+          (t) => `
+        <div class="stat-tile" style="padding:12px 14px; border-radius:12px; cursor:default;">
+          <div class="dossier-stat-label">${escapeHtml(t.label)}</div>
+          <div class="dossier-stat-value">${escapeHtml(t.val)}</div>
+        </div>
+      `
+        )
+        .join('')}
     </div>
   `;
-
-  // Display user's local guess comparison if available
-  try {
-    const rawGuess = localStorage.getItem(`guess:${vibeData.vibe_id}`);
-    if (rawGuess) {
-      const g = JSON.parse(rawGuess);
-      const compBox = card.querySelector('#guess-comparison-box');
-      if (compBox && g.peakHour) {
-        compBox.textContent = `You predicted: ${g.peakHour} · Real: ${facts.top_hour || 21}:00`;
-      }
-    }
-  } catch {}
-
-  card.querySelectorAll('.stat-tile').forEach((tile, i) => {
-    tile.addEventListener('click', (e) => {
-      e.stopPropagation();
-      haptics.tap();
-      const compBox = card.querySelector('#guess-comparison-box');
-      if (compBox) {
-        compBox.textContent = `${stats[i].label}: ${stats[i].hint} (${stats[i].val})`;
-      }
-    });
-  });
 
   return card;
 }
