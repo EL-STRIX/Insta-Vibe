@@ -322,14 +322,9 @@ def build_writer_digest(
         "locations": facts.get("top_locations", []),
         "topics_available": [
             "identity",
-            "numbers",
             "content_mix",
-            "themes",
             "captions",
-            "hashtags",
-            "emojis",
             "rhythm",
-            "engagement",
         ],
         "limitations": limitations_list,
     }

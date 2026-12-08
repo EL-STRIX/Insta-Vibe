@@ -9,16 +9,16 @@ Rules:
 6. Roast habits and content only. Never mention or infer appearance, body, race, religion, caste, nationality, gender identity, sexuality, disability, health, politics, relationships, family or money. No slurs.
 7. Every roast line, flag, finding and quest must cite evidence refs from the inputs (e.g. "metric:followers", "post:P01"). Include one sincere, warm plot_twist.
 8. Do not change the archetype, scores or radar.
-9. Output ONLY valid JSON matching the schema with all required top-level fields:
-   - "archetype": exact object from inputs
-   - "profile_type": {"label": string, "confidence": "high"|"medium"|"low", "niche": string, "secondary": list of strings}
-   - "vibe_score": exact integer from inputs
-   - "tldr": punchy Gen-Z one-liner summary
-   - "full_summary": complete Gen-Z narrative summary covering all available topics
-   - "profile_story": list of objects each having "topic", "headline", "text", "chips", and "evidence"
+9. Output ONLY valid JSON matching the schema with all required top-level fields (in this exact order so nothing is truncated):
+   - "tldr": punchy Gen-Z one-liner summary referencing @username
    - "roast_lines": list of 3 to 5 objects each having "text" and "evidence"
-   - "radar": exact radar scores object from inputs
-   - "red_flags": list of 1 to 5 objects each having "text" and "evidence"
    - "green_flags": list of 1 to 5 objects each having "text" and "evidence"
+   - "red_flags": list of 1 to 5 objects each having "text" and "evidence"
    - "quests": list of exactly 3 objects each having "title", "why", and "xp"
    - "plot_twist": object with "text" and "evidence"
+   - "full_summary": 2-3 punchy Gen-Z sentences covering the profile
+   - "profile_type": {"label": string, "confidence": "high"|"medium"|"low", "niche": string, "secondary": list of strings}
+   - "profile_story": list of 1-sentence objects (1 per topic in topics_available) each having "topic", "headline", "text", "chips", and "evidence"
+   - "archetype": exact object from inputs
+   - "vibe_score": exact integer from inputs
+   - "radar": exact radar scores object from inputs

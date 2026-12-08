@@ -439,6 +439,18 @@ def get_vibe(
             if st.value is not None:
                 facts_dict[st.metric_key] = st.value
 
+    if vibe.collection_id:
+        snap_for_facts = db.scalars(
+            select(ProfileSnapshot).where(ProfileSnapshot.collection_id == vibe.collection_id)
+        ).first()
+        if snap_for_facts:
+            if snap_for_facts.follower_count is not None:
+                facts_dict.setdefault("follower_count", snap_for_facts.follower_count)
+            if snap_for_facts.following_count is not None:
+                facts_dict.setdefault("following_count", snap_for_facts.following_count)
+            if snap_for_facts.media_count is not None:
+                facts_dict.setdefault("total_posts", snap_for_facts.media_count)
+
     # Error payload if failed
     err_data: VibeErrorData | None = None
     if vibe.error_code:
