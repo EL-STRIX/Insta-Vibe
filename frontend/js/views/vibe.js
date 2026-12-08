@@ -326,12 +326,29 @@ export function renderVibe(container, router, vibeId) {
             : 'Daily dropper';
 
     const capLen = facts.avg_caption_len ?? 0;
+    const captionStyleVal = capLen <= 5
+      ? 'No-caption purist'
+      : capLen < 30
+        ? 'Cryptic one-liner'
+        : capLen < 110
+          ? 'Short & punchy'
+          : 'Storyteller essays';
+
     const emojiRate = facts.emoji_per_caption ?? 0;
-    const captionStyleVal = capLen < 25
-      ? (emojiRate >= 1 ? 'Emoji-only mood' : 'Cryptic one-liner')
-      : capLen < 110
-        ? (emojiRate >= 1 ? 'Short & expressive' : 'Minimalist notes')
-        : (emojiRate >= 1 ? 'Storyteller & emojis' : 'Deep dive essays');
+    const emojiEnergyVal = emojiRate <= 0.1
+      ? 'Text-only purist'
+      : emojiRate < 1.0
+        ? 'Subtle accents'
+        : emojiRate < 2.5
+          ? 'Expressive mood'
+          : 'Emoji fluent';
+
+    const locShare = facts.location_share ?? 0;
+    const locationVibeVal = locShare <= 0.01
+      ? 'Off the grid'
+      : locShare < 0.35
+        ? 'Selective spots'
+        : 'Map pin dropper';
 
     const avgTags = facts.hashtags_per_post ?? 0;
     const tagEnergyVal = avgTags <= 0.2
@@ -340,7 +357,7 @@ export function renderVibe(container, router, vibeId) {
         ? 'Lowkey & minimal'
         : avgTags <= 10
           ? 'Balanced discovery'
-          : 'Algorithm maxxing';
+          : 'Tag maxxing';
 
     const nicheLabel = report?.profile_type?.niche || '';
     const rawChips = [
@@ -561,6 +578,14 @@ export function renderVibe(container, router, vibeId) {
               <div class="stat-tile">
                 <div class="dossier-stat-label">Tag energy</div>
                 <div class="dossier-stat-value">${escapeHtml(tagEnergyVal)}</div>
+              </div>
+              <div class="stat-tile">
+                <div class="dossier-stat-label">Emoji energy</div>
+                <div class="dossier-stat-value">${escapeHtml(emojiEnergyVal)}</div>
+              </div>
+              <div class="stat-tile">
+                <div class="dossier-stat-label">Location vibe</div>
+                <div class="dossier-stat-value">${escapeHtml(locationVibeVal)}</div>
               </div>
             </div>
           </div>
