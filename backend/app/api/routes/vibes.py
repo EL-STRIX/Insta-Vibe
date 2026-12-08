@@ -586,6 +586,11 @@ def create_report_version(
     report_repo = ReportRepository(db)
     cached = report_repo.find_cached(vibe.collection_id, body.tone.value)
     if cached:
+        report_repo.link_vibe(vibe.id, cached.id)
+        vibe.tone_requested = body.tone.value
+        vibe.tone_applied = cached.tone
+        vibe.report_state = cached.state
+        db.commit()
         response.status_code = status.HTTP_200_OK
         return SuccessResponse(
             message="Report for this tone is already available",
@@ -597,6 +602,10 @@ def create_report_version(
                 "cached": True,
             },
         )
+
+    vibe.tone_requested = body.tone.value
+    vibe.tone_applied = body.tone.value
+    vibe.report_state = ReportState.PENDING.value
 
     # Queue an AI job for this tone
     job_repo = JobRepository(db)
