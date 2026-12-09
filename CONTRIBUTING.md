@@ -6,23 +6,7 @@ Thanks for your interest in improving **InstaVibe**! This guide covers local set
 
 ## 1. Local Development Setup
 
-```powershell
-# 1. Create and activate virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1        # Windows PowerShell
-# source .venv/bin/activate         # macOS / Linux
-
-# 2. Install dependencies
-pip install -r backend/requirements.txt
-
-# 3. Configure environment & database
-cp .env.example .env
-alembic -c alembic.ini upgrade head
-```
-
-Run both services in separate terminals during development:
-- **API:** `.venv\Scripts\uvicorn.exe backend.app.main:app --host 127.0.0.1 --port 8000 --reload`
-- **Worker:** `.venv\Scripts\python.exe -m backend.app.worker.main`
+Follow the step-by-step instructions in **[SETUP.md](SETUP.md)** to set up your virtual environment, configure `.env`, initialize the database, and run both the API server and background worker locally.
 
 ---
 

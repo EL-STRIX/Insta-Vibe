@@ -35,57 +35,9 @@ Most "profile analyzer" tools either ask for your Instagram password (a huge sec
 
 ---
 
-## Quick Start (Local Development)
+## Getting Started
 
-### Prerequisites
-- **Python 3.11+**
-- **Node.js** *(optional, for `node --check` JS syntax verification)*
-- A free **Groq API Key** *(optional in `testing`; if unset or `mock_*` in dev/test, mock AI responses are used)*
-
-### 1. Clone & Create Virtual Environment
-
-```powershell
-git clone <your-repo-url>
-cd "Insta Vibe"
-
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-
-pip install -r backend/requirements.txt
-```
-
-### 2. Configure Environment Variables
-
-Copy `.env.example` to `.env` and set your `GROQ_API_KEY` and `HASH_SALT`:
-
-```powershell
-cp .env.example .env
-```
-
-### 3. Run Database Migrations
-
-```powershell
-alembic -c alembic.ini upgrade head
-```
-
-### 4. Start the App (Two Terminals Required)
-
-InstaVibe separates web requests from scraping and AI synthesis, so run the API server and worker side-by-side:
-
-**Terminal 1 — FastAPI Web Server (`uvicorn`):**
-```powershell
-.venv\Scripts\uvicorn.exe backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-**Terminal 2 — Background Worker:**
-```powershell
-.venv\Scripts\python.exe -m backend.app.worker.main
-```
-
-Then open **http://127.0.0.1:8000** in your browser.
+For step-by-step instructions to install dependencies, configure `.env`, run migrations, and launch the app on `http://127.0.0.1:8000`, see **[SETUP.md](SETUP.md)**.
 
 ---
 
@@ -139,6 +91,7 @@ Get-ChildItem -Path "frontend\js" -Recurse -Filter "*.js" | ForEach-Object { nod
 
 ## Project Documentation
 
+- [SETUP.md](SETUP.md) — Step-by-step local installation and localhost run guide
 - [ARCHITECTURE.md](ARCHITECTURE.md) — System design, 12-module pipeline, scoring engine, and AI fallback ladder
 - [SECURITY.md](SECURITY.md) — Privacy model, 24h auto-purge, PII & prompt-injection guards, and reporting
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Local workflow, code standards, and pull request checklist
