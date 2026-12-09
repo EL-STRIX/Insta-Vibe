@@ -196,7 +196,7 @@ class CollectionPipeline:
         except ProfileNotFound as e:
             logger.info("Profile '%s' not found.", profile.username)
             job.status = JobStatus.FAILED.value
-            job.error_code = ErrorCode.NOT_FOUND.value
+            job.error_code = ErrorCode.PROFILE_NOT_FOUND.value
             job.error_message = str(e)
             self.col_repo.update_module_status(
                 collection.id,
@@ -206,7 +206,7 @@ class CollectionPipeline:
             )
             if vibe:
                 vibe.status = JobStatus.FAILED.value
-                vibe.error_code = ErrorCode.NOT_FOUND.value
+                vibe.error_code = ErrorCode.PROFILE_NOT_FOUND.value
                 vibe.error_message = str(e)
             self.db.commit()
             return JobStatus.FAILED.value

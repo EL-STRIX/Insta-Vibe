@@ -15,22 +15,22 @@ export const EDGE_STATES = {
     action: (router) => router.navigate('/'),
   },
   PROFILE_NOT_FOUND: {
-    tag: 'Profile Not Found',
+    tag: 'Ghost Account',
     icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>`,
-    headline: 'No such account.',
-    desc: 'We couldn’t find an Instagram profile with this handle. Please double check the spelling or explore a popular public account.',
-    primary: 'Try another handle',
+    headline: 'Bestie, that @ doesn’t exist.',
+    desc: 'Checked the grid and came back empty—either there’s a typo in the handle or this account deleted itself into the void.',
+    primary: 'Try another @',
     quiet: 'Back to home',
     glow: 'rgba(255, 159, 28, 0.16)',
     samples: ['creators', 'natgeo', 'nasa'],
     action: (router) => router.navigate('/'),
   },
   PROFILE_PRIVATE: {
-    tag: 'Private Account',
+    tag: 'Locked Grid',
     icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
-    headline: "Locked account. We don't peek.",
-    desc: "This Instagram account is set to private. InstaVibe strictly honors user privacy and only benchmarks publicly accessible posts and grid reels.",
-    primary: 'Try a public profile',
+    headline: 'Locked up tight. Respecting the gate.',
+    desc: 'This account is private, and we don’t do creepy workarounds or ask for logins. Drop a public @ instead and let’s read the vibe.',
+    primary: 'Scan a public @',
     quiet: 'Back to home',
     glow: 'rgba(212, 255, 58, 0.18)',
     samples: ['creators', 'natgeo', 'spotify'],
@@ -69,9 +69,9 @@ export const EDGE_STATES = {
   NO_DATA: {
     tag: 'Empty Grid',
     icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`,
-    headline: 'Nothing to read yet.',
-    desc: 'This public account has no posts, captions, or grid media uploaded yet to evaluate aesthetics or calculate a vibe score.',
-    primary: 'Try another account',
+    headline: 'Zero posts, maximum mystery.',
+    desc: 'This public account hasn’t dropped any posts or reels yet, so there’s nothing for the vibe check to read.',
+    primary: 'Try another @',
     quiet: 'Back to home',
     glow: 'rgba(255, 255, 255, 0.1)',
     samples: ['creators', 'natgeo'],
@@ -98,11 +98,11 @@ export const EDGE_STATES = {
     action: (router) => router.navigate('/'),
   },
   NOT_FOUND: {
-    tag: 'Report Expired',
+    tag: 'Roll Expired',
     icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`,
-    headline: 'This roll has expired.',
-    desc: 'Old vibe sessions expire automatically to keep our database fresh and performant. You can generate a new scan in seconds.',
-    primary: 'Start a new scan',
+    headline: 'Cleared after 24 hours.',
+    desc: 'We wipe all stored profile data every 24 hours to keep things private and fresh. Run a quick re-scan anytime.',
+    primary: 'Scan again',
     quiet: 'Back to home',
     glow: 'rgba(212, 255, 58, 0.16)',
     action: (router) => router.navigate('/'),
@@ -142,7 +142,11 @@ export function renderEdgeState(container, router, errorCode, details = {}) {
         ← Back
       </button>
       <div class="wordmark-badge">
-        <span class="wordmark-icon">✦</span>
+        <svg class="wordmark-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
         <span class="wordmark">InstaVibe</span>
       </div>
       <div class="header-actions">
