@@ -1,120 +1,151 @@
 # InstaVibe — The Darkroom Vibe Check
 
-[![CI](https://github.com/instavibe/instavibe/actions/workflows/ci.yml/badge.svg)](https://github.com/instavibe/instavibe/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+> Enter a public Instagram handle. Watch the film develop. Get a brutally honest (or wholesome) Gen-Z vibe dossier—built from real grid signals, deterministic scoring, and AI synthesis.
 
-InstaVibe is an entertainment-first Instagram vibe-check web application built with a premium camera darkroom aesthetic. Given a public Instagram handle, it develops an evidence-based archetype, vibe score, Gen-Z roast lines, signals (red/green flags), deterministic radar scores, quests, and an on-demand coach-style Profile Review.
-
----
-
-## 1. Principles & Free-Only Policy
-
-- **100% Free Stack:** Zero paid APIs, no proxies, no cloud credits required. Runs entirely on free open-source infrastructure (FastAPI, MySQL, vanilla JS, Instaloader, and free-tier Groq API).
-- **Public Data Only:** Never asks for Instagram passwords, cookies, or credentials.
-- **Privacy First:** Never stores follower, following, or commenter usernames, raw IP addresses, or secrets. All cached collections auto-purge in 30 days. One-click opt-out available.
-- **Worker Isolation:** The API never calls Instagram or Groq directly; background worker processes collection and AI synthesis asynchronously.
-- **Deterministic Facts:** Python computes all statistics, radar axes, archetype assignment, and overall rating; AI text numbers must pass verification against computed facts.
-- **Instagram Terms Note (PRD §13):** Automated collection may conflict with Instagram Terms of Use and datacenter IPs are frequently blocked. InstaVibe gracefully detects blocks and checkpoint challenges, triggers automatic cooldowns, and falls back to cached results.
+InstaVibe is an entertainment-first Instagram profile analyzer wrapped in a **camera darkroom** aesthetic. Instead of generic templates or empty guesses, it inspects a public profile's actual posts, captions, hashtags, cadence, and engagement patterns—computes a deterministic 6-axis **Aura Radar** and **Vibe Score** in Python—and pairs those facts with an AI-written Gen-Z roast, green/red flags, side quests, full profile story, and shareable **9:16 / 1:1** darkroom cards.
 
 ---
 
-## 2. Quick Start (Local Development)
+## Why InstaVibe?
+
+Most "profile analyzer" tools either ask for your Instagram password (a huge security risk) or spit out the exact same horoscope-style copy for every account. InstaVibe takes a different approach:
+
+- **Zero-Login, Public Grid Only:** Never asks for Instagram passwords, cookies, or OAuth tokens.
+- **Deterministic Math First, AI Second:** Python computes all statistics, radar axes (`Main char`, `Aesthetic`, `Consistency`, `Chaos`, `Hype`, `Mystery`), archetype, and Vibe Score (`0–100`). The LLM only writes the narrative around verified facts.
+- **12-Module Profile Pipeline:** Extracts and derives signals across profile metadata, posts, reels, likes/hidden-likes, mentions, locations, hashtags, audio, collaborations, external links, analytics, and snapshot history.
+- **3 Tone Modes & 2 Scan Depths:**
+  - **Tones:** `Soft` (`wholesome`), `Medium` (`medium`), and `Unhinged` (`unhinged`)
+  - **Depths:** `Quick` (up to **24** posts) and `Deep` (up to **50** posts)
+- **Built-in Share Cards & Coach Review:** Export high-DPI **9:16 Story** or **1:1 Square** PNG cards with Aura Radar, Vibe DNA, and highlight roast (`by EL-STRIX`), or request an on-demand Coach Review with a 4-week plan and bio/hashtag ideas.
+- **24-Hour Auto-Wipe Privacy:** Every cached profile, collection, vibe report, and media asset is automatically purged after **24 hours**, with one-click manual deletion also available in Settings.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Backend API** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, SlowAPI |
+| **Background Worker** | Async job loop (`backend.app.worker.main`) + 24h `PurgeService` |
+| **Database** | SQLAlchemy 2 + Alembic (SQLite for local dev, MySQL 8.0+ ready) |
+| **Collection** | `InstaloaderProvider` (zero-login public profile & post scraping) |
+| **AI Synthesis** | Groq API (`qwen/qwen3.8-27b` primary, `llama-3.3-70b-versatile` fallback) with 4-level ladder |
+| **Frontend** | Vanilla ES Modules (no build step), CSS Darkroom/Paper themes, Canvas 2D share renderer |
+| **Testing & Lint** | `pytest` (128 tests), `ruff`, `node --check` |
+
+---
+
+## Quick Start (Local Development)
 
 ### Prerequisites
-- Python 3.11+
-- MySQL 8.0+ (or SQLite in testing)
-- Node.js / Modern Browser (Chrome, Safari, Firefox)
+- **Python 3.11+**
+- **Node.js** *(optional, for `node --check` JS syntax verification)*
+- A free **Groq API Key** *(optional in `testing`; if unset or `mock_*` in dev/test, mock AI responses are used)*
 
-### Installation
+### 1. Clone & Create Virtual Environment
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/instavibe/instavibe.git
-   cd instavibe
-   ```
+```powershell
+git clone <your-repo-url>
+cd "Insta Vibe"
 
-2. **Set up Python Virtual Environment:**
-   ```bash
-   python -m venv .venv
-   # Windows PowerShell:
-   .venv\Scripts\Activate.ps1
-   # macOS / Linux:
-   source .venv/bin/activate
-   pip install -r backend/requirements.txt
-   ```
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
 
-3. **Configure Environment Variables:**
-   ```bash
-   cp .env.example .env
-   ```
+pip install -r backend/requirements.txt
+```
 
-4. **Database Migrations:**
-   ```bash
-   alembic -c backend/alembic.ini upgrade head
-   ```
+### 2. Configure Environment Variables
 
-5. **Start API Server:**
-   ```bash
-   uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-   ```
+Copy `.env.example` to `.env` and set your `GROQ_API_KEY` and `HASH_SALT`:
 
-6. **Start Background Worker:**
-   ```bash
-   python -m backend.app.worker.worker
-   ```
+```powershell
+cp .env.example .env
+```
 
-7. **Open App:**
-   Visit `http://localhost:8000` in your browser.
+### 3. Run Database Migrations
+
+```powershell
+alembic -c alembic.ini upgrade head
+```
+
+### 4. Start the App (Two Terminals Required)
+
+InstaVibe separates web requests from scraping and AI synthesis, so run the API server and worker side-by-side:
+
+**Terminal 1 — FastAPI Web Server (`uvicorn`):**
+```powershell
+.venv\Scripts\uvicorn.exe backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+**Terminal 2 — Background Worker:**
+```powershell
+.venv\Scripts\python.exe -m backend.app.worker.main
+```
+
+Then open **http://127.0.0.1:8000** in your browser.
 
 ---
 
-## 3. Environment Variables Reference
+## Key Features at a Glance
+
+- **Darkroom Scan Experience:** Live 5-stage progress tracker (`Resolving public profile` → `Reading posts & reels` → `Computing grid signals` → `Writing Gen-Z vibe check` → `Finalizing dossier`) with optional sound & reduced-motion controls.
+- **Dossier & Story Modes:** Switch seamlessly between the full scrollable dossier and a 7-slide swipeable Story view.
+- **Smart Edge States:** Friendly Gen-Z feedback when a profile is private/locked, doesn't exist, or hits an Instagram cooldown.
+- **Darkroom & Paper Themes:** Instant dark/light mode toggle across landing, scan, dossier, and share cards.
+
+---
+
+## Environment Variables Reference
+
+All configuration lives in [config.py](backend/app/core/config.py) via `pydantic-settings`:
 
 | Variable | Default | Description |
-| :--- | :--- | :--- |
-| `APP_ENV` | `development` | Application environment (`development`, `testing`, `production`). |
-| `DATABASE_URL` | `mysql+pymysql://...` | Database connection URL. |
-| `HASH_SALT` | *required in prod* | Secret salt for device and IP hashing. |
-| `DATA_PROVIDER` | `instaloader` | Collection provider (`instaloader`). |
-| `GROQ_API_KEY` | `""` | Free-tier Groq API key (mocked fallback used if empty). |
-| `GROQ_MODEL` | `llama-3.3-70b-versatile` | Groq LLM model name. |
-| `DAILY_SCANS_PER_DEVICE` | `10` | Daily scan cap per device ID. |
-| `DAILY_SCANS_PER_IP` | `30` | Daily scan cap per hashed client IP. |
-| `DAILY_REVIEWS_PER_DEVICE` | `3` | Daily profile review cap per device. |
-| `DAILY_REVIEWS_PER_IP` | `10` | Daily profile review cap per hashed IP. |
-| `MEDIA_PROXY_ENABLED` | `true` | Whether avatar and thumbnail proxy is enabled. |
-| `PURGE_RETENTION_DAYS` | `30` | Number of days before stored collections auto-purge. |
+|---|---|---|
+| `APP_ENV` | `development` | `development`, `testing`, or `production` |
+| `DATABASE_URL` | `None` *(SQLite/MySQL)* | Full SQLAlchemy connection string |
+| `DATA_PROVIDER` | `instaloader` | Data collection backend |
+| `GROQ_API_KEY` | `""` | Groq API key (required outside `testing`) |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Primary Groq LLM |
+| `GROQ_FALLBACK_MODEL` | `llama-3.3-70b-versatile` | Fast fallback Groq LLM |
+| `QUICK_MAX_POSTS` | `24` | Max posts scanned in Quick mode |
+| `FULL_MAX_POSTS` | `50` | Max posts scanned in Deep mode |
+| `CACHE_TTL_HOURS` | `24` | Cached scan lifetime in hours |
+| `RETENTION_DAYS` | `1` | Days before stored data auto-purges (24h) |
+| `DAILY_SCANS_PER_DEVICE` | `5` | Daily scan limit per device ID |
+| `DAILY_SCANS_PER_IP` | `20` | Daily scan limit per hashed IP |
+| `DAILY_REVIEWS_PER_DEVICE` | `10` | Daily Coach Review limit per device |
+| `DAILY_REVIEWS_PER_IP` | `30` | Daily Coach Review limit per hashed IP |
+| `HASH_SALT` | `change_me` | Salt for device/IP privacy hashing |
 
 ---
 
-## 4. MySQL Backup and Restore
+## Verification & Quality Checks
 
-To take a complete backup of the database:
-```bash
-mysqldump -u instavibe_app -p instavibe > backup_instavibe_$(date +%Y%m%d).sql
-```
+```powershell
+# Run backend test suite (128 tests)
+.venv\Scripts\pytest.exe backend/tests -q
 
-To restore from a backup:
-```bash
-mysql -u instavibe_app -p instavibe < backup_instavibe_20261124.sql
-```
+# Lint & formatting check
+.venv\Scripts\ruff.exe check backend/app backend/tests
 
----
-
-## 5. Running Tests & Quality Checks
-
-Run all unit, integration, and security tests:
-```bash
-# Run complete test suite (136 tests)
-pytest backend/tests -v
-
-# Run linter and formatting checks
-ruff check .
-ruff format --check .
+# Frontend JS syntax check (PowerShell)
+Get-ChildItem -Path "frontend\js" -Recurse -Filter "*.js" | ForEach-Object { node --check $_.FullName }
 ```
 
 ---
 
-## 6. License
+## Project Documentation
 
-MIT License. See [LICENSE](LICENSE) for details.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System design, 12-module pipeline, scoring engine, and AI fallback ladder
+- [SECURITY.md](SECURITY.md) — Privacy model, 24h auto-purge, PII & prompt-injection guards, and reporting
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Local workflow, code standards, and pull request checklist
+
+---
+
+## Author & License
+
+Built by **EL-STRIX**.  
+Licensed under the **MIT License**.
