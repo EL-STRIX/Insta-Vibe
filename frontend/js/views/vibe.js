@@ -481,7 +481,7 @@ export function renderVibe(container, router, vibeId) {
               </h1>
 
               <div style="font-size:14px; color:var(--muted-light); line-height:1.5;">
-                ${escapeHtml(archetype.tagline)}
+                ${escapeHtml(String(archetype.tagline || '').replace(/\b(?:in a |with |over )?\d[\d,]*[- ]?(?:post|posts|follower|followers|following|slide|slides)\b/gi, '').replace(/\s{2,}/g, ' ').trim())}
               </div>
 
               <div style="display:flex; gap:16px; margin-top:4px; font-family:var(--font-mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;">
