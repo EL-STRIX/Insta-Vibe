@@ -541,8 +541,8 @@ def list_device_vibes(
                 if st.metric_key == "vibe_score" and st.value is not None:
                     vibe_score = int(round(float(st.value)))
                 elif st.metric_key == "archetype" and st.details:
-                    archetype = st.details.get("archetype")
-                    aura = st.details.get("aura")
+                    archetype = st.details.get("name") or st.details.get("archetype")
+                    aura = st.details.get("key") or st.details.get("aura")
 
         if v.collection_id:
             snap_row = db.scalars(

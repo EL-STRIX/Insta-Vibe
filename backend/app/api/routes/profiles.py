@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_db, get_device_id
@@ -58,8 +58,8 @@ def opt_out_delete_profile_data(
         except OSError:
             pass
 
-    # 2. Delete the profile record via single SQL DELETE so DB ON DELETE CASCADE removes all linked rows cleanly
-    db.execute(delete(Profile).where(Profile.id == profile.id))
+    # 2. Delete the profile record; MySQL/SQLite cascades remove all linked rows
+    db.delete(profile)
     db.commit()
 
     return SuccessResponse(

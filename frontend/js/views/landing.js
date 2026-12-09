@@ -185,6 +185,13 @@ export function renderLanding(container, router) {
     haptics.tap();
     updateDepth(selectedDepth === DEPTHS.QUICK ? DEPTHS.FULL : DEPTHS.QUICK);
   });
+  depthTrack.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      haptics.tap();
+      updateDepth(selectedDepth === DEPTHS.QUICK ? DEPTHS.FULL : DEPTHS.QUICK);
+    }
+  });
   depthQuickLabel.addEventListener('click', () => updateDepth(DEPTHS.QUICK));
   depthFullLabel.addEventListener('click', () => updateDepth(DEPTHS.FULL));
 
@@ -193,10 +200,13 @@ export function renderLanding(container, router) {
   // ---------------------------------------------------------------------------
   function cleanHandle(raw) {
     let s = raw.trim();
-    // Strip URL prefixes: https://instagram.com/username or instagram.com/username
+    // Strip URL prefixes: https://instagram.com/username or instagram.com/username/reels
     s = s.replace(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\//i, '');
     s = s.replace(/[?#].*$/, '');
     s = s.replace(/^\/+|\/+$/g, '');
+    if (s.includes('/')) {
+      s = s.split('/')[0];
+    }
     s = s.replace(/^@+/, '');
     return s.toLowerCase();
   }
@@ -294,11 +304,11 @@ export function renderLanding(container, router) {
   async function loadRollsShelf() {
     try {
       const history = await api.listVibes();
-      const vibes = history?.vibes || [];
+      const vibes = history?.items || history?.vibes || [];
 
       if (vibes.length > 0) {
         shelfSection.style.display = 'block';
-        shelfTitle.textContent = 'RECENT ANALYSES';
+        shelfTitle.textContent = 'Recent analyses';
         renderShelfItems(vibes.slice(0, 8));
       } else {
         shelfSection.style.display = 'none';
@@ -310,13 +320,20 @@ export function renderLanding(container, router) {
 
   window.addEventListener('instavibe:profile-purged', loadRollsShelf);
 
+  const esc = (str) =>
+    String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
   function renderShelfItems(items) {
     rollsShelf.innerHTML = '';
     items.forEach((item) => {
-      const username = item.profile?.username || 'user';
-      const vibeId = item.id;
-      const archetypeKey = item.report?.archetype?.key || 'the_curator';
-      const archetypeName = item.report?.archetype?.name || 'Vibe Check';
+      const username = item.username || item.profile?.username || 'user';
+      const vibeId = item.vibe_id || item.id;
+      const archetypeKey = item.aura || item.report?.archetype?.key || 'the_curator';
+      const archetypeName = item.archetype || item.report?.archetype?.name || 'Vibe check';
 
       const card = document.createElement('div');
       card.className = 'contact-card spring-press';
@@ -329,15 +346,22 @@ export function renderLanding(container, router) {
       card.innerHTML = `
         <div class="contact-card-top">
           <span class="contact-card-dot" style="background:${gradient};"></span>
-          <span class="contact-card-badge">${archetypeName}</span>
+          <span class="contact-card-badge">${esc(archetypeName)}</span>
         </div>
-        <div class="contact-card-handle">@${username}</div>
+        <div class="contact-card-handle">@${esc(username)}</div>
       `;
 
-      card.addEventListener('click', () => {
+      const openCard = () => {
         haptics.tap();
         if (vibeId) {
           router.navigate(`/vibe/${vibeId}`);
+        }
+      };
+      card.addEventListener('click', openCard);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCard();
         }
       });
 
@@ -368,6 +392,7 @@ export function renderLanding(container, router) {
   return {
     destroy: () => {
       if (cycleInterval) clearInterval(cycleInterval);
+      window.removeEventListener('instavibe:profile-purged', loadRollsShelf);
       settingsSheet.destroy();
       privacySheet.destroy();
     },
