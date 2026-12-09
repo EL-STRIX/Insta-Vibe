@@ -101,7 +101,7 @@ export function renderLanding(container, router) {
               </div>
               <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Deep</span>
             </div>
-            <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '100 posts' : '24 posts'}</span>
+            <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '50 posts' : '24 posts'}</span>
           </div>
         </div>
       </section>
@@ -171,7 +171,7 @@ export function renderLanding(container, router) {
       depthThumb.classList.add('full');
       depthFullLabel.classList.add('active');
       depthQuickLabel.classList.remove('active');
-      depthHelper.textContent = '100 posts';
+      depthHelper.textContent = '50 posts';
       depthTrack.setAttribute('aria-checked', 'true');
     } else {
       depthThumb.classList.remove('full');

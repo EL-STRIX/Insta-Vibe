@@ -15,7 +15,7 @@ def test_valid_settings():
     )
     assert settings.DATA_PROVIDER == "instaloader"
     assert settings.QUICK_MAX_POSTS == 24
-    assert settings.FULL_MAX_POSTS == 100
+    assert settings.FULL_MAX_POSTS == 50
     assert settings.database_url.startswith(("mysql+pymysql://", "sqlite:///"))
 
 

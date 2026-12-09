@@ -39,7 +39,7 @@ class Settings(BaseSettings):
 
     # Scopes, Limits & Retention
     QUICK_MAX_POSTS: int = Field(default=24, ge=1, le=100)
-    FULL_MAX_POSTS: int = Field(default=100, ge=1, le=200)
+    FULL_MAX_POSTS: int = Field(default=50, ge=1, le=200)
     QUICK_COMMENT_POSTS: int = Field(default=3, ge=1, le=20)
     QUICK_COMMENTS_PER_POST: int = Field(default=8, ge=1, le=50)
     CACHE_TTL_HOURS: int = Field(default=24, ge=1)
