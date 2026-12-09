@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
@@ -17,11 +16,8 @@ from backend.app.core.exceptions import (
     TemporaryFailure,
 )
 from backend.app.providers import (
-    CommentData,
     DataSourceProvider,
     InstaloaderProvider,
-    PostData,
-    ProfileData,
     get_provider,
 )
 

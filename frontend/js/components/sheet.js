@@ -12,7 +12,11 @@ export class Sheet {
 
   render() {
     let el = document.getElementById(`sheet-${this.id}`);
-    if (el) return el;
+    if (el) {
+      if (el === this.backdrop) return el;
+      // Remove stale sheet from an earlier instance so fresh props/content always render
+      el.parentNode?.removeChild(el);
+    }
 
     el = document.createElement('div');
     el.id = `sheet-${this.id}`;
@@ -83,6 +87,9 @@ export class Sheet {
     }
     this.isOpen = false;
     document.removeEventListener('keydown', this._handleKeyDown);
+    if (typeof this.onClose === 'function') {
+      this.onClose();
+    }
   }
 
   _handleKeyDown(e) {

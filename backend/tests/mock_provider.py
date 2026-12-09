@@ -8,7 +8,6 @@ from datetime import UTC, datetime, timedelta
 from backend.app.core.exceptions import ProfileNotFound, ProfilePrivate
 from backend.app.providers.base import (
     CommentData,
-    DataSourceProvider,
     PostData,
     ProfileData,
 )

@@ -16,7 +16,7 @@ from backend.app.core.constants import (
     ModuleStatus,
 )
 from backend.app.core.exceptions import RateLimited
-from backend.app.db.models.content import Comment, Post, TaggedPost
+from backend.app.db.models.content import Post
 from backend.app.db.models.job import Job
 from backend.app.db.repositories import (
     CollectionRepository,
@@ -26,10 +26,10 @@ from backend.app.db.repositories import (
 )
 from backend.app.pipeline.collector import CollectionPipeline
 from backend.app.providers import ProfileData
-from backend.tests.mock_provider import TestMockProvider as DemoProvider
 from backend.app.worker.circuit_breaker import CircuitBreaker
 from backend.app.worker.claim import claim_next_job
 from backend.app.worker.recovery import recover_stale_jobs
+from backend.tests.mock_provider import TestMockProvider as DemoProvider
 
 
 # =========================================================================

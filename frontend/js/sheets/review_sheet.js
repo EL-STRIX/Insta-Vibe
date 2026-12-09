@@ -8,7 +8,19 @@ import { haptics } from '../a11y.js';
 
 export function createReviewSheet(vibeId, vibeData, onReviewReady = null) {
   let pollTimer = null;
+  let textInterval = null;
   let activeWeek = 1;
+
+  function clearTimers() {
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+    if (textInterval) {
+      clearInterval(textInterval);
+      textInterval = null;
+    }
+  }
 
   // Local checklist storage helpers
   const storageKey = `review-done:${vibeId}`;
@@ -41,6 +53,8 @@ export function createReviewSheet(vibeId, vibeData, onReviewReady = null) {
       </div>
     `;
 
+    sheet.onClose = clearTimers;
+
     const root = container.querySelector('#review-root');
 
     async function loadReview() {
@@ -59,7 +73,7 @@ export function createReviewSheet(vibeId, vibeData, onReviewReady = null) {
     }
 
     function renderState(state, reviewData, pollAfterMs = 1500) {
-      if (pollTimer) clearTimeout(pollTimer);
+      clearTimers();
 
       if (state === 'none') {
         renderNone();
@@ -127,13 +141,13 @@ export function createReviewSheet(vibeId, vibeData, onReviewReady = null) {
       `;
 
       const lineEl = root.querySelector('#pending-rotating-line');
-      const textInterval = setInterval(() => {
+      textInterval = setInterval(() => {
         lineIdx = (lineIdx + 1) % lines.length;
         if (lineEl) lineEl.textContent = lines[lineIdx];
       }, 2500);
 
       pollTimer = setTimeout(async () => {
-        clearInterval(textInterval);
+        clearTimers();
         await loadReview();
       }, pollAfterMs || 1500);
     }
