@@ -491,7 +491,7 @@ export function createShareSheet(vibeData, report) {
       ctx.textAlign = 'right';
       ctx.fillStyle = C.muted;
       ctx.font = '400 18px "DM Mono", ui-monospace, monospace';
-      ctx.fillText('Public grid · Auto-wiped in 24h', innerX + innerW, footY);
+      ctx.fillText('by EL-STRIX', innerX + innerW, footY);
     }
 
     function updateFormat(fmt) {
