@@ -12,6 +12,7 @@ import { getAuraGradient } from '../aura.js';
 export function renderLanding(container, router) {
   let selectedTone = settingsManager.settings.tone || TONES.MEDIUM;
   let selectedDepth = DEPTHS.QUICK;
+  let selectedMode = 'solo'; // 'solo' | 'battle'
   let inFlight = false;
   let cycleInterval = null;
 
@@ -54,6 +55,12 @@ export function renderLanding(container, router) {
 
       <!-- Clean Command Card -->
       <section class="scan-card">
+        <!-- Mode Switcher: Solo Scan vs Vibe Battle -->
+        <div class="battle-mode-row" role="tablist" aria-label="Analysis mode">
+          <button id="mode-solo-btn" class="battle-mode-chip active spring-press" role="tab" aria-selected="true">Solo Scan</button>
+          <button id="mode-battle-btn" class="battle-mode-chip spring-press" role="tab" aria-selected="false">Vibe Battle (1v1)</button>
+        </div>
+
         <!-- Integrated Search Bar -->
         <div id="input-pill" class="search-bar">
           <div class="search-input-wrapper">
@@ -74,6 +81,22 @@ export function renderLanding(container, router) {
             <span class="btn-label">Analyze</span>
             <span class="btn-arrow">→</span>
           </button>
+        </div>
+        <div id="battle-second-pill" class="search-bar battle-second-bar" style="display:none; margin-top:10px;">
+          <div class="search-input-wrapper">
+            <span class="input-prefix">VS @</span>
+            <input
+              id="handle-b-input"
+              class="handle-field"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="challenger username"
+              aria-label="Second Instagram username for Vibe Battle"
+            />
+          </div>
         </div>
         <div id="input-feedback" class="input-feedback" role="alert"></div>
 
@@ -127,6 +150,10 @@ export function renderLanding(container, router) {
   // ---------------------------------------------------------------------------
   const cycleEl = container.querySelector('#cycle-word');
   const handleInput = container.querySelector('#handle-input');
+  const handleBInput = container.querySelector('#handle-b-input');
+  const battleSecondPill = container.querySelector('#battle-second-pill');
+  const modeSoloBtn = container.querySelector('#mode-solo-btn');
+  const modeBattleBtn = container.querySelector('#mode-battle-btn');
   const inputPill = container.querySelector('#input-pill');
   const feedbackEl = container.querySelector('#input-feedback');
 
@@ -244,8 +271,38 @@ export function renderLanding(container, router) {
     }
   });
 
+  handleBInput.addEventListener('input', () => {
+    battleSecondPill.classList.remove('error');
+    feedbackEl.textContent = '';
+  });
+
+  handleBInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      submitForm();
+    }
+  });
+
+  function setMode(mode) {
+    selectedMode = mode;
+    const isBattle = mode === 'battle';
+    modeSoloBtn.classList.toggle('active', !isBattle);
+    modeSoloBtn.setAttribute('aria-selected', String(!isBattle));
+    modeBattleBtn.classList.toggle('active', isBattle);
+    modeBattleBtn.setAttribute('aria-selected', String(isBattle));
+    battleSecondPill.style.display = isBattle ? 'flex' : 'none';
+    const lbl = developBtn.querySelector('.btn-label');
+    if (lbl) lbl.textContent = isBattle ? 'Battle' : 'Analyze';
+    feedbackEl.textContent = '';
+    inputPill.classList.remove('error');
+    battleSecondPill.classList.remove('error');
+    haptics.tap();
+  }
+
+  modeSoloBtn.addEventListener('click', () => setMode('solo'));
+  modeBattleBtn.addEventListener('click', () => setMode('battle'));
+
   // ---------------------------------------------------------------------------
-  // Submit Action ("Analyze")
+  // Submit Action ("Analyze" / "Battle")
   // ---------------------------------------------------------------------------
   const developBtn = container.querySelector('#develop-btn');
   const shutterFlash = container.querySelector('#shutter-flash');
@@ -253,20 +310,40 @@ export function renderLanding(container, router) {
   async function submitForm() {
     if (inFlight) return;
 
-    const { valid, error, handle } = validateInput(handleInput.value);
-    if (!valid) {
+    const first = validateInput(handleInput.value);
+    if (!first.valid) {
       haptics.error();
       inputPill.classList.add('shake', 'error');
-      feedbackEl.textContent = error;
-      announceLiveRegion(error, true);
+      feedbackEl.textContent = first.error;
+      announceLiveRegion(first.error, true);
       setTimeout(() => inputPill.classList.remove('shake'), 400);
       return;
+    }
+
+    let second = null;
+    if (selectedMode === 'battle') {
+      second = validateInput(handleBInput.value);
+      if (!second.valid) {
+        haptics.error();
+        battleSecondPill.classList.add('shake', 'error');
+        feedbackEl.textContent = second.error;
+        announceLiveRegion(second.error, true);
+        setTimeout(() => battleSecondPill.classList.remove('shake'), 400);
+        return;
+      }
+      if (first.handle === second.handle) {
+        haptics.error();
+        battleSecondPill.classList.add('shake', 'error');
+        feedbackEl.textContent = 'Pick two different handles to start a Vibe Battle.';
+        setTimeout(() => battleSecondPill.classList.remove('shake'), 400);
+        return;
+      }
     }
 
     inFlight = true;
     developBtn.disabled = true;
     const btnLabel = developBtn.querySelector('.btn-label');
-    if (btnLabel) btnLabel.textContent = 'Analyzing...';
+    if (btnLabel) btnLabel.textContent = selectedMode === 'battle' ? 'Matching...' : 'Analyzing...';
     haptics.tap();
     sound.shutter();
 
@@ -277,16 +354,19 @@ export function renderLanding(container, router) {
     }
 
     try {
-      const res = await api.createVibe(handle, selectedDepth, selectedTone);
-
-      // Handle existing scan or newly created scan
-      if (res && res.vibe_id) {
-        if (res.cached && res.status === 'completed') {
-          // Cached report ready -> directly jump to result
-          router.navigate(`/vibe/${res.vibe_id}`);
-        } else {
-          // In-flight or fresh scan -> jump to scan developing view
-          router.navigate(`/scan/${res.vibe_id}`);
+      if (selectedMode === 'battle') {
+        const battleRes = await api.createBattle(first.handle, second.handle, selectedDepth, selectedTone);
+        if (battleRes && battleRes.vibe_a_id && battleRes.vibe_b_id) {
+          router.navigate(`/battle/${battleRes.vibe_a_id}/${battleRes.vibe_b_id}`);
+        }
+      } else {
+        const res = await api.createVibe(first.handle, selectedDepth, selectedTone);
+        if (res && res.vibe_id) {
+          if (res.cached && res.status === 'completed') {
+            router.navigate(`/vibe/${res.vibe_id}`);
+          } else {
+            router.navigate(`/scan/${res.vibe_id}`);
+          }
         }
       }
     } catch (err) {
@@ -298,7 +378,7 @@ export function renderLanding(container, router) {
     } finally {
       inFlight = false;
       developBtn.disabled = false;
-      if (btnLabel) btnLabel.textContent = 'Analyze';
+      if (btnLabel) btnLabel.textContent = selectedMode === 'battle' ? 'Battle' : 'Analyze';
     }
   }
 

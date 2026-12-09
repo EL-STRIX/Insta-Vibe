@@ -126,6 +126,15 @@ export const api = {
   // Metadata / Demo Rolls
   getMeta: () => request('/meta'),
 
+  // Head-to-Head Vibe Battle
+  createBattle: (profileA, profileB, depth, tone) =>
+    request('/battle', {
+      method: 'POST',
+      body: { profile_a: profileA, profile_b: profileB, depth, tone },
+    }),
+
+  getBattle: (vibeAId, vibeBId) => request(`/battle/${vibeAId}/${vibeBId}`),
+
   // Profile data opt-out removal
   deleteProfileData: (username) =>
     request(`/profiles/${encodeURIComponent(username)}/data`, {

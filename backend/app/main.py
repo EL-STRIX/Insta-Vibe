@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 
 from backend.app.api.routes import (
+    battle_router,
     health_router,
     media_router,
     meta_router,
@@ -215,6 +216,7 @@ def create_app() -> FastAPI:
     api_v1_router.include_router(meta_router)
     api_v1_router.include_router(media_router)
     api_v1_router.include_router(profiles_router)
+    api_v1_router.include_router(battle_router)
     app.include_router(api_v1_router)
 
     # Root-level aliases for utility endpoints

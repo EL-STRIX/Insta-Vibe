@@ -1707,3 +1707,243 @@
 }
 
 
+
+/* --------------------------------------------------------------------------
+   Vibe Battle (1v1 Mode & Battle Dossier)
+   -------------------------------------------------------------------------- */
+.battle-mode-row {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  margin-bottom: 12px;
+}
+
+.battle-mode-chip {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--duration-state) var(--ease-out);
+}
+
+.battle-mode-chip.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.battle-second-bar {
+  padding-right: 14px;
+}
+
+.battle-main {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 20px 64px;
+}
+
+.battle-loading-card,
+.battle-hero-card,
+.battle-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+}
+
+.battle-loading-card {
+  max-width: 480px;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.battle-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.battle-vs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.battle-fighter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.battle-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-a { background: #D4FF00; }
+.dot-b { background: #38BDF8; }
+
+.battle-handle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.battle-arch {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.battle-vs-badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.battle-compat-box {
+  padding-top: 18px;
+  text-align: center;
+}
+
+.battle-compat-score {
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--acid);
+  margin: 4px 0;
+}
+
+.battle-tier-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.battle-verdict {
+  margin: 8px auto 0;
+  max-width: 620px;
+  font-size: 14px;
+  color: var(--muted-light);
+  line-height: 1.5;
+}
+
+.battle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.battle-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.battle-card-head h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.battle-radar-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.battle-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.battle-axes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.battle-axis-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted-light);
+  margin-bottom: 4px;
+}
+
+.battle-axis-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.battle-bar-a,
+.battle-bar-b {
+  height: 6px;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.battle-bar-a { background: #D4FF00; }
+.battle-bar-b { background: #38BDF8; }
+
+.battle-superlatives {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.battle-sup-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.battle-roast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.battle-roast-item {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.battle-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}

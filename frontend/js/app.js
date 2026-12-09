@@ -4,6 +4,7 @@ import { Router } from './router.js';
 import { renderLanding } from './views/landing.js';
 import { renderScan } from './views/scan.js';
 import { renderVibe } from './views/vibe.js';
+import { renderBattle } from './views/battle.js';
 
 function bootstrap() {
   const appContainer = document.getElementById('app');
@@ -16,6 +17,7 @@ function bootstrap() {
     '/': () => renderLanding(appContainer, router),
     '/scan/:id': (id) => renderScan(appContainer, router, id),
     '/vibe/:id': (id) => renderVibe(appContainer, router, id),
+    '/battle/:vibeA/:vibeB': (vibeA, vibeB) => renderBattle(appContainer, router, vibeA, vibeB),
   };
 
   const router = new Router(routes);
