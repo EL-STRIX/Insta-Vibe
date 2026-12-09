@@ -264,10 +264,24 @@ class GroqClient:
                 except Exception as e:
                     err_msg = str(e).lower()
                     logger.warning("Groq API call error on attempt %d: %s", attempt, e)
+                    # Non-retryable client/schema errors: fail fast without wasting calls/tokens
+                    if any(
+                        code in err_msg
+                        for code in ("400", "401", "403", "invalid_request_error", "json_validate_failed")
+                    ):
+                        raise AIUnavailableException(f"Groq API call failed: {e}") from e
+
                     if "429" in err_msg or "rate limit" in err_msg or "503" in err_msg:
-                        backoff = (2**attempt) + random.uniform(0.5, 1.5)
-                        time.sleep(backoff)
-                    elif attempt == max_retries:
+                        import re as _re
+
+                        m_wait = _re.search(r"try again in\s+(\d+(?:\.\d+)?)s", err_msg)
+                        wait_s = float(m_wait.group(1)) if m_wait else 0.0
+                        # If rate-limit window is >8s or we already retried, fail fast to fallback model
+                        if wait_s > 8.0 or attempt >= min(2, max_retries):
+                            raise AIUnavailableException(f"Groq rate-limited: {e}") from e
+                        backoff = max(wait_s + 0.5, (2**attempt) + random.uniform(0.3, 0.8))
+                        time.sleep(min(backoff, 9.0))
+                    elif attempt >= max_retries:
                         raise AIUnavailableException(f"Groq API call failed: {e}") from e
 
         raise AIUnavailableException("Groq API calls exhausted all retry attempts.")

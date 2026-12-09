@@ -207,6 +207,7 @@ def execute_ladder(
     # =========================================================================
     # Level 1: Primary Call
     # =========================================================================
+    primary_unavailable = False
     try:
         data, usage = groq_client.generate_json(
             system_prompt=system_prompt,
@@ -227,23 +228,24 @@ def execute_ladder(
     except Exception as exc:
         logger.warning(f"[{pass_name}] Level 1 call failed: {exc}")
         last_errors = [f"Execution error: {exc}"]
+        primary_unavailable = True
 
     if max_level <= 1:
         fb = fallback_fn()
         return fb, 6, total_tokens, time.time() - start_time
 
     # =========================================================================
-    # Level 2: Repair Call with Validation Error Feedback
+    # Level 2: Compact Repair Call (skip if primary model is rate-limited/down)
     # =========================================================================
     repair_prompt = load_prompt("repair.txt")
-    if last_candidate and repair_prompt:
+    if not primary_unavailable and last_candidate and repair_prompt:
         try:
             error_list_str = "\n".join(f"- {err}" for err in last_errors)
+            compact_prev = json.dumps(last_candidate, separators=(",", ":"), ensure_ascii=False)
             repair_user = (
-                f"Original Task Prompt:\n{user_prompt}\n\n"
-                f"Previous Attempt That Failed:\n{json.dumps(last_candidate, indent=2)}\n\n"
+                f"Previous JSON That Failed:\n{compact_prev}\n\n"
                 f"Specific Validation Errors To Fix:\n{error_list_str}\n\n"
-                "Fix each error completely. Output ONLY the corrected full JSON."
+                "Fix ONLY those errors while keeping valid fields intact. Output ONLY the corrected compact JSON."
             )
             data, usage = groq_client.generate_json(
                 system_prompt=repair_prompt,
@@ -267,36 +269,42 @@ def execute_ladder(
         except Exception as exc:
             logger.warning(f"[{pass_name}] Level 2 repair call failed: {exc}")
             last_errors.append(f"Level 2 error: {exc}")
+            primary_unavailable = True
 
     if max_level <= 2:
         fb = fallback_fn()
         return fb, 6, total_tokens, time.time() - start_time
 
     # =========================================================================
-    # Level 3: 60% Budget Retry with Lower Temperature
+    # Level 3: Clean Trimmed Retry (skip if primary model is rate-limited/down)
     # =========================================================================
-    try:
-        # Trim user prompt to 60% if possible
-        trimmed_prompt = (
-            user_prompt[: int(len(user_prompt) * 0.6)] if len(user_prompt) > 500 else user_prompt
-        )
-        data, usage = groq_client.generate_json(
-            system_prompt=system_prompt,
-            user_prompt=trimmed_prompt,
-            model=settings.GROQ_MODEL,
-            temperature=max(0.0, temperature - 0.2),
-            max_tokens=int(max_tokens * 0.8),
-        )
-        record_usage(usage)
-        last_candidate = data
-        is_valid, errors = validate_candidate(data)
-        if is_valid:
-            return data, 3, total_tokens, time.time() - start_time
-        last_errors = errors
-        logger.warning(f"[{pass_name}] Level 3 retry failed with {len(errors)} errors: {errors[:3]}")
-    except Exception as exc:
-        logger.warning(f"[{pass_name}] Level 3 retry call failed: {exc}")
-        last_errors.append(f"Level 3 error: {exc}")
+    if not primary_unavailable:
+        try:
+            import re as _re
+
+            trimmed_prompt = _re.sub(
+                r"<comments_sample>.*?</comments_sample>\s*",
+                "",
+                user_prompt,
+                flags=_re.DOTALL,
+            )
+            data, usage = groq_client.generate_json(
+                system_prompt=system_prompt,
+                user_prompt=trimmed_prompt,
+                model=settings.GROQ_MODEL,
+                temperature=max(0.0, temperature - 0.2),
+                max_tokens=max_tokens,
+            )
+            record_usage(usage)
+            last_candidate = data
+            is_valid, errors = validate_candidate(data)
+            if is_valid:
+                return data, 3, total_tokens, time.time() - start_time
+            last_errors = errors
+            logger.warning(f"[{pass_name}] Level 3 retry failed with {len(errors)} errors: {errors[:3]}")
+        except Exception as exc:
+            logger.warning(f"[{pass_name}] Level 3 retry call failed: {exc}")
+            last_errors.append(f"Level 3 error: {exc}")
 
     if max_level <= 3:
         fb = fallback_fn()

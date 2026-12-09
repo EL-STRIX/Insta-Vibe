@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     # Groq AI Settings
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "qwen/qwen3.8-27b"
-    GROQ_FALLBACK_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_FALLBACK_MODEL: str = "llama-3.3-70b-versatile"
     AI_TEMPERATURE_ANALYST: float = Field(default=0.3, ge=0.0, le=2.0)
     AI_TEMPERATURE_WHOLESOME: float = Field(default=0.6, ge=0.0, le=2.0)
     AI_TEMPERATURE_MEDIUM: float = Field(default=0.8, ge=0.0, le=2.0)
