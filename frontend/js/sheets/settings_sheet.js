@@ -5,6 +5,7 @@ import { settingsManager } from '../settings.js';
 import { THEMES } from '../constants.js';
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { sound } from '../a11y.js';
 
 export function createSettingsSheet() {
   return new Sheet('settings', 'Settings', (container, sheet) => {
@@ -110,6 +111,7 @@ export function createSettingsSheet() {
         soundBtn.addEventListener('click', () => {
           currentSound = !currentSound;
           settingsManager.save({ sound: currentSound });
+          if (currentSound) sound.tick();
           renderUI();
           showToast(`Sound: ${currentSound ? 'On' : 'Off'}`);
         });

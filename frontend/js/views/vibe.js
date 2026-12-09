@@ -3,7 +3,7 @@
 
 import { api } from '../api.js';
 import { settingsManager } from '../settings.js';
-import { haptics, announceLiveRegion } from '../a11y.js';
+import { haptics, sound, announceLiveRegion } from '../a11y.js';
 import { showToast } from '../components/toast.js';
 import { createUnderTheHoodSheet } from '../sheets/under_the_hood_sheet.js';
 import { createFullSummarySheet } from '../sheets/full_summary_sheet.js';
@@ -112,6 +112,7 @@ export function renderVibe(container, router, vibeId) {
     if (currentMode === 'dossier') return;
     currentMode = 'dossier';
     haptics.tap();
+    sound.tick();
     updateViewMode();
   });
 
@@ -119,6 +120,7 @@ export function renderVibe(container, router, vibeId) {
     if (currentMode === 'story') return;
     currentMode = 'story';
     haptics.tap();
+    sound.tick();
     updateViewMode();
   });
 

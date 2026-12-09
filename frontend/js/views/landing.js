@@ -144,6 +144,7 @@ export function renderLanding(container, router) {
   toneChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       haptics.tap();
+      sound.tick();
       toneChips.forEach((c) => {
         c.classList.remove('active');
         c.setAttribute('aria-checked', 'false');
@@ -183,6 +184,7 @@ export function renderLanding(container, router) {
 
   depthTrack.addEventListener('click', () => {
     haptics.tap();
+    sound.tick();
     updateDepth(selectedDepth === DEPTHS.QUICK ? DEPTHS.FULL : DEPTHS.QUICK);
   });
   depthTrack.addEventListener('keydown', (e) => {
