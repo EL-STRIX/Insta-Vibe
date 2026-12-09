@@ -125,6 +125,23 @@ def execute_ladder(
 
             for key_field in ("tldr", "full_summary"):
                 cand[key_field] = _clean_text(cand.get(key_field), fix_lead=True)
+            if isinstance(cand.get("archetype"), dict):
+                raw_tl = str(cand["archetype"].get("tagline") or "")
+                cleaned_tl = re.sub(
+                    r"\b(?:in a |with |over )?\d[\d,]*[- ]?(?:post|posts|follower|followers|following|slide|slides|day|days|week|weeks|month|months|char|chars|character|characters|word|words|tag|tags)\b",
+                    "",
+                    raw_tl,
+                    flags=re.IGNORECASE,
+                )
+                cleaned_tl = re.sub(r"\s{2,}", " ", cleaned_tl).strip(" ,.-")
+                if not cleaned_tl or re.search(r"\d", cleaned_tl):
+                    alts = [
+                        str(a).strip()
+                        for a in (cand["archetype"].get("alt_taglines") or [])
+                        if isinstance(a, str) and not re.search(r"\d", a)
+                    ]
+                    cleaned_tl = alts[0] if alts else "Curated visuals and distinct feed energy."
+                cand["archetype"]["tagline"] = cleaned_tl
             for list_field in ("roast_lines", "green_flags", "red_flags"):
                 for item in cand.get(list_field) or []:
                     if isinstance(item, dict) and "text" in item:

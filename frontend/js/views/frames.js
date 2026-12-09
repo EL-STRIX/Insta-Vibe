@@ -81,7 +81,7 @@ export function renderFrame1Aura(report, vibeData, actions) {
 
       <!-- Tagline (Tap to cycle variants if available) -->
       <div id="tagline-box" class="spring-press" style="font-size:14px; color:var(--muted-light); line-height:1.45; padding:2px 8px; cursor:${taglines.length > 1 ? 'pointer' : 'default'};" ${taglines.length > 1 ? 'tabindex="0" role="button" aria-label="Tap to view alternate tagline"' : ''}>
-        ${escapeHtml(archetype.tagline)}
+        ${escapeHtml(String(archetype.tagline || '').replace(/\b(?:in a )?\d[\d,]*[- ]?(?:post|posts|follower|followers|following|slide|slides)\b/gi, '').replace(/\s{2,}/g, ' ').trim())}
       </div>
 
       <!-- Quiet Profile Counts -->
