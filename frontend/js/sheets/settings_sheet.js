@@ -161,7 +161,7 @@ export function createPrivacySheet() {
         <div style="display:flex; flex-direction:column; gap:12px; padding:16px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px;">
           <p style="margin:0; color:var(--ink);"><strong style="font-weight:500;">Public data only.</strong> We never ask for your Instagram password, cookies, or login.</p>
           <p style="margin:0; color:var(--ink);"><strong style="font-weight:500;">Zero private tracking.</strong> Only public profile counts, posts, captions, and bio links are analyzed.</p>
-          <p style="margin:0; color:var(--ink);"><strong style="font-weight:500;">30-day retention.</strong> Stored collections expire and purge automatically after 30 days.</p>
+          <p style="margin:0; color:var(--ink);"><strong style="font-weight:500;">24-hour auto-delete.</strong> All stored profile details and reports are automatically purged from the database after 24 hours.</p>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">

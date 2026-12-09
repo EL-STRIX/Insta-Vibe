@@ -50,6 +50,8 @@ class WorkerLoop:
 
         self._active_job_id: int | None = None
         self._heartbeat_thread: threading.Thread | None = None
+        self._last_purge_at: float = 0.0
+        self._purge_interval_seconds: float = 900.0  # Run retention purge every 15 minutes
 
     def stop(self, *args: Any) -> None:
         """Signal handler for graceful shutdown."""
@@ -182,6 +184,17 @@ class WorkerLoop:
 
         try:
             while self.running:
+                now_mono = time.monotonic()
+                if self._last_purge_at == 0.0 or (now_mono - self._last_purge_at) >= self._purge_interval_seconds:
+                    try:
+                        from backend.app.worker.purge import PurgeService
+
+                        with self.session_factory() as session:
+                            PurgeService(session, self.settings).run_purge()
+                    except Exception as e:
+                        logger.warning("Scheduled retention purge failed: %s", e)
+                    self._last_purge_at = now_mono
+
                 processed = self.run_one_cycle()
                 if not processed:
                     time.sleep(1.0)

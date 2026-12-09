@@ -117,7 +117,7 @@ export function renderLanding(container, router) {
 
     <!-- Footer Line -->
     <footer class="landing-footer">
-      <span>Public profiles only · No login needed</span>
+      <span>Public profiles only · Auto-deleted after 24 hours</span>
       <button id="privacy-link" class="footer-link" aria-label="View privacy information">Privacy</button>
     </footer>
   `;

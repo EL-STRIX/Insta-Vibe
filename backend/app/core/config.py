@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     QUICK_COMMENT_POSTS: int = Field(default=3, ge=1, le=20)
     QUICK_COMMENTS_PER_POST: int = Field(default=8, ge=1, le=50)
     CACHE_TTL_HOURS: int = Field(default=24, ge=1)
-    RETENTION_DAYS: int = Field(default=30, ge=1)
+    RETENTION_DAYS: int = Field(default=1, ge=1)
     DAILY_SCANS_PER_DEVICE: int = Field(default=5, ge=1)
     DAILY_SCANS_PER_IP: int = Field(default=20, ge=1)
     DAILY_REVIEWS_PER_DEVICE: int = Field(default=10, ge=1)

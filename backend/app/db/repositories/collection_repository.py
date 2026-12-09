@@ -78,7 +78,7 @@ class CollectionRepository:
         mode: str,
         provider: str = "instaloader",
         configuration: dict[str, Any] | None = None,
-        retention_days: int = 30,
+        retention_days: int = 1,
     ) -> Collection:
         now = datetime.now(UTC)
         expires_at = now + timedelta(days=retention_days)

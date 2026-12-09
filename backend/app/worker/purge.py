@@ -8,8 +8,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import Settings, get_settings
+from backend.app.core.constants import JobStatus
+from backend.app.db.models.job import Job
 from backend.app.db.models.operational import MediaAsset, ScanCounter
-from backend.app.db.models.profile import Collection
+from backend.app.db.models.profile import Collection, Profile
+from backend.app.db.models.vibe import Vibe
 
 logger = logging.getLogger("instavibe.purge")
 
@@ -31,10 +34,14 @@ class PurgeService:
 
         stats = {
             "expired_collections_purged": 0,
+            "expired_vibes_purged": 0,
+            "expired_profiles_purged": 0,
             "media_files_deleted": 0,
             "orphaned_media_purged": 0,
             "old_counters_purged": 0,
+            "old_jobs_purged": 0,
         }
+        retention_cutoff = now - timedelta(days=self.settings.RETENTION_DAYS)
 
         # ---------------------------------------------------------------------
         # 1. Expired Collections
@@ -71,6 +78,33 @@ class PurgeService:
         for coll in expired_colls:
             self.db.delete(coll)
             stats["expired_collections_purged"] += 1
+
+        self.db.flush()
+
+        # Delete expired Vibes (older than RETENTION_DAYS / 24h)
+        expired_vibes = self.db.scalars(
+            select(Vibe).where(Vibe.created_at < retention_cutoff)
+        ).all()
+        for v in expired_vibes:
+            self.db.delete(v)
+            stats["expired_vibes_purged"] += 1
+
+        # Clean profiles whose collections all expired (or older than retention_cutoff with no active collections)
+        candidate_pids = set(expired_profile_ids)
+        old_profiles = self.db.scalars(
+            select(Profile.id).where(Profile.created_at < retention_cutoff)
+        ).all()
+        candidate_pids.update(old_profiles)
+
+        for pid in candidate_pids:
+            remaining_colls = self.db.scalars(
+                select(Collection.id).where(Collection.profile_id == pid)
+            ).first()
+            if not remaining_colls:
+                prof = self.db.get(Profile, pid)
+                if prof:
+                    self.db.delete(prof)
+                    stats["expired_profiles_purged"] += 1
 
         self.db.flush()
 
@@ -121,12 +155,19 @@ class PurgeService:
         self.db.flush()
 
         # ---------------------------------------------------------------------
-        # 3. Old Scan Counters (older than 7 days)
+        # 3. Old Scan Counters & Completed/Failed Jobs
         # ---------------------------------------------------------------------
-        seven_days_ago = (now - timedelta(days=7)).date()
-        del_counters_stmt = delete(ScanCounter).where(ScanCounter.day < seven_days_ago)
+        counter_cutoff = (now - timedelta(days=max(2, self.settings.RETENTION_DAYS))).date()
+        del_counters_stmt = delete(ScanCounter).where(ScanCounter.day < counter_cutoff)
         del_result = self.db.execute(del_counters_stmt)
         stats["old_counters_purged"] = del_result.rowcount or 0
+
+        del_jobs_stmt = delete(Job).where(
+            Job.created_at < retention_cutoff,
+            Job.status.in_([JobStatus.COMPLETED.value, JobStatus.FAILED.value]),
+        ).execution_options(synchronize_session=False)
+        job_del_result = self.db.execute(del_jobs_stmt)
+        stats["old_jobs_purged"] = job_del_result.rowcount or 0
 
         self.db.commit()
         logger.info("Purge job completed successfully: %s", stats)

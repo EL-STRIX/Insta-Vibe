@@ -306,9 +306,11 @@ def test_purge_service_removes_expired_data_and_old_counters(db_session: Session
     stats = purge_service.run_purge()
 
     assert stats["expired_collections_purged"] >= 1
+    assert stats["expired_profiles_purged"] >= 1
     assert stats["media_files_deleted"] >= 1
     assert stats["old_counters_purged"] >= 1
 
+    assert db_session.scalars(select(Profile).where(Profile.id == profile.id)).first() is None
     assert (
         db_session.scalars(select(Collection).where(Collection.id == expired_coll.id)).first()
         is None
