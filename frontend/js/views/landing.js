@@ -194,8 +194,16 @@ export function renderLanding(container, router) {
       updateDepth(selectedDepth === DEPTHS.QUICK ? DEPTHS.FULL : DEPTHS.QUICK);
     }
   });
-  depthQuickLabel.addEventListener('click', () => updateDepth(DEPTHS.QUICK));
-  depthFullLabel.addEventListener('click', () => updateDepth(DEPTHS.FULL));
+  depthQuickLabel.addEventListener('click', () => {
+    haptics.tap();
+    sound.tick();
+    updateDepth(DEPTHS.QUICK);
+  });
+  depthFullLabel.addEventListener('click', () => {
+    haptics.tap();
+    sound.tick();
+    updateDepth(DEPTHS.FULL);
+  });
 
   // ---------------------------------------------------------------------------
   // Input Validation and Normalization
@@ -273,7 +281,7 @@ export function renderLanding(container, router) {
 
       // Handle existing scan or newly created scan
       if (res && res.vibe_id) {
-        if (res.cached && res.report_id) {
+        if (res.cached && res.status === 'completed') {
           // Cached report ready -> directly jump to result
           router.navigate(`/vibe/${res.vibe_id}`);
         } else {

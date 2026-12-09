@@ -84,7 +84,7 @@ class CollectionPipeline:
             if vibe
             else (job.payload.get("depth", Depth.QUICK.value) if job.payload else Depth.QUICK.value)
         )
-        mode = Mode.FULL.value if depth == Depth.FULL.value else Mode.STANDARD.value
+        mode = Mode.DEEP.value if depth == Depth.FULL.value else Mode.STANDARD.value
         collection.mode = mode
 
         # Check circuit breaker before hitting live provider
