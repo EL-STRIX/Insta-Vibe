@@ -43,3 +43,6 @@ Thumbs.db
 .agent/
 .agents/
 skills-lock.json
+
+# Project documentation (kept locally, not tracked in git)
+Docs/
