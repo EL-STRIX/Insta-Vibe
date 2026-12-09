@@ -308,6 +308,8 @@ export function renderLanding(container, router) {
     }
   }
 
+  window.addEventListener('instavibe:profile-purged', loadRollsShelf);
+
   function renderShelfItems(items) {
     rollsShelf.innerHTML = '';
     items.forEach((item) => {

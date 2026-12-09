@@ -192,9 +192,18 @@ export function createPrivacySheet() {
 
         try {
           const res = await api.deleteProfileData(u);
-          optoutStatus.textContent = `Gone. (${res?.vibes_deleted || 0} vibes removed)`;
-          optoutStatus.style.color = 'var(--acid)';
-          showToast('Profile data purged');
+          const vibesRemoved = res?.vibes_deleted || 0;
+          const collsRemoved = res?.collections_deleted || 0;
+          if (vibesRemoved === 0 && collsRemoved === 0) {
+            optoutStatus.textContent = `No stored data found for @${res?.username || u}`;
+            optoutStatus.style.color = 'var(--muted)';
+          } else {
+            optoutStatus.textContent = `Removed @${res?.username || u} (${vibesRemoved} vibe${vibesRemoved === 1 ? '' : 's'} cleared)`;
+            optoutStatus.style.color = 'var(--acid)';
+            optoutInput.value = '';
+            window.dispatchEvent(new CustomEvent('instavibe:profile-purged'));
+            showToast('Profile data purged');
+          }
         } catch (err) {
           optoutStatus.textContent = err.message || 'Failed to remove data';
           optoutStatus.style.color = 'var(--safelight)';
