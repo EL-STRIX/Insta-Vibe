@@ -47,8 +47,7 @@ function buildDualRadarSvg(radarA, radarB, handleA, handleB) {
 
 function downloadBattleCardPng(data) {
   const { side_a: sideA, side_b: sideB, battle } = data;
-  const W = 1080;
-  const H = 1920;
+  const W = 1080, H = 1920;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -61,113 +60,131 @@ function downloadBattleCardPng(data) {
   const ink = isPaper ? '#141416' : '#F6F6F3';
   const muted = isPaper ? '#686870' : '#9696A0';
   const line = isPaper ? 'rgba(20,20,22,0.12)' : 'rgba(255,255,255,0.10)';
-  const accentA = '#D4FF00';
+  const accentA = isPaper ? '#141416' : '#D4FF00';
   const accentB = '#38BDF8';
+
+  const txt = (str, x, y, font, color) => {
+    ctx.fillStyle = color;
+    ctx.font = font;
+    ctx.fillText(str, x, y);
+  };
+  const box = (x, y, w, h, r) => {
+    ctx.fillStyle = cardBg;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+    ctx.stroke();
+  };
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
+  txt('INSTAVIBE // VIBE BATTLE', 72, 110, '600 28px monospace', muted);
+  txt(`@${sideA.handle}`, 72, 220, '700 54px system-ui, sans-serif', accentA);
+  txt('VS', 72, 278, '700 32px monospace', muted);
+  txt(`@${sideB.handle}`, 72, 344, '700 54px system-ui, sans-serif', accentB);
 
-  // Header
-  ctx.fillStyle = muted;
-  ctx.font = '600 28px monospace';
-  ctx.fillText('INSTAVIBE // VIBE BATTLE', 72, 110);
+  box(72, 400, W - 144, 340, 28);
+  txt('AURA COMPATIBILITY', 112, 466, '600 26px monospace', muted);
+  txt(`${battle.compatibility_score}%`, 112, 608, '800 132px system-ui, sans-serif', accentA);
+  txt(battle.compatibility_tier, 112, 684, '700 36px system-ui, sans-serif', ink);
 
-  // Handles
-  ctx.fillStyle = isPaper ? '#141416' : accentA;
-  ctx.font = '700 54px system-ui, sans-serif';
-  ctx.fillText(`@${sideA.handle}`, 72, 220);
+  box(72, 780, W - 144, 210, 24);
+  txt(`@${sideA.handle}: ${sideA.vibe_score}/100`, 112, 856, '700 34px system-ui, sans-serif', ink);
+  txt(sideA.archetype_title || '', 112, 898, '500 26px monospace', muted);
+  txt(`@${sideB.handle}: ${sideB.vibe_score}/100`, 112, 956, '700 34px system-ui, sans-serif', accentB);
 
-  ctx.fillStyle = muted;
-  ctx.font = '700 32px monospace';
-  ctx.fillText('VS', 72, 278);
-
-  ctx.fillStyle = accentB;
-  ctx.font = '700 54px system-ui, sans-serif';
-  ctx.fillText(`@${sideB.handle}`, 72, 344);
-
-  // Compatibility Big Card
-  ctx.fillStyle = cardBg;
-  ctx.strokeStyle = line;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(72, 400, W - 144, 340, 28);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = muted;
-  ctx.font = '600 26px monospace';
-  ctx.fillText('AURA COMPATIBILITY', 112, 466);
-
-  ctx.fillStyle = isPaper ? '#141416' : accentA;
-  ctx.font = '800 132px system-ui, sans-serif';
-  ctx.fillText(`${battle.compatibility_score}%`, 112, 608);
-
-  ctx.fillStyle = ink;
-  ctx.font = '700 36px system-ui, sans-serif';
-  ctx.fillText(battle.compatibility_tier, 112, 684);
-
-  // Scores strip
-  ctx.fillStyle = cardBg;
-  ctx.beginPath();
-  ctx.roundRect(72, 780, W - 144, 210, 24);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = ink;
-  ctx.font = '700 34px system-ui, sans-serif';
-  ctx.fillText(`@${sideA.handle}: ${sideA.vibe_score}/100`, 112, 856);
-  ctx.fillStyle = muted;
-  ctx.font = '500 26px monospace';
-  ctx.fillText(sideA.archetype_title || '', 112, 898);
-
-  ctx.fillStyle = accentB;
-  ctx.font = '700 34px system-ui, sans-serif';
-  ctx.fillText(`@${sideB.handle}: ${sideB.vibe_score}/100`, 112, 956);
-
-  // Top Roast Box
-  ctx.fillStyle = cardBg;
-  ctx.beginPath();
-  ctx.roundRect(72, 1030, W - 144, 420, 24);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = muted;
-  ctx.font = '600 26px monospace';
-  ctx.fillText('DUO VERDICT & ROAST', 112, 1098);
-
+  box(72, 1030, W - 144, 420, 24);
+  txt('DUO VERDICT & ROAST', 112, 1098, '600 26px monospace', muted);
   ctx.fillStyle = ink;
   ctx.font = '500 34px system-ui, sans-serif';
-  const text = battle.duo_roast?.[0] || battle.duo_verdict || '';
-  const words = text.split(' ');
-  let lineBuf = '';
-  let y = 1170;
-  for (const w of words) {
+  let lineBuf = '', y = 1170;
+  for (const w of (battle.duo_roast?.[0] || battle.duo_verdict || '').split(' ')) {
     const test = lineBuf ? `${lineBuf} ${w}` : w;
-    if (ctx.measureText(test).width > W - 224) {
-      ctx.fillText(lineBuf, 112, y);
-      lineBuf = w;
-      y += 48;
-    } else {
-      lineBuf = test;
-    }
+    if (ctx.measureText(test).width > W - 224) { ctx.fillText(lineBuf, 112, y); lineBuf = w; y += 48; }
+    else lineBuf = test;
   }
   if (lineBuf) ctx.fillText(lineBuf, 112, y);
-
-  // Crown winner
-  ctx.fillStyle = isPaper ? '#141416' : accentA;
-  ctx.font = '700 34px system-ui, sans-serif';
-  ctx.fillText(`Winner: ${battle.winner_handle}`, 112, 1400);
-
-  // Footer with EL-STRIX sign
-  ctx.fillStyle = muted;
-  ctx.font = '600 26px monospace';
-  ctx.fillText('instavibe // by EL-STRIX', 72, 1840);
+  txt(`Winner: ${battle.winner_handle}`, 112, 1400, '700 34px system-ui, sans-serif', accentA);
+  txt('instavibe // by EL-STRIX', 72, 1840, '600 26px monospace', muted);
 
   const link = document.createElement('a');
   link.download = `instavibe-battle-${sideA.handle}-vs-${sideB.handle}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
   showToast('VS Battle card downloaded');
+}
+
+const BATTLE_STAGES = [
+  ['resolve_profile', 'Resolving public profile'],
+  ['collect_posts', 'Reading posts & reels'],
+  ['statistics', 'Computing grid signals'],
+  ['ai_analysis', 'Writing Gen-Z vibe check'],
+  ['completed', 'Finalizing dossier'],
+];
+const STAGE_IDX = {
+  resolve_profile: 0, resolving: 0,
+  collect_posts: 1, collect_comments: 1, collect_tagged: 1,
+  statistics: 2, derive: 2,
+  ai_analysis: 3, finalize: 3,
+  analysis_complete: 4, completed: 4,
+};
+const BLUR_PX = [20, 12, 6, 2, 0];
+
+function renderScanCardHtml(id, dotCls) {
+  return `<div id="battle-scan-${id}" class="scan-sheet-card battle-scan-card">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="developing-frame scan-frame-compact">
+        <div id="b-init-${id}" class="developing-initial" style="font-size:24px;">?</div>
+        <img id="b-img-${id}" class="developing-photo" style="display:none;filter:blur(20px);" alt="Profile preview"/>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;text-align:left;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="mono" style="font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;"><i class="battle-dot ${dotCls}"></i>Developing</span>
+          <span id="b-cnt-${id}" class="mono" style="font-size:12px;color:var(--acid);font-weight:500;">1 / 5</span>
+        </div>
+        <div id="b-handle-${id}" class="mono" style="font-size:17px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@...</div>
+        <div id="b-line-${id}" style="font-size:13px;color:var(--muted);min-height:18px;">Locating the grid</div>
+      </div>
+    </div>
+    <div id="b-steps-${id}" class="scan-step-list">
+      ${BATTLE_STAGES.map(([k, lbl], idx) => `<div class="scan-step-row ${idx === 0 ? 'running' : ''}" data-stage="${k}"><span class="scan-step-dot"></span><span class="scan-step-label">${lbl}</span><span class="scan-step-state">${idx === 0 ? 'Active' : ''}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function updateScanCard(mainEl, id, side) {
+  if (!side) return;
+  const hEl = mainEl.querySelector(`#b-handle-${id}`);
+  const initEl = mainEl.querySelector(`#b-init-${id}`);
+  const imgEl = mainEl.querySelector(`#b-img-${id}`);
+  const cntEl = mainEl.querySelector(`#b-cnt-${id}`);
+  const lineEl = mainEl.querySelector(`#b-line-${id}`);
+  const stepsEl = mainEl.querySelector(`#b-steps-${id}`);
+
+  if (side.handle && hEl) {
+    hEl.textContent = `@${side.handle}`;
+    if (initEl) initEl.textContent = side.handle[0].toUpperCase();
+  }
+  const idx = side.status === 'completed' ? 4 : (STAGE_IDX[side.stage] ?? 0);
+  if (cntEl) cntEl.textContent = `${idx + 1} / 5`;
+  if (lineEl) lineEl.textContent = BATTLE_STAGES[idx][1];
+  if (side.avatar_url && imgEl) {
+    if (!imgEl.src.endsWith(side.avatar_url)) imgEl.src = side.avatar_url;
+    imgEl.style.display = 'block';
+    imgEl.style.filter = `blur(${BLUR_PX[idx]}px)`;
+    if (initEl) initEl.style.display = 'none';
+  }
+  if (stepsEl) {
+    stepsEl.querySelectorAll('.scan-step-row').forEach((row, rIdx) => {
+      row.classList.remove('completed', 'running');
+      const st = row.querySelector('.scan-step-state');
+      if (rIdx < idx) { row.classList.add('completed'); if (st) st.textContent = 'Done'; }
+      else if (rIdx === idx) { row.classList.add('running'); if (st) st.textContent = 'Active'; }
+      else if (st) st.textContent = '';
+    });
+  }
 }
 
 export function renderBattle(container, router, vibeAId, vibeBId) {
@@ -182,10 +199,10 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
       </button>
     </header>
     <main id="battle-main" class="battle-main">
-      <div class="battle-loading-card">
-        <div class="mono" style="font-size:12px; color:var(--acid);">DEVELOPING VIBE BATTLE</div>
-        <h2 style="margin:6px 0 4px; font-size:22px;">Comparing both public grids...</h2>
-        <p id="battle-progress-sub" style="color:var(--muted); font-size:13px;">Queued both profiles for analysis</p>
+      <div class="battle-scan-grid">
+        ${renderScanCardHtml('a', 'dot-a')}
+        <div class="battle-scan-vs mono">VS</div>
+        ${renderScanCardHtml('b', 'dot-b')}
       </div>
     </main>
   `;
@@ -215,10 +232,8 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
       }
 
       if (data.status === 'developing') {
-        const sub = mainEl.querySelector('#battle-progress-sub');
-        if (sub) {
-          sub.textContent = `@${data.side_a?.handle || 'A'} (${data.side_a?.stage || data.side_a?.status}) vs @${data.side_b?.handle || 'B'} (${data.side_b?.stage || data.side_b?.status})`;
-        }
+        updateScanCard(mainEl, 'a', data.side_a);
+        updateScanCard(mainEl, 'b', data.side_b);
         pollTimer = setTimeout(poll, data.poll_after_ms || 1500);
         return;
       }
@@ -234,113 +249,38 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
 
   function renderBattleResult(data) {
     const { side_a: a, side_b: b, battle } = data;
-    mainEl.innerHTML = `
-      <section class="battle-dossier">
-        <div class="battle-hero-card">
-          <div class="battle-vs-row">
-            <div class="battle-fighter">
-              <span class="battle-dot dot-a"></span>
-              <div>
-                <div class="mono battle-handle">@${escapeHtml(a.handle)}</div>
-                <div class="battle-arch">${escapeHtml(a.archetype_title)} · ${a.vibe_score}/100</div>
-              </div>
-            </div>
-            <span class="mono battle-vs-badge">VS</span>
-            <div class="battle-fighter">
-              <span class="battle-dot dot-b"></span>
-              <div>
-                <div class="mono battle-handle">@${escapeHtml(b.handle)}</div>
-                <div class="battle-arch">${escapeHtml(b.archetype_title)} · ${b.vibe_score}/100</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="battle-compat-box">
-            <div class="mono" style="font-size:11px; color:var(--muted);">AURA COMPATIBILITY</div>
-            <div class="battle-compat-score">${battle.compatibility_score}%</div>
-            <div class="battle-tier-title">${escapeHtml(battle.compatibility_tier)}</div>
-            <p class="battle-verdict">${escapeHtml(battle.duo_verdict)}</p>
-          </div>
+    const fighter = (s, dot) => `<div class="battle-fighter"><span class="battle-dot ${dot}"></span><div><div class="mono battle-handle">@${escapeHtml(s.handle)}</div><div class="battle-arch">${escapeHtml(s.archetype_title)} · ${s.vibe_score}/100</div></div></div>`;
+    mainEl.innerHTML = `<section class="battle-dossier">
+      <div class="battle-hero-card">
+        <div class="battle-vs-row">${fighter(a, 'dot-a')}<span class="mono battle-vs-badge">VS</span>${fighter(b, 'dot-b')}</div>
+        <div class="battle-compat-box">
+          <div class="mono" style="font-size:11px;color:var(--muted);">AURA COMPATIBILITY</div>
+          <div class="battle-compat-score">${battle.compatibility_score}%</div>
+          <div class="battle-tier-title">${escapeHtml(battle.compatibility_tier)}</div>
+          <p class="battle-verdict">${escapeHtml(battle.duo_verdict)}</p>
         </div>
-
-        <div class="battle-grid">
-          <div class="battle-card">
-            <div class="battle-card-head">
-              <h3>Dual Aura Radar</h3>
-              <span class="mono" style="font-size:11px; color:var(--muted);">Winner: ${escapeHtml(battle.winner_handle)}</span>
-            </div>
-            <div class="battle-radar-wrap">
-              ${buildDualRadarSvg(a.radar, b.radar, a.handle, b.handle)}
-            </div>
-            <div class="battle-legend">
-              <span><i class="battle-dot dot-a"></i> @${escapeHtml(a.handle)}</span>
-              <span><i class="battle-dot dot-b"></i> @${escapeHtml(b.handle)}</span>
-            </div>
-          </div>
-
-          <div class="battle-card">
-            <div class="battle-card-head">
-              <h3>Head-to-Head Dimensions</h3>
-              <span class="mono" style="font-size:11px; color:var(--muted);">6 axes</span>
-            </div>
-            <div class="battle-axes-list">
-              ${battle.axis_battles
-                .map(
-                  (ax) => `
-                  <div class="battle-axis-row">
-                    <div class="battle-axis-meta">
-                      <span class="mono">${escapeHtml(ax.label)}</span>
-                      <span class="mono">${ax.score_a} vs ${ax.score_b}</span>
-                    </div>
-                    <div class="battle-axis-bars">
-                      <div class="battle-bar-a" style="width:${ax.score_a}%"></div>
-                      <div class="battle-bar-b" style="width:${ax.score_b}%"></div>
-                    </div>
-                  </div>
-                `
-                )
-                .join('')}
-            </div>
-          </div>
-        </div>
-
+      </div>
+      <div class="battle-grid">
         <div class="battle-card">
-          <div class="battle-card-head">
-            <h3>The Duo Roast</h3>
-            <span class="mono" style="font-size:11px; color:var(--muted);">Superlatives & verdict</span>
-          </div>
-          <div class="battle-superlatives">
-            ${battle.superlatives
-              .map(
-                (s) => `
-                <div class="battle-sup-pill">
-                  <span class="mono" style="font-size:11px; color:var(--muted);">${escapeHtml(s.label)}</span>
-                  <strong>${escapeHtml(s.winner)}</strong>
-                </div>
-              `
-              )
-              .join('')}
-          </div>
-          <div class="battle-roast-list">
-            ${battle.duo_roast
-              .map(
-                (line, idx) => `
-                <div class="battle-roast-item">
-                  <span class="mono" style="color:var(--acid);">0${idx + 1}</span>
-                  <span>${escapeHtml(line)}</span>
-                </div>
-              `
-              )
-              .join('')}
-          </div>
+          <div class="battle-card-head"><h3>Dual Aura Radar</h3><span class="mono" style="font-size:11px;color:var(--muted);">Winner: ${escapeHtml(battle.winner_handle)}</span></div>
+          <div class="battle-radar-wrap">${buildDualRadarSvg(a.radar, b.radar, a.handle, b.handle)}</div>
+          <div class="battle-legend"><span><i class="battle-dot dot-a"></i> @${escapeHtml(a.handle)}</span><span><i class="battle-dot dot-b"></i> @${escapeHtml(b.handle)}</span></div>
         </div>
-
-        <div class="battle-actions">
-          <button id="btn-battle-download" class="btn-primary spring-press">Download VS Card (PNG)</button>
-          <button id="btn-battle-new" class="theme-pill-btn spring-press">New Battle</button>
+        <div class="battle-card">
+          <div class="battle-card-head"><h3>Head-to-Head Dimensions</h3><span class="mono" style="font-size:11px;color:var(--muted);">6 axes</span></div>
+          <div class="battle-axes-list">${battle.axis_battles.map((ax) => `<div class="battle-axis-row"><div class="battle-axis-meta"><span class="mono">${escapeHtml(ax.label)}</span><span class="mono">${ax.score_a} vs ${ax.score_b}</span></div><div class="battle-axis-bars"><div class="battle-bar-a" style="width:${ax.score_a}%"></div><div class="battle-bar-b" style="width:${ax.score_b}%"></div></div></div>`).join('')}</div>
         </div>
-      </section>
-    `;
+      </div>
+      <div class="battle-card">
+        <div class="battle-card-head"><h3>The Duo Roast</h3><span class="mono" style="font-size:11px;color:var(--muted);">Superlatives & verdict</span></div>
+        <div class="battle-superlatives">${battle.superlatives.map((s) => `<div class="battle-sup-pill"><span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(s.label)}</span><strong>${escapeHtml(s.winner)}</strong></div>`).join('')}</div>
+        <div class="battle-roast-list">${battle.duo_roast.map((line, idx) => `<div class="battle-roast-item"><span class="mono" style="color:var(--acid);">0${idx + 1}</span><span>${escapeHtml(line)}</span></div>`).join('')}</div>
+      </div>
+      <div class="battle-actions">
+        <button id="btn-battle-download" class="btn-primary spring-press">Download VS Card (PNG)</button>
+        <button id="btn-battle-new" class="theme-pill-btn spring-press">New Battle</button>
+      </div>
+    </section>`;
 
     mainEl.querySelector('#btn-battle-download')?.addEventListener('click', () => {
       haptics.tap();

@@ -55,95 +55,53 @@ export function renderLanding(container, router) {
         <span id="cycle-word" class="sr-only">${COPY.cycleWords[0]}</span>
       </section>
 
-      <!-- Clean Command Card -->
-      <section class="scan-card">
-        <!-- Mode Switcher: Solo Scan vs Vibe Battle -->
-        <div class="battle-mode-row" role="tablist" aria-label="Analysis mode">
-          <button id="mode-solo-btn" class="battle-mode-chip active spring-press" role="tab" aria-selected="true">Solo Scan</button>
-          <button id="mode-battle-btn" class="battle-mode-chip spring-press" role="tab" aria-selected="false">Vibe Battle (1v1)</button>
-        </div>
-
-        <!-- Integrated Search Bar -->
-        <div id="input-pill" class="search-bar">
-          <div class="search-input-wrapper">
-            <span class="input-prefix">@</span>
-            <input
-              id="handle-input"
-              class="handle-field"
-              type="text"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="username or profile link"
-              aria-label="Instagram username or profile URL"
-            />
-          </div>
-          <button id="develop-btn" class="develop-btn spring-press" aria-label="Analyze profile">
-            <span class="btn-label">Analyze</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </div>
-        <div id="battle-second-pill" class="search-bar battle-second-bar" style="display:none; margin-top:10px;">
-          <div class="search-input-wrapper">
-            <span class="input-prefix">VS @</span>
-            <input
-              id="handle-b-input"
-              class="handle-field"
-              type="text"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="challenger username"
-              aria-label="Second Instagram username for Vibe Battle"
-            />
-          </div>
-        </div>
-        <button id="battle-submit-btn" class="develop-btn battle-submit-btn spring-press" style="display:none;" aria-label="Start Vibe Battle">
-          <span class="btn-label">Battle</span>
-          <span class="btn-arrow">→</span>
-        </button>
-        <div id="input-feedback" class="input-feedback" role="alert"></div>
-
-        <!-- Live Instagram Cooldown Banner (shown only when cooldown_until is active) -->
-        <div id="cooldown-banner" class="cooldown-banner" style="display:none;" role="status" aria-live="polite">
-          <div class="cooldown-banner-text">
-            <span class="mono" style="color:var(--safelight); font-weight:600;">IG COOLDOWN</span>
-            <span id="cooldown-timer-text" class="mono">00:00</span>
-            <span style="color:var(--muted); font-size:12px;">Instagram is resting — cached rolls still work instantly.</span>
-          </div>
-          <button id="cooldown-cached-btn" class="theme-pill-btn spring-press" style="display:none; font-size:12px;">Try cached roll →</button>
-        </div>
-
-        <!-- Options Row: Segmented Tone Control & Depth Toggle -->
-        <div class="scan-options-row">
-          <!-- Tone Segmented Pills (Clean, no emojis) -->
-          <div class="tone-group" role="radiogroup" aria-label="Tone">
-            <button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">
-              Soft
-            </button>
-            <button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">
-              Medium
-            </button>
-            <button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">
-              Unhinged
-            </button>
-          </div>
-
-          <!-- Depth Switch -->
-          <div class="depth-row">
-            <div class="depth-toggle-wrapper">
-              <span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
-              <div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0" title="Toggle scan depth">
-                <div id="depth-thumb" class="depth-pill-thumb ${selectedDepth === DEPTHS.FULL ? 'full' : ''}"></div>
-              </div>
-              <span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Deep</span>
-            </div>
-            <span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '50 posts' : '24 posts'}</span>
-          </div>
-        </div>
-      </section>
+<!-- Clean Command Card -->
+<section class="scan-card">
+<div class="battle-mode-row" role="tablist" aria-label="Analysis mode">
+<button id="mode-solo-btn" class="battle-mode-chip active spring-press" role="tab" aria-selected="true">Solo Scan</button>
+<button id="mode-battle-btn" class="battle-mode-chip spring-press" role="tab" aria-selected="false">Vibe Battle (1v1)</button>
+</div>
+<div id="input-pill" class="search-bar">
+<div class="search-input-wrapper">
+<span class="input-prefix">@</span>
+<input id="handle-input" class="handle-field" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="username or profile link" aria-label="Instagram username or profile URL"/>
+</div>
+<button id="develop-btn" class="develop-btn spring-press" aria-label="Analyze profile"><span class="btn-label">Analyze</span><span class="btn-arrow">→</span></button>
+</div>
+<div id="battle-second-pill" class="search-bar battle-second-bar" style="display:none;margin-top:10px;">
+<div class="search-input-wrapper">
+<span class="input-prefix">VS @</span>
+<input id="handle-b-input" class="handle-field" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="challenger username" aria-label="Second Instagram username for Vibe Battle"/>
+</div>
+</div>
+<button id="battle-submit-btn" class="develop-btn battle-submit-btn spring-press" style="display:none;" aria-label="Start Vibe Battle"><span class="btn-label">Battle</span><span class="btn-arrow">→</span></button>
+<div id="input-feedback" class="input-feedback" role="alert"></div>
+<div id="cooldown-banner" class="cooldown-banner" style="display:none;" role="status" aria-live="polite">
+<div class="cooldown-banner-text">
+<span class="mono" style="color:var(--safelight);font-weight:600;">IG COOLDOWN</span>
+<span id="cooldown-timer-text" class="mono">00:00</span>
+<span style="color:var(--muted);font-size:12px;">Instagram is resting — cached rolls still work instantly.</span>
+</div>
+<button id="cooldown-cached-btn" class="theme-pill-btn spring-press" style="display:none;font-size:12px;">Try cached roll →</button>
+</div>
+<div class="scan-options-row">
+<div class="tone-group" role="radiogroup" aria-label="Tone">
+<button class="tone-chip spring-press ${selectedTone === TONES.WHOLESOME ? 'active' : ''}" data-tone="${TONES.WHOLESOME}" role="radio" aria-checked="${selectedTone === TONES.WHOLESOME}">Soft</button>
+<button class="tone-chip spring-press ${selectedTone === TONES.MEDIUM ? 'active' : ''}" data-tone="${TONES.MEDIUM}" role="radio" aria-checked="${selectedTone === TONES.MEDIUM}">Medium</button>
+<button class="tone-chip spring-press ${selectedTone === TONES.UNHINGED ? 'active' : ''}" data-tone="${TONES.UNHINGED}" role="radio" aria-checked="${selectedTone === TONES.UNHINGED}">Unhinged</button>
+</div>
+<div class="depth-row">
+<div class="depth-toggle-wrapper">
+<span id="depth-quick-label" class="depth-option ${selectedDepth === DEPTHS.QUICK ? 'active' : ''}">Quick</span>
+<div id="depth-track" class="depth-pill-track" role="switch" aria-checked="${selectedDepth === DEPTHS.FULL}" tabindex="0" title="Toggle scan depth">
+<div id="depth-thumb" class="depth-pill-thumb ${selectedDepth === DEPTHS.FULL ? 'full' : ''}"></div>
+</div>
+<span id="depth-full-label" class="depth-option ${selectedDepth === DEPTHS.FULL ? 'active' : ''}">Deep</span>
+</div>
+<span id="depth-helper" class="depth-spec">${selectedDepth === DEPTHS.FULL ? '50 posts' : '24 posts'}</span>
+</div>
+</div>
+</section>
 
       <!-- Rolls Shelf (Past Rolls) -->
       <section id="shelf-section" class="shelf-section" style="display: none;">
