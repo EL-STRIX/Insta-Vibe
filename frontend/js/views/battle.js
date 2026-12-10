@@ -40,9 +40,7 @@ function buildDualRadarSvg(radarA, radarB, handleA, handleB) {
     const pts = axes.map(([k], i) => pt(i, rad?.[k] ?? 50).map((n) => n.toFixed(1)).join(',')).join(' ');
     return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
   };
-  return `<svg viewBox="0 0 280 250" width="280" height="250" role="img" aria-label="Dual Aura Radar comparing @${escapeHtml(handleA)} and @${escapeHtml(handleB)}">${rings}${spokes}${poly(radarA, 'rgba(212,255,0,0.20)', '#D4FF00')}${poly(radarB, 'rgba(56,189,248,0.20)', '#38BDF8')}`;
-    </svg>
-  `;
+  return `<svg viewBox="0 0 280 250" width="280" height="250" role="img" aria-label="Dual Aura Radar comparing @${escapeHtml(handleA)} and @${escapeHtml(handleB)}">${rings}${spokes}${poly(radarA, 'rgba(212,255,0,0.20)', '#D4FF00')}${poly(radarB, 'rgba(56,189,248,0.20)', '#38BDF8')}</svg>`;
 }
 
 function downloadBattleCardPng(data) {
