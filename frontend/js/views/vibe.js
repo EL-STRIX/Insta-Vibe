@@ -653,31 +653,50 @@ export function renderVibe(container, router, vibeId) {
         <!-- Side Quests -->
         ${
           quests.length > 0
-            ? `
+            ? (() => {
+                const topQuests = quests.slice(0, 3);
+                const questStorageKey = `quests-done:${vibeId}`;
+                let doneSet = new Set();
+                try {
+                  const raw = localStorage.getItem(questStorageKey);
+                  doneSet = new Set(raw ? JSON.parse(raw) : []);
+                } catch {}
+                const totalXp = topQuests.reduce((sum, q) => sum + (Number(q.xp) || 50), 0);
+                const earnedXp = topQuests.reduce(
+                  (sum, q, idx) => sum + (doneSet.has(idx) ? Number(q.xp) || 50 : 0),
+                  0
+                );
+                const pct = totalXp > 0 ? Math.round((earnedXp / totalXp) * 100) : 0;
+                return `
           <div class="dossier-card">
             <div class="dossier-card-header">
               <span class="dossier-card-title">Side quests</span>
-              <span class="dossier-card-meta">3 next moves</span>
+              <span id="quests-xp-label" class="mono dossier-card-meta" style="color:var(--acid);">${earnedXp} / ${totalXp} XP</span>
+            </div>
+            <div class="quest-xp-track" aria-hidden="true">
+              <div id="quests-xp-fill" class="quest-xp-fill" style="width:${pct}%;"></div>
             </div>
             <div class="dossier-quests-grid">
-              ${quests
-                .slice(0, 3)
-                .map(
-                  (q, idx) => `
-                <div class="dossier-quest-item">
+              ${topQuests
+                .map((q, idx) => {
+                  const isDone = doneSet.has(idx);
+                  const xp = Number(q.xp) || 50;
+                  return `
+                <div class="dossier-quest-item interactive ${isDone ? 'completed' : ''}" data-quest-idx="${idx}" data-quest-xp="${xp}" role="checkbox" aria-checked="${isDone}" tabindex="0">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                     <span class="mono" style="font-size:11px; color:var(--muted);">0${idx + 1}</span>
-                    <span class="mono" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">+${q.xp ?? 50} XP</span>
+                    <span class="mono quest-xp-pill" style="font-size:11px; color:var(--acid); font-variant-numeric:tabular-nums;">${isDone ? '✓ ' : '+'}${xp} XP</span>
                   </div>
                   <div style="font-size:14px; font-weight:500; color:var(--ink);">${escapeHtml(fixHandle(q.title || ''))}</div>
                   <div style="font-size:13px; color:var(--muted); line-height:1.45;">${escapeHtml(fixHandle(q.why || ''))}</div>
                 </div>
-              `
-                )
+              `;
+                })
                 .join('')}
             </div>
           </div>
-        `
+        `;
+              })()
             : ''
         }
 
@@ -747,6 +766,70 @@ export function renderVibe(container, router, vibeId) {
     if (newBtn) {
       newBtn.addEventListener('click', () => {
         router.navigate('/');
+      });
+    }
+
+    // Hook up Interactive Side Quests & Live XP Bar
+    const questItems = mainContent.querySelectorAll('.dossier-quest-item.interactive');
+    const xpLabel = mainContent.querySelector('#quests-xp-label');
+    const xpFill = mainContent.querySelector('#quests-xp-fill');
+    if (questItems.length > 0) {
+      const questStorageKey = `quests-done:${vibeId}`;
+      const getDone = () => {
+        try {
+          const raw = localStorage.getItem(questStorageKey);
+          return new Set(raw ? JSON.parse(raw) : []);
+        } catch {
+          return new Set();
+        }
+      };
+
+      const toggleQuest = (el) => {
+        const idx = Number(el.dataset.questIdx);
+        const set = getDone();
+        const willComplete = !set.has(idx);
+        if (willComplete) set.add(idx);
+        else set.delete(idx);
+        try {
+          localStorage.setItem(questStorageKey, JSON.stringify([...set]));
+        } catch {}
+
+        el.classList.toggle('completed', willComplete);
+        el.setAttribute('aria-checked', String(willComplete));
+        const pill = el.querySelector('.quest-xp-pill');
+        const xp = Number(el.dataset.questXp) || 50;
+        if (pill) pill.textContent = `${willComplete ? '✓ ' : '+'}${xp} XP`;
+
+        let earned = 0;
+        let total = 0;
+        questItems.forEach((item) => {
+          const qIdx = Number(item.dataset.questIdx);
+          const qXp = Number(item.dataset.questXp) || 50;
+          total += qXp;
+          if (set.has(qIdx)) earned += qXp;
+        });
+
+        if (xpLabel) xpLabel.textContent = `${earned} / ${total} XP`;
+        if (xpFill) xpFill.style.width = `${total > 0 ? Math.round((earned / total) * 100) : 0}%`;
+
+        if (willComplete && earned === total && total > 0) {
+          haptics.success();
+          sound.chime();
+          showToast(`All side quests cleared! +${total} XP`);
+        } else {
+          haptics.tap();
+          sound.tick();
+        }
+      };
+
+      questItems.forEach((el) => {
+        el.addEventListener('click', () => toggleQuest(el));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleQuest(el);
+          }
+        });
       });
     }
 
