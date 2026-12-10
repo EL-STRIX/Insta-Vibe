@@ -15,6 +15,8 @@ export function renderLanding(container, router) {
   let selectedMode = 'solo'; // 'solo' | 'battle'
   let inFlight = false;
   let cycleInterval = null;
+  let cooldownInterval = null;
+  let latestCachedVibeId = null;
 
   // Ultra-clean, responsive, non-"AI-slop" layout
   container.innerHTML = `
@@ -99,6 +101,16 @@ export function renderLanding(container, router) {
           </div>
         </div>
         <div id="input-feedback" class="input-feedback" role="alert"></div>
+
+        <!-- Live Instagram Cooldown Banner (shown only when cooldown_until is active) -->
+        <div id="cooldown-banner" class="cooldown-banner" style="display:none;" role="status" aria-live="polite">
+          <div class="cooldown-banner-text">
+            <span class="mono" style="color:var(--safelight); font-weight:600;">IG COOLDOWN</span>
+            <span id="cooldown-timer-text" class="mono">00:00</span>
+            <span style="color:var(--muted); font-size:12px;">Instagram is resting — cached rolls still work instantly.</span>
+          </div>
+          <button id="cooldown-cached-btn" class="theme-pill-btn spring-press" style="display:none; font-size:12px;">Try cached roll →</button>
+        </div>
 
         <!-- Options Row: Segmented Tone Control & Depth Toggle -->
         <div class="scan-options-row">
@@ -375,6 +387,9 @@ export function renderLanding(container, router) {
       feedbackEl.textContent = err.message || COPY.errors.generic;
       announceLiveRegion(feedbackEl.textContent, true);
       setTimeout(() => inputPill.classList.remove('shake'), 400);
+      if (err.code === 'COOLDOWN_ACTIVE' || err.code === 'RATE_LIMITED') {
+        loadCooldownStatus();
+      }
     } finally {
       inFlight = false;
       developBtn.disabled = false;
@@ -397,6 +412,12 @@ export function renderLanding(container, router) {
       const vibes = history?.items || history?.vibes || [];
 
       if (vibes.length > 0) {
+        const completed = vibes.find((v) => v.status === 'completed');
+        latestCachedVibeId = completed?.vibe_id || vibes[0]?.vibe_id || null;
+        const cachedBtn = container.querySelector('#cooldown-cached-btn');
+        if (cachedBtn && latestCachedVibeId) {
+          cachedBtn.style.display = 'inline-flex';
+        }
         shelfSection.style.display = 'block';
         shelfTitle.textContent = 'Recent analyses';
         renderShelfItems(vibes.slice(0, 8));
@@ -462,6 +483,61 @@ export function renderLanding(container, router) {
   loadRollsShelf();
 
   // ---------------------------------------------------------------------------
+  // Live Instagram Cooldown Countdown
+  // ---------------------------------------------------------------------------
+  const cooldownBanner = container.querySelector('#cooldown-banner');
+  const cooldownTimerText = container.querySelector('#cooldown-timer-text');
+  const cooldownCachedBtn = container.querySelector('#cooldown-cached-btn');
+
+  if (cooldownCachedBtn) {
+    cooldownCachedBtn.addEventListener('click', () => {
+      if (latestCachedVibeId) {
+        haptics.tap();
+        router.navigate(`/vibe/${latestCachedVibeId}`);
+      }
+    });
+  }
+
+  async function loadCooldownStatus() {
+    if (cooldownInterval) {
+      clearInterval(cooldownInterval);
+      cooldownInterval = null;
+    }
+    try {
+      const meta = await api.getMeta();
+      const targetMs = meta?.cooldown_until ? Date.parse(meta.cooldown_until) : 0;
+      if (!targetMs || Number.isNaN(targetMs) || targetMs <= Date.now()) {
+        if (cooldownBanner) cooldownBanner.style.display = 'none';
+        return;
+      }
+
+      const tick = () => {
+        const diffSec = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
+        if (diffSec <= 0) {
+          clearInterval(cooldownInterval);
+          cooldownInterval = null;
+          if (cooldownBanner) cooldownBanner.style.display = 'none';
+          return;
+        }
+        const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
+        const secs = String(diffSec % 60).padStart(2, '0');
+        if (cooldownTimerText) cooldownTimerText.textContent = `${mins}:${secs}`;
+      };
+
+      if (cooldownBanner) cooldownBanner.style.display = 'flex';
+      if (cooldownCachedBtn && latestCachedVibeId) {
+        cooldownCachedBtn.style.display = 'inline-flex';
+      }
+      tick();
+      cooldownInterval = setInterval(tick, 1000);
+    } catch {
+      // Ignore meta errors silently
+    }
+  }
+
+  loadCooldownStatus();
+
+  // ---------------------------------------------------------------------------
   // Header Buttons & Sheets
   // ---------------------------------------------------------------------------
   const themeToggleBtn = container.querySelector('#theme-toggle-btn');
@@ -482,6 +558,7 @@ export function renderLanding(container, router) {
   return {
     destroy: () => {
       if (cycleInterval) clearInterval(cycleInterval);
+      if (cooldownInterval) clearInterval(cooldownInterval);
       window.removeEventListener('instavibe:profile-purged', loadRollsShelf);
       settingsSheet.destroy();
       privacySheet.destroy();

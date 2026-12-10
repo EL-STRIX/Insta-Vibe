@@ -2,6 +2,7 @@
 
 import { settingsManager } from '../settings.js';
 import { showToast } from '../components/toast.js';
+import { api } from '../api.js';
 
 export const EDGE_STATES = {
   INVALID_PROFILE: {
@@ -211,5 +212,29 @@ export function renderEdgeState(container, router, errorCode, details = {}) {
   const quietBtn = container.querySelector('#btn-edge-quiet');
   if (quietBtn) {
     quietBtn.addEventListener('click', () => router.navigate('/'));
+  }
+
+  // Enrich COOLDOWN_ACTIVE / RATE_LIMITED with live countdown + cached roll jump
+  if (errorCode === 'COOLDOWN_ACTIVE' || errorCode === 'RATE_LIMITED') {
+    const descEl = container.querySelector('.edge-desc');
+    Promise.all([api.getMeta().catch(() => null), api.listVibes().catch(() => null)]).then(
+      ([meta, history]) => {
+        const targetMs = meta?.cooldown_until ? Date.parse(meta.cooldown_until) : 0;
+        if (descEl && targetMs && !Number.isNaN(targetMs) && targetMs > Date.now()) {
+          const mins = Math.max(1, Math.ceil((targetMs - Date.now()) / 60000));
+          descEl.textContent = `Instagram is resting for ~${mins} min to avoid checkpoints. You can still open any cached roll instantly.`;
+        }
+        const vibes = history?.items || history?.vibes || [];
+        const cached = vibes.find((v) => v.status === 'completed');
+        if (cached?.vibe_id && primaryBtn) {
+          const labelSpan = primaryBtn.querySelector('span');
+          if (labelSpan) labelSpan.textContent = `Open cached @${cached.profile?.username || 'roll'}`;
+          primaryBtn.onclick = (e) => {
+            e.preventDefault();
+            router.navigate(`/vibe/${cached.vibe_id}`);
+          };
+        }
+      }
+    );
   }
 }
