@@ -1,18 +1,22 @@
 """FastAPI application factory for InstaVibe."""
 
+import html
 import logging
 import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy import desc, select
+from sqlalchemy.orm import Session
 
+from backend.app.api.deps import get_db
 from backend.app.api.routes import (
     battle_router,
     health_router,
@@ -241,6 +245,72 @@ def create_app() -> FastAPI:
 
                 return FileResponse(index_file)
             return JSONResponse({"status": "ok", "app": "InstaVibe"})
+
+        @app.get("/share/{vibe_id}", include_in_schema=False)
+        def serve_share_preview(vibe_id: str, db: Session = Depends(get_db)) -> Response:
+            """Serve index.html with dynamic OpenGraph meta tags for rich link previews."""
+            from fastapi.responses import HTMLResponse
+
+            from backend.app.db.models.ai import AIReport, VibeReport
+            from backend.app.db.models.vibe import Vibe
+
+            og_title = "InstaVibe — Your grid, developed"
+            og_desc = "Public Instagram vibe check: radar scores, archetype, and Gen-Z roast with zero login."
+            redirect_hash = "#/"
+
+            try:
+                vibe = db.scalars(select(Vibe).where(Vibe.public_id == vibe_id)).first()
+                if vibe and vibe.profile:
+                    username = vibe.profile.username
+                    redirect_hash = f"#/?u={username}"
+                    report = db.scalars(
+                        select(AIReport)
+                        .join(VibeReport, VibeReport.report_id == AIReport.id)
+                        .where(VibeReport.vibe_id == vibe.id)
+                        .order_by(desc(AIReport.version))
+                    ).first()
+                    if report and isinstance(report.report_data, dict):
+                        rdata = report.report_data
+                        arch_name = (
+                            (rdata.get("archetype") or {}).get("name")
+                            or (rdata.get("archetype") or {}).get("title")
+                            or "Vibe Dossier"
+                        )
+                        score = rdata.get("vibe_score")
+                        score_part = (
+                            f" ({int(round(score))}/100)"
+                            if isinstance(score, (int, float))
+                            else ""
+                        )
+                        og_title = f"@{username} — {arch_name}{score_part} | InstaVibe"
+                        tldr = str(rdata.get("tldr") or "").strip()
+                        if tldr:
+                            og_desc = tldr[:200]
+                    else:
+                        og_title = f"@{username} on InstaVibe"
+            except Exception:
+                pass
+
+            index_file = frontend_dir / "index.html"
+            if not index_file.exists():
+                return JSONResponse({"status": "ok", "title": og_title})
+
+            raw_html = index_file.read_text(encoding="utf-8")
+            esc_title = html.escape(og_title, quote=True)
+            esc_desc = html.escape(og_desc, quote=True)
+            esc_hash = html.escape(redirect_hash, quote=True)
+            og_tags = (
+                f'  <meta property="og:type" content="website">\n'
+                f'  <meta property="og:site_name" content="InstaVibe">\n'
+                f'  <meta property="og:title" content="{esc_title}">\n'
+                f'  <meta property="og:description" content="{esc_desc}">\n'
+                f'  <meta name="twitter:card" content="summary">\n'
+                f'  <meta name="twitter:title" content="{esc_title}">\n'
+                f'  <meta name="twitter:description" content="{esc_desc}">\n'
+                f'  <script>if (!window.location.hash) {{ window.location.replace("/{esc_hash}"); }}</script>\n'
+            )
+            injected = raw_html.replace("</head>", f"{og_tags}</head>", 1)
+            return HTMLResponse(content=injected)
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> Response:

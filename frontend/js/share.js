@@ -622,6 +622,10 @@ export function createShareSheet(vibeData, report) {
       }
     });
 
+    const sharePageUrl = vibeData?.vibe_id
+      ? `${window.location.origin}/share/${encodeURIComponent(vibeData.vibe_id)}`
+      : `${window.location.origin}/#/?u=${encodeURIComponent(username)}`;
+
     shareBtn.addEventListener('click', async () => {
       haptics.tap();
       if (navigator.share) {
@@ -639,7 +643,7 @@ export function createShareSheet(vibeData, report) {
             } else {
               await navigator.share({
                 title: `@${username} on InstaVibe`,
-                url: `${window.location.origin}/#/?u=${encodeURIComponent(username)}`,
+                url: sharePageUrl,
               });
             }
           });
@@ -653,8 +657,7 @@ export function createShareSheet(vibeData, report) {
 
     copyLinkBtn.addEventListener('click', async () => {
       haptics.tap();
-      const link = `${window.location.origin}/#/?u=${encodeURIComponent(username)}`;
-      const ok = await copyToClipboard(link);
+      const ok = await copyToClipboard(sharePageUrl);
       showToast(ok ? 'Link copied' : 'Could not copy link');
     });
 
