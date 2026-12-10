@@ -117,6 +117,10 @@ export const api = {
 
   getModuleDetail: (vibeId, moduleKey) => request(`/vibes/${vibeId}/modules/${moduleKey}`),
 
+  getReceipts: (vibeId) => request(`/vibes/${vibeId}/receipts`),
+
+  getReceipts: (vibeId) => request(`/vibes/${vibeId}/receipts`),
+
   // Retry failed vibe
   retryVibe: (vibeId) =>
     request(`/vibes/${vibeId}/retry`, {

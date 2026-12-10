@@ -681,6 +681,15 @@ export function renderVibe(container, router, vibeId) {
             : ''
         }
 
+        <!-- The Receipts (Standout Post Proof Strip) -->
+        <div id="dossier-receipts-card" class="dossier-card" style="display:none;">
+          <div class="dossier-card-header">
+            <span class="dossier-card-title">The receipts</span>
+            <span class="dossier-card-meta">Standout grid drops</span>
+          </div>
+          <div id="dossier-receipts-grid" class="receipts-grid"></div>
+        </div>
+
         <!-- The Full Story (Narrative Profile Portrait) -->
         ${
           fullStoryText
@@ -739,6 +748,40 @@ export function renderVibe(container, router, vibeId) {
       newBtn.addEventListener('click', () => {
         router.navigate('/');
       });
+    }
+
+    // Load The Receipts post strip asynchronously
+    const receiptsCard = mainContent.querySelector('#dossier-receipts-card');
+    const receiptsGrid = mainContent.querySelector('#dossier-receipts-grid');
+    if (receiptsCard && receiptsGrid) {
+      api
+        .getReceipts(vibeId)
+        .then((res) => {
+          const items = res?.items || [];
+          if (!items.length) return;
+          receiptsCard.style.display = 'flex';
+          receiptsGrid.innerHTML = items
+            .map(
+              (item) => `
+              <div class="receipt-card">
+                <div class="receipt-thumb-wrap">
+                  ${
+                    item.thumbnail_url
+                      ? `<img class="receipt-thumb" src="${escapeHtml(item.thumbnail_url)}" alt="${escapeHtml(item.badge)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+                      : ''
+                  }
+                  <div class="receipt-thumb-fallback" style="display:${item.thumbnail_url ? 'none' : 'flex'};">
+                    <span class="mono">${escapeHtml((item.post_type || 'post').toUpperCase())}</span>
+                  </div>
+                  <span class="receipt-badge mono">${escapeHtml(item.badge)}</span>
+                </div>
+                <div class="receipt-caption">${escapeHtml(item.caption_preview || 'No caption')}</div>
+              </div>
+            `
+            )
+            .join('');
+        })
+        .catch(() => {});
     }
   }
 

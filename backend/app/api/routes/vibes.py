@@ -65,6 +65,7 @@ from backend.app.schemas.vibes import (
     VibeProfileData,
     VibeStageData,
 )
+from backend.app.stats.receipts import select_receipt_posts
 
 router = APIRouter(tags=["Vibes"])
 
@@ -1333,6 +1334,31 @@ def get_vibe_posts(
             "total": total,
         }
     )
+
+
+@router.get("/vibes/{vibe_id}/receipts", response_model=SuccessResponse[dict[str, Any]])
+def get_vibe_receipts(
+    vibe_id: str,
+    device_id: str = Depends(get_device_id),
+    db: Session = Depends(get_db),
+) -> SuccessResponse[dict[str, Any]]:
+    """Curated standout post receipts for the Dossier strip."""
+    vibe_repo = VibeRepository(db)
+    vibe = vibe_repo.get_by_public_id(vibe_id)
+    if not vibe or vibe.device_id != device_id:
+        raise NotFoundException("Vibe not found.")
+
+    if not vibe.collection_id:
+        return SuccessResponse(data={"items": []})
+
+    posts = list(
+        db.scalars(
+            select(Post)
+            .where(Post.collection_id == vibe.collection_id)
+            .order_by(desc(Post.posted_at))
+        ).all()
+    )
+    return SuccessResponse(data={"items": select_receipt_posts(posts, limit=4)})
 
 
 @router.get("/vibes/{vibe_id}/statistics", response_model=SuccessResponse[list[dict[str, Any]]])
