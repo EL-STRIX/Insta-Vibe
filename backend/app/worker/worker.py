@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.app.core.config import get_settings
 from backend.app.core.constants import JobStatus, JobType
 from backend.app.db.models.job import Job
-from backend.app.db.session import configure_sqlite_engine, create_db_engine
+from backend.app.db.session import create_db_engine
 from backend.app.worker.claim import claim_next_job
 from backend.app.worker.recovery import recover_stale_jobs, update_job_heartbeat
 
@@ -40,7 +40,6 @@ class WorkerLoop:
             self.session_factory = db_session_factory
         else:
             engine = create_db_engine(self.settings.database_url)
-            configure_sqlite_engine(engine)
             self.session_factory = sessionmaker(
                 bind=engine,
                 autoflush=False,

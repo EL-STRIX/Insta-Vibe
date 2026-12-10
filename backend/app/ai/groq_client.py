@@ -220,7 +220,11 @@ class GroqClient:
         # Real Groq execution
         from groq import Groq
 
-        client = Groq(api_key=self.api_key, timeout=self.settings.AI_CALL_TIMEOUT_SECONDS)
+        client = Groq(
+            api_key=self.api_key,
+            timeout=self.settings.AI_CALL_TIMEOUT_SECONDS,
+            max_retries=0,
+        )
         max_retries = self.settings.AI_MAX_RETRIES
 
         for attempt in range(1, max_retries + 1):

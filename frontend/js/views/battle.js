@@ -6,58 +6,41 @@ import { settingsManager } from '../settings.js';
 import { showToast } from '../components/toast.js';
 import { renderEdgeState } from './edge_states.js';
 
-function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+const escapeHtml = (s) =>
+  typeof s === 'string'
+    ? s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    : '';
 
 function buildDualRadarSvg(radarA, radarB, handleA, handleB) {
   const axes = [
-    { key: 'main_char', label: 'Main char' },
-    { key: 'aesthetic', label: 'Aesthetic' },
-    { key: 'consistency', label: 'Consistency' },
-    { key: 'chaos', label: 'Chaos' },
-    { key: 'hype', label: 'Hype' },
-    { key: 'mystery', label: 'Mystery' },
+    ['main_char', 'Main char'],
+    ['aesthetic', 'Aesthetic'],
+    ['consistency', 'Consistency'],
+    ['chaos', 'Chaos'],
+    ['hype', 'Hype'],
+    ['mystery', 'Mystery'],
   ];
-
-  const cx = 140;
-  const cy = 125;
-  const maxR = 82;
-
-  const getPt = (idx, val) => {
-    const angle = (Math.PI * 2 * idx) / axes.length - Math.PI / 2;
-    const r = (Math.max(0, Math.min(100, val || 0)) / 100) * maxR;
-    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  const cx = 140, cy = 125, maxR = 82;
+  const pt = (i, v) => {
+    const a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+    const r = (Math.max(0, Math.min(100, v || 0)) / 100) * maxR;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
-
-  const rings = [25, 50, 75, 100].map((pct) => {
-    const pts = axes.map((_, i) => getPt(i, pct).map((v) => v.toFixed(1)).join(',')).join(' ');
-    return `<polygon points="${pts}" fill="none" stroke="var(--line)" stroke-width="1" />`;
-  });
-
-  const spokes = axes.map((ax, i) => {
-    const [x2, y2] = getPt(i, 100);
-    const [lx, ly] = getPt(i, 122);
-    return `
-      <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1" />
-      <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="var(--muted)" font-size="10" font-family="var(--font-mono)" text-anchor="middle" dominant-baseline="middle">${ax.label}</text>
-    `;
-  });
-
-  const ptsA = axes.map((ax, i) => getPt(i, radarA?.[ax.key] ?? 50).map((v) => v.toFixed(1)).join(',')).join(' ');
-  const ptsB = axes.map((ax, i) => getPt(i, radarB?.[ax.key] ?? 50).map((v) => v.toFixed(1)).join(',')).join(' ');
-
-  return `
-    <svg viewBox="0 0 280 250" width="280" height="250" role="img" aria-label="Dual Aura Radar comparing @${escapeHtml(handleA)} and @${escapeHtml(handleB)}">
-      ${rings.join('')}
-      ${spokes.join('')}
-      <polygon points="${ptsA}" fill="rgba(212, 255, 0, 0.20)" stroke="#D4FF00" stroke-width="2" />
-      <polygon points="${ptsB}" fill="rgba(56, 189, 248, 0.20)" stroke="#38BDF8" stroke-width="2" />
+  const rings = [25, 50, 75, 100]
+    .map((p) => `<polygon points="${axes.map((_, i) => pt(i, p).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1"/>`)
+    .join('');
+  const spokes = axes
+    .map(([, lbl], i) => {
+      const [x2, y2] = pt(i, 100);
+      const [lx, ly] = pt(i, 122);
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="var(--muted)" font-size="10" font-family="var(--font-mono)" text-anchor="middle" dominant-baseline="middle">${lbl}</text>`;
+    })
+    .join('');
+  const poly = (rad, fill, stroke) => {
+    const pts = axes.map(([k], i) => pt(i, rad?.[k] ?? 50).map((n) => n.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+  };
+  return `<svg viewBox="0 0 280 250" width="280" height="250" role="img" aria-label="Dual Aura Radar comparing @${escapeHtml(handleA)} and @${escapeHtml(handleB)}">${rings}${spokes}${poly(radarA, 'rgba(212,255,0,0.20)', '#D4FF00')}${poly(radarB, 'rgba(56,189,248,0.20)', '#38BDF8')}`;
     </svg>
   `;
 }

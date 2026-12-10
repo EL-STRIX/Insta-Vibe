@@ -106,6 +106,10 @@ class AIService:
                     output=b_data,
                     batch_no=batch_no,
                 )
+                self.db.commit()
+
+            # Release any open SQLite transaction before slow Groq HTTP calls
+            self.db.commit()
 
             analysis_data, ladder_level, token_usage, latency = run_analyst_pass(
                 dossier=analyst_dossier,
@@ -126,11 +130,14 @@ class AIService:
                 token_usage=token_usage,
                 latency_ms=int(latency * 1000),
             )
+            self.db.commit()
 
         # 5. Run Pass 2: Writer
         tone_enum = Tone(tone_val)
         writer_dossier = build_writer_digest(analysis_data, dataset, tone=tone_enum)
         writer_dossier["is_possible_minor"] = safety_result.is_possible_minor
+
+        self.db.commit()
 
         report_data, w_ladder_level, w_token_usage, w_latency = run_writer_pass(
             dossier=writer_dossier,
@@ -220,11 +227,13 @@ class AIService:
                 token_usage=a_tok,
                 latency_ms=int(a_lat * 1000),
             )
+            self.db.commit()
         else:
             analysis_data = analysis_stage.output
 
         # Build review digest
         review_dossier = build_review_digest(analysis_data, dataset)
+        self.db.commit()
 
         review_data, r_level, r_tokens, r_latency = run_review_pass(
             dossier=review_dossier,
