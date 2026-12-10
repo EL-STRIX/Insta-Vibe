@@ -100,6 +100,10 @@ export function renderLanding(container, router) {
             />
           </div>
         </div>
+        <button id="battle-submit-btn" class="develop-btn battle-submit-btn spring-press" style="display:none;" aria-label="Start Vibe Battle">
+          <span class="btn-label">Battle</span>
+          <span class="btn-arrow">→</span>
+        </button>
         <div id="input-feedback" class="input-feedback" role="alert"></div>
 
         <!-- Live Instagram Cooldown Banner (shown only when cooldown_until is active) -->
@@ -302,8 +306,8 @@ export function renderLanding(container, router) {
     modeBattleBtn.classList.toggle('active', isBattle);
     modeBattleBtn.setAttribute('aria-selected', String(isBattle));
     battleSecondPill.style.display = isBattle ? 'flex' : 'none';
-    const lbl = developBtn.querySelector('.btn-label');
-    if (lbl) lbl.textContent = isBattle ? 'Battle' : 'Analyze';
+    developBtn.style.display = isBattle ? 'none' : 'inline-flex';
+    if (battleSubmitBtn) battleSubmitBtn.style.display = isBattle ? 'inline-flex' : 'none';
     feedbackEl.textContent = '';
     inputPill.classList.remove('error');
     battleSecondPill.classList.remove('error');
@@ -317,6 +321,7 @@ export function renderLanding(container, router) {
   // Submit Action ("Analyze" / "Battle")
   // ---------------------------------------------------------------------------
   const developBtn = container.querySelector('#develop-btn');
+  const battleSubmitBtn = container.querySelector('#battle-submit-btn');
   const shutterFlash = container.querySelector('#shutter-flash');
 
   async function submitForm() {
@@ -354,7 +359,9 @@ export function renderLanding(container, router) {
 
     inFlight = true;
     developBtn.disabled = true;
-    const btnLabel = developBtn.querySelector('.btn-label');
+    if (battleSubmitBtn) battleSubmitBtn.disabled = true;
+    const activeBtn = selectedMode === 'battle' && battleSubmitBtn ? battleSubmitBtn : developBtn;
+    const btnLabel = activeBtn.querySelector('.btn-label');
     if (btnLabel) btnLabel.textContent = selectedMode === 'battle' ? 'Matching...' : 'Analyzing...';
     haptics.tap();
     sound.shutter();
@@ -393,11 +400,13 @@ export function renderLanding(container, router) {
     } finally {
       inFlight = false;
       developBtn.disabled = false;
+      if (battleSubmitBtn) battleSubmitBtn.disabled = false;
       if (btnLabel) btnLabel.textContent = selectedMode === 'battle' ? 'Battle' : 'Analyze';
     }
   }
 
   developBtn.addEventListener('click', submitForm);
+  if (battleSubmitBtn) battleSubmitBtn.addEventListener('click', submitForm);
 
   // ---------------------------------------------------------------------------
   // Load Rolls Shelf (Recent analyses from GET /vibes)
