@@ -24,12 +24,13 @@ flowchart LR
 
 ### 1. Frontend (`frontend/`)
 - **Zero-build Vanilla ES Modules** served directly by FastAPI (`/static` + `/`).
-- **Hash Router** ([router.js](frontend/js/router.js)) coordinating `#/` (Landing), `#/scan/:id` (Developing view), and `#/vibe/:id` (Dossier & 7-slide Story mode).
-- **Canvas Share Card Generator** ([share.js](frontend/js/share.js)) rendering 9:16 Story (`1080x1920`) and 1:1 Square (`1080x1080`) PNGs locally in the browser with no external screenshot service.
+- **Hash Router** ([router.js](frontend/js/router.js)) coordinating `#/` (Landing + Solo/Battle mode & live cooldown banner), `#/scan/:id` (Developing view), `#/vibe/:id` (Dossier with Receipts + interactive Side Quests & 7-slide Story mode), and `#/battle/:vibeA/:vibeB` (Head-to-Head Vibe Battle).
+- **Canvas Share Card Generator** ([share.js](frontend/js/share.js), [battle.js](frontend/js/views/battle.js)) rendering 9:16 Story (`1080x1920`), 1:1 Square (`1080x1080`), and 9:16 VS Battle PNGs locally in the browser with Roast Picker (`01`/`02`/`03`) and `Darkroom` / `Paper` theme switching.
 - **Accessible Sheets & A11y** ([sheet.js](frontend/js/components/sheet.js), [a11y.js](frontend/js/a11y.js)) managing focus, `Escape` dismissal, sound synthesis, and reduced-motion preferences.
 
 ### 2. Web API (`backend/app/api/`)
-- FastAPI application factory in [main.py](backend/app/main.py).
+- FastAPI application factory in [main.py](backend/app/main.py), including server-rendered OpenGraph link previews at `GET /share/{vibe_id}`.
+- Head-to-Head Battle endpoints (`POST /api/v1/battle`, `GET /api/v1/battle/{vibe_a_id}/{vibe_b_id}`) in [battle.py](backend/app/api/routes/battle.py) and curated receipts (`GET /api/v1/vibes/{vibe_id}/receipts`) in [vibes.py](backend/app/api/routes/vibes.py).
 - Enforces SlowAPI per-IP rate limits, `X-Request-Id` tracing, and standardized JSON error envelopes (`PROFILE_NOT_FOUND`, `PROFILE_PRIVATE`, `RATE_LIMITED`, etc.).
 - Checks for valid cached `Collection` records (<24h) before enqueueing a new background job.
 
@@ -44,7 +45,7 @@ flowchart LR
 - Extracts/derives 12 modules (`profile`, `posts`, `reels`, `likes`, `mentions`, `locations`, `hashtags`, `audio`, `collaboration`, `external-links`, `analytics`, `history`) up to `QUICK_MAX_POSTS=24` or `FULL_MAX_POSTS=50`.
 
 ### 5. Deterministic Scoring & AI Dossier (`backend/app/stats/`, `backend/app/ai/`)
-- **Scoring ([scoring.py](backend/app/stats/scoring.py)):** Computes the 6 Aura Radar axes (`main_char`, `aesthetic`, `consistency`, `chaos`, `hype`, `mystery`), the overall `vibe_score` (`0–100`), and the profile archetype deterministically from `compute_profile_facts`.
+- **Scoring, Battle & Receipts ([scoring.py](backend/app/stats/scoring.py), [battle.py](backend/app/stats/battle.py), [receipts.py](backend/app/stats/receipts.py)):** Deterministically computes the 6 Aura Radar axes, `vibe_score` (`0–100`), archetype, 1v1 compatibility score/superlatives, and up to 4 curated Dossier receipt highlights.
 - **Digest Builder ([dossier.py](backend/app/stats/dossier.py)):** Compresses profile evidence into character-capped JSON budgets (`AI_WRITER_CHAR_BUDGET=12000`, `AI_ANALYST_CHAR_BUDGET=24000`, `AI_REVIEW_CHAR_BUDGET=16000`).
 - **AI Synthesis & 4-Level Ladder ([groq_client.py](backend/app/ai/groq_client.py), [ladder.py](backend/app/ai/ladder.py)):**
   - **Level 1:** Primary Groq model (`qwen/qwen3.8-27b`) with strict output token caps (`950`).

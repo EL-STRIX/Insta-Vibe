@@ -17,8 +17,9 @@ InstaVibe is designed from the ground up as a **public-data-only, short-retentio
 4. **AI Safety & Content Guardrails:**
    - [safety.py](backend/app/ai/safety.py) scans bios and captions for indicators of possible minor accounts and automatically clamps `unhinged` tone down to `wholesome`.
    - Prompt-injection signatures (`<profile_data>`, instruction override attempts) and sensitive protected traits are actively filtered.
-5. **Secret Isolation:**
+5. **Secret Isolation & Safe Link Previews:**
    - `GROQ_API_KEY`, `HASH_SALT`, and database credentials are loaded via environment variables (`.env`) and are never logged, serialized into API responses, or committed to git (`.env` is gitignored).
+   - Server-rendered OpenGraph metadata at `/share/{vibe_id}` escapes all dynamic profile/report strings with `html.escape(..., quote=True)` to prevent XSS and redirects cross-device visitors safely to `/#/?u={username}`.
 
 ---
 

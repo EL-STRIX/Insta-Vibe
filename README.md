@@ -16,7 +16,9 @@ Most "profile analyzer" tools either ask for your Instagram password (a huge sec
 - **3 Tone Modes & 2 Scan Depths:**
   - **Tones:** `Soft` (`wholesome`), `Medium` (`medium`), and `Unhinged` (`unhinged`)
   - **Depths:** `Quick` (up to **24** posts) and `Deep` (up to **50** posts)
-- **Built-in Share Cards & Coach Review:** Export high-DPI **9:16 Story** or **1:1 Square** PNG cards with Aura Radar, Vibe DNA, and highlight roast (`by EL-STRIX`), or request an on-demand Coach Review with a 4-week plan and bio/hashtag ideas.
+- **Head-to-Head Vibe Battle (`@userA vs @userB`):** Pit two public handles against each other for an Aura Compatibility %, overlaid dual-polygon radar, category superlatives, Gen-Z duo roast, and a 9:16 VS Battle PNG card.
+- **The Receipts & Interactive Side Quests:** Surface up to 4 standout grid posts with proxied thumbnails (`Top Hype Drop`, `Hidden-Likes Mystery`, `Caption Story`, `Latest Drop`) and check off Side Quests with a persistent live **Aura XP** bar.
+- **Customizable Share Cards & Rich Link Previews:** Export high-DPI **9:16 Story** or **1:1 Square** PNG cards (`by EL-STRIX`) with a live Roast Picker (`01`/`02`/`03`) and `Darkroom` / `Paper` theme switch, plus dynamic OpenGraph `/share/{vibe_id}` previews for WhatsApp/Discord/DMs.
 - **24-Hour Auto-Wipe Privacy:** Every cached profile, collection, vibe report, and media asset is automatically purged after **24 hours**, with one-click manual deletion also available in Settings.
 
 ---
@@ -31,7 +33,7 @@ Most "profile analyzer" tools either ask for your Instagram password (a huge sec
 | **Collection** | `InstaloaderProvider` (zero-login public profile & post scraping) |
 | **AI Synthesis** | Groq API (`qwen/qwen3.8-27b` primary, `llama-3.3-70b-versatile` fallback) with 4-level ladder |
 | **Frontend** | Vanilla ES Modules (no build step), CSS Darkroom/Paper themes, Canvas 2D share renderer |
-| **Testing & Lint** | `pytest` (128 tests), `ruff`, `node --check` |
+| **Testing & Lint** | `pytest` (138 tests), `ruff`, `node --check` |
 
 ---
 
@@ -45,7 +47,7 @@ For step-by-step instructions to install dependencies, configure `.env`, run mig
 
 - **Darkroom Scan Experience:** Live 5-stage progress tracker (`Resolving public profile` → `Reading posts & reels` → `Computing grid signals` → `Writing Gen-Z vibe check` → `Finalizing dossier`) with optional sound & reduced-motion controls.
 - **Dossier & Story Modes:** Switch seamlessly between the full scrollable dossier and a 7-slide swipeable Story view.
-- **Smart Edge States:** Friendly Gen-Z feedback when a profile is private/locked, doesn't exist, or hits an Instagram cooldown.
+- **Smart Edge States & Live Cooldown Recovery:** Friendly Gen-Z feedback when a profile is private/locked or doesn't exist, plus a live `MM:SS` Instagram cooldown countdown with one-click **Try cached roll** recovery.
 - **Darkroom & Paper Themes:** Instant dark/light mode toggle across landing, scan, dossier, and share cards.
 
 ---
@@ -77,7 +79,7 @@ All configuration lives in [config.py](backend/app/core/config.py) via `pydantic
 ## Verification & Quality Checks
 
 ```powershell
-# Run backend test suite (128 tests)
+# Run backend test suite (138 tests)
 .venv\Scripts\pytest.exe backend/tests -q
 
 # Lint & formatting check
