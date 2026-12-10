@@ -33,6 +33,17 @@ export function createShareSheet(vibeData, report) {
   let currentFormat = 'story'; // 'story' (1080x1920) or 'post' (1080x1080)
   let showPhoto = false;
   let showHandle = true;
+  let selectedRoastIdx = 0;
+  let cardTheme = document.documentElement.getAttribute('data-theme') === 'paper' ? 'paper' : 'dark';
+
+  const rawRoasts = Array.isArray(report?.roast_lines) ? report.roast_lines : [];
+  const roastCandidates = rawRoasts
+    .slice(0, 3)
+    .map((r) => cleanShareCopy(typeof r === 'string' ? r : r?.text || '', username, false))
+    .filter(Boolean);
+  if (roastCandidates.length === 0) {
+    roastCandidates.push(cleanShareCopy(report?.tldr || '', username, true) || 'Vibe analyzed.');
+  }
 
   return new Sheet('share', 'Share card', (container) => {
     container.innerHTML = `
@@ -42,6 +53,11 @@ export function createShareSheet(vibeData, report) {
           <div style="display:inline-flex; gap:2px; background:var(--surface-2); padding:3px; border-radius:10px; border:1px solid var(--line);">
             <button id="fmt-story" class="theme-pill-btn" style="padding:5px 12px; font-size:12px; border:none; border-radius:7px; background:var(--surface); color:var(--ink); font-weight:500;">Story (9:16)</button>
             <button id="fmt-post" class="theme-pill-btn" style="padding:5px 12px; font-size:12px; border:none; border-radius:7px; background:transparent; color:var(--muted); font-weight:500;">Post (1:1)</button>
+          </div>
+
+          <div style="display:inline-flex; gap:2px; background:var(--surface-2); padding:3px; border-radius:10px; border:1px solid var(--line);">
+            <button id="card-theme-dark" class="theme-pill-btn" style="padding:5px 10px; font-size:11px; border:none; border-radius:7px; background:${cardTheme === 'dark' ? 'var(--surface)' : 'transparent'}; color:${cardTheme === 'dark' ? 'var(--ink)' : 'var(--muted)'}; font-weight:500;">Darkroom</button>
+            <button id="card-theme-paper" class="theme-pill-btn" style="padding:5px 10px; font-size:11px; border:none; border-radius:7px; background:${cardTheme === 'paper' ? 'var(--surface)' : 'transparent'}; color:${cardTheme === 'paper' ? 'var(--ink)' : 'var(--muted)'}; font-weight:500;">Paper</button>
           </div>
 
           <div style="display:flex; gap:12px; font-size:12px; color:var(--muted);">
@@ -55,6 +71,27 @@ export function createShareSheet(vibeData, report) {
             </label>
           </div>
         </div>
+
+        ${
+          roastCandidates.length > 1
+            ? `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span class="mono" style="font-size:11px; color:var(--muted);">Featured roast</span>
+            <div id="roast-picker-group" style="display:inline-flex; gap:4px; background:var(--surface-2); padding:3px; border-radius:10px; border:1px solid var(--line);">
+              ${roastCandidates
+                .map(
+                  (_, idx) => `
+                <button class="roast-pick-btn theme-pill-btn" data-roast-idx="${idx}" style="padding:4px 10px; font-size:11px; border:none; border-radius:7px; background:${idx === 0 ? 'var(--surface)' : 'transparent'}; color:${idx === 0 ? 'var(--ink)' : 'var(--muted)'}; font-weight:500;">
+                  0${idx + 1}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+            : ''
+        }
 
         <!-- Card Canvas Preview Slot -->
         <div style="display:flex; justify-content:center; align-items:center; background:var(--surface-2); border-radius:14px; padding:12px; border:1px solid var(--line); min-height:260px; max-height:46vh;">
@@ -77,6 +114,9 @@ export function createShareSheet(vibeData, report) {
     const canvas = container.querySelector('#share-canvas');
     const fmtStoryBtn = container.querySelector('#fmt-story');
     const fmtPostBtn = container.querySelector('#fmt-post');
+    const cardThemeDarkBtn = container.querySelector('#card-theme-dark');
+    const cardThemePaperBtn = container.querySelector('#card-theme-paper');
+    const roastPickBtns = container.querySelectorAll('.roast-pick-btn');
     const togglePhoto = container.querySelector('#toggle-photo');
     const toggleHandle = container.querySelector('#toggle-handle');
     const saveBtn = container.querySelector('#btn-save-image');
@@ -149,12 +189,7 @@ export function createShareSheet(vibeData, report) {
             ? 'Expressive mood'
             : 'Emoji fluent';
 
-    const rawRoast = report?.roast_lines?.[0];
-    const roastStr = typeof rawRoast === 'string' ? rawRoast : rawRoast?.text || '';
-    const highlightQuote =
-      cleanShareCopy(roastStr, username, false) ||
-      cleanShareCopy(report?.tldr || '', username, true) ||
-      'Vibe analyzed.';
+    let highlightQuote = roastCandidates[selectedRoastIdx] || 'Vibe analyzed.';
 
     const archetypeName = report?.archetype?.name || 'The Curated Storyteller';
     const archetypeTagline = cleanTagline(report?.archetype?.tagline || '');
@@ -172,17 +207,31 @@ export function createShareSheet(vibeData, report) {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Obsidian & Darkroom tokens
-      const C = {
-        bg: '#0A0A0B',
-        surface: '#141416',
-        surface2: '#1C1C20',
-        line: '#2A2A2E',
-        ink: '#F4F1EA',
-        muted: '#A09C94',
-        mutedLight: '#D4D0C7',
-        acid: '#D4FF3A',
-      };
+      // Obsidian Darkroom vs Editorial Paper tokens
+      const C =
+        cardTheme === 'paper'
+          ? {
+              bg: '#ECE7DC',
+              surface: '#FAF8F3',
+              surface2: '#F1EDE3',
+              line: '#D8D1C3',
+              ink: '#161618',
+              muted: '#6E6A62',
+              mutedLight: '#3B3832',
+              acid: '#4C6B00',
+              radarFill: 'rgba(76, 107, 0, 0.14)',
+            }
+          : {
+              bg: '#0A0A0B',
+              surface: '#141416',
+              surface2: '#1C1C20',
+              line: '#2A2A2E',
+              ink: '#F4F1EA',
+              muted: '#A09C94',
+              mutedLight: '#D4D0C7',
+              acid: '#D4FF3A',
+              radarFill: 'rgba(212, 255, 58, 0.16)',
+            };
 
       // 1. Matte darkroom backdrop + crisp editorial outer frame
       ctx.fillStyle = C.bg;
@@ -515,6 +564,39 @@ export function createShareSheet(vibeData, report) {
     fmtStoryBtn.addEventListener('click', () => updateFormat('story'));
     fmtPostBtn.addEventListener('click', () => updateFormat('post'));
 
+    function updateCardTheme(nextTheme) {
+      cardTheme = nextTheme;
+      haptics.tap();
+      sound.tick();
+      if (cardThemeDarkBtn && cardThemePaperBtn) {
+        const isDark = nextTheme === 'dark';
+        cardThemeDarkBtn.style.background = isDark ? 'var(--surface)' : 'transparent';
+        cardThemeDarkBtn.style.color = isDark ? 'var(--ink)' : 'var(--muted)';
+        cardThemePaperBtn.style.background = !isDark ? 'var(--surface)' : 'transparent';
+        cardThemePaperBtn.style.color = !isDark ? 'var(--ink)' : 'var(--muted)';
+      }
+      renderCanvas();
+    }
+
+    cardThemeDarkBtn?.addEventListener('click', () => updateCardTheme('dark'));
+    cardThemePaperBtn?.addEventListener('click', () => updateCardTheme('paper'));
+
+    roastPickBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.roastIdx || 0);
+        selectedRoastIdx = idx;
+        highlightQuote = roastCandidates[idx] || roastCandidates[0] || 'Vibe analyzed.';
+        haptics.tap();
+        sound.tick();
+        roastPickBtns.forEach((b) => {
+          const active = Number(b.dataset.roastIdx) === idx;
+          b.style.background = active ? 'var(--surface)' : 'transparent';
+          b.style.color = active ? 'var(--ink)' : 'var(--muted)';
+        });
+        renderCanvas();
+      });
+    });
+
     togglePhoto.addEventListener('change', (e) => {
       haptics.tap();
       showPhoto = e.target.checked;
@@ -653,7 +735,7 @@ function drawRadarChart(ctx, radar, axes, cx, cy, maxR, C) {
     else ctx.lineTo(px, py);
   });
   ctx.closePath();
-  ctx.fillStyle = 'rgba(212, 255, 58, 0.16)';
+  ctx.fillStyle = C.radarFill || 'rgba(212, 255, 58, 0.16)';
   ctx.fill();
   ctx.strokeStyle = C.acid;
   ctx.lineWidth = 3;
