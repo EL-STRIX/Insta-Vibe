@@ -212,8 +212,7 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
   backBtn.addEventListener('click', () => router.navigate('/'));
   themeBtn.addEventListener('click', () => {
     haptics.tap();
-    const next = settingsManager.settings.theme === 'paper' ? 'dark' : 'paper';
-    settingsManager.update('theme', next);
+    const next = settingsManager.toggleTheme();
     themeBtn.textContent = next === 'paper' ? 'Dark' : 'Paper';
   });
 
