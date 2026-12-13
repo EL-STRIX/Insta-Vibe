@@ -305,10 +305,15 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
           ${fighterCard(b, 'dot-b', battle.overall_winner === 'b')}
         </div>
         <div class="battle-compat-box">
-          <div class="mono" style="font-size:11px;color:var(--muted);letter-spacing:0.06em;">AURA COMPATIBILITY</div>
-          <div class="battle-compat-score">${battle.compatibility_score}%</div>
-          <div class="battle-tier-title">${escapeHtml(battle.compatibility_tier)}</div>
-          <p class="battle-verdict">${escapeHtml(battle.duo_verdict)}</p>
+          <div class="b-compat-left">
+            <span class="mono" style="font-size:11px;color:var(--muted);letter-spacing:0.06em;">AURA COMPATIBILITY</span>
+            <div class="battle-compat-score">${battle.compatibility_score}%</div>
+            <div class="b-compat-track" aria-hidden="true"><div class="b-compat-fill" style="width:${battle.compatibility_score}%;background:${colA};"></div></div>
+          </div>
+          <div class="b-compat-right">
+            <span class="b-tier-pill mono">${escapeHtml(battle.compatibility_tier)}</span>
+            <p class="battle-verdict">${escapeHtml(battle.duo_verdict)}</p>
+          </div>
         </div>
       </div>
 

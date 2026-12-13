@@ -144,9 +144,6 @@ def compute_vibe_battle(
     biggest_gap = sorted_by_delta[0]
     closest_axis = sorted_by_delta[-1]
 
-    arch_a = str(profile_a.get("archetype_title") or profile_a.get("archetype") or "Grid Curator")
-    arch_b = str(profile_b.get("archetype_title") or profile_b.get("archetype") or "Grid Curator")
-
     superlatives: list[dict[str, str]] = []
     for key, title in (
         ("main_char", "Bigger Main Character"),
@@ -169,7 +166,7 @@ def compute_vibe_battle(
     gap_winner = handle_a if biggest_gap["winner"] == "a" else handle_b
     gap_loser = handle_b if biggest_gap["winner"] == "a" else handle_a
 
-    duo_verdict = f"@{handle_a} ({arch_a}) × @{handle_b} ({arch_b}) — {tier_tagline}"
+    duo_verdict = tier_tagline
 
     roast_1 = (
         f"@{gap_winner} clears @{gap_loser} in {biggest_gap['label']} "

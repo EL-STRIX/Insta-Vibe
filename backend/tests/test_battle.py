@@ -41,7 +41,7 @@ def test_compute_vibe_battle_identical_and_contrasting():
     assert res_same["compatibility_tier"] == "Soulmate Algorithm"
     assert len(res_same["axis_battles"]) == 6
     assert len(res_same["duo_roast"]) == 3
-    assert "@alpha_user" in res_same["duo_verdict"]
+    assert len(res_same["duo_verdict"]) > 10
 
     res_diff = compute_vibe_battle(
         {
