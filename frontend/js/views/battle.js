@@ -3,7 +3,6 @@
 import { api } from '../api.js';
 import { haptics, sound } from '../a11y.js';
 import { settingsManager } from '../settings.js';
-import { showToast } from '../components/toast.js';
 import { renderEdgeState } from './edge_states.js';
 
 const escapeHtml = (s) =>
@@ -46,80 +45,6 @@ function buildDualRadarSvg(radarA, radarB, handleA, handleB) {
     return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
   };
   return `<svg viewBox="0 0 280 250" width="280" height="250" role="img" aria-label="Dual Aura Radar comparing @${escapeHtml(handleA)} and @${escapeHtml(handleB)}">${rings}${spokes}${poly(radarA, 'rgba(212,255,0,0.20)', '#D4FF00')}${poly(radarB, 'rgba(56,189,248,0.20)', '#38BDF8')}</svg>`;
-}
-
-function downloadBattleCardPng(data) {
-  const { side_a: sideA, side_b: sideB, battle } = data;
-  const W = 1080, H = 1920;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
-  const bg = isPaper ? '#F7F5EE' : '#0B0B0D';
-  const cardBg = isPaper ? '#FFFFFF' : '#141418';
-  const ink = isPaper ? '#141416' : '#F6F6F3';
-  const muted = isPaper ? '#686870' : '#9696A0';
-  const line = isPaper ? 'rgba(20,20,22,0.12)' : 'rgba(255,255,255,0.10)';
-  const accentA = isPaper ? '#4C6B00' : '#D4FF00';
-  const accentB = isPaper ? '#0284C7' : '#38BDF8';
-
-  const txt = (str, x, y, font, color) => {
-    ctx.fillStyle = color;
-    ctx.font = font;
-    ctx.fillText(str, x, y);
-  };
-  const box = (x, y, w, h, r) => {
-    ctx.fillStyle = cardBg;
-    ctx.strokeStyle = line;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    ctx.fill();
-    ctx.stroke();
-  };
-
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  txt('INSTAVIBE // VIBE BATTLE', 72, 110, '600 28px monospace', muted);
-  txt(`@${sideA.handle}`, 72, 220, '700 54px system-ui, sans-serif', accentA);
-  txt('VS', 72, 278, '700 32px monospace', muted);
-  txt(`@${sideB.handle}`, 72, 344, '700 54px system-ui, sans-serif', accentB);
-
-  box(72, 400, W - 144, 340, 28);
-  txt('AURA COMPATIBILITY', 112, 466, '600 26px monospace', muted);
-  txt(`${battle.compatibility_score}%`, 112, 608, '800 132px system-ui, sans-serif', accentA);
-  txt(battle.compatibility_tier, 112, 684, '700 36px system-ui, sans-serif', ink);
-
-  box(72, 780, W - 144, 210, 24);
-  txt(`@${sideA.handle}: ${sideA.vibe_score}/100`, 112, 856, '700 34px system-ui, sans-serif', ink);
-  txt(sideA.archetype_title || '', 112, 898, '500 24px monospace', muted);
-  txt(`@${sideB.handle}: ${sideB.vibe_score}/100`, 112, 956, '700 34px system-ui, sans-serif', accentB);
-
-  box(72, 1030, W - 144, 420, 24);
-  txt('DUO VERDICT & ROAST', 112, 1098, '600 26px monospace', muted);
-  ctx.fillStyle = ink;
-  ctx.font = '500 34px system-ui, sans-serif';
-  let lineBuf = '', y = 1170;
-  for (const w of (battle.duo_roast?.[0] || battle.duo_verdict || '').split(' ')) {
-    const test = lineBuf ? `${lineBuf} ${w}` : w;
-    if (ctx.measureText(test).width > W - 224) {
-      ctx.fillText(lineBuf, 112, y);
-      lineBuf = w;
-      y += 48;
-    } else lineBuf = test;
-  }
-  if (lineBuf) ctx.fillText(lineBuf, 112, y);
-  txt(`Winner: ${battle.winner_handle}`, 112, 1400, '700 34px system-ui, sans-serif', accentA);
-  txt('instavibe // by EL-STRIX', 72, 1840, '600 26px monospace', muted);
-
-  const link = document.createElement('a');
-  link.download = `instavibe-battle-${sideA.handle}-vs-${sideB.handle}.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-  showToast('VS Battle card downloaded');
 }
 
 const BATTLE_STAGES = [
@@ -340,8 +265,7 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
       </div>
 
       <div class="battle-actions">
-        <button id="btn-battle-download" class="btn-primary spring-press">Download VS Card (PNG)</button>
-        <button id="btn-battle-new" class="theme-pill-btn spring-press">New Battle</button>
+        <button id="btn-battle-new" class="btn-primary spring-press">New Battle</button>
       </div>
     </section>`;
 
@@ -350,10 +274,6 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
         haptics.tap();
         router.navigate(`/vibe/${btn.dataset.vid}`);
       });
-    });
-    mainEl.querySelector('#btn-battle-download')?.addEventListener('click', () => {
-      haptics.tap();
-      downloadBattleCardPng(data);
     });
     mainEl.querySelector('#btn-battle-new')?.addEventListener('click', () => {
       haptics.tap();
