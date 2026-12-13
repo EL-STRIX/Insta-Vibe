@@ -159,11 +159,11 @@ def test_media_proxy_disk_cache_and_oversized_handling(
     mock_resp = MagicMock()
     mock_resp.status_code = 200
     mock_resp.headers = {"Content-Type": "image/jpeg"}
-    mock_resp.content = b"x" * (4 * 1024 * 1024)  # 4 MB exceeds 3 MB limit
+    mock_resp.iter_bytes.return_value = [b"x" * (2 * 1024 * 1024), b"x" * (2 * 1024 * 1024)]
 
     with patch("backend.app.api.routes.media.httpx.Client") as mock_client_cls:
         mock_client = MagicMock()
-        mock_client.get.return_value = mock_resp
+        mock_client.stream.return_value.__enter__.return_value = mock_resp
         mock_client_cls.return_value.__enter__.return_value = mock_client
 
         headers = {"X-Device-Id": "00000000-0000-4000-8000-000000000003"}
@@ -173,6 +173,35 @@ def test_media_proxy_disk_cache_and_oversized_handling(
         )
         assert resp.status_code == 422
         assert resp.json()["error"]["code"] == "MEDIA_TOO_LARGE"
+
+    # Successful stream commits MediaAsset row and writes disk cache
+    ok_resp = MagicMock()
+    ok_resp.status_code = 200
+    ok_resp.headers = {"Content-Type": "image/png", "Content-Length": "11"}
+    ok_resp.iter_bytes.return_value = [b"hello_image"]
+
+    with patch("backend.app.api.routes.media.httpx.Client") as mock_client_cls:
+        mock_client = MagicMock()
+        mock_client.stream.return_value.__enter__.return_value = ok_resp
+        mock_client_cls.return_value.__enter__.return_value = mock_client
+
+        headers = {"X-Device-Id": "00000000-0000-4000-8000-000000000003"}
+        resp_ok = api_client.get(
+            "/api/v1/media/proxy?u=https://scontent.cdninstagram.com/test_mock_fetch/ok.png",
+            headers=headers,
+        )
+        assert resp_ok.status_code == 200
+        assert resp_ok.content == b"hello_image"
+        assert resp_ok.headers.get("X-Proxy-Cache") == "MISS"
+
+        # Second request hits disk cache and reads committed MediaAsset content_type
+        resp_hit = api_client.get(
+            "/api/v1/media/proxy?u=https://scontent.cdninstagram.com/test_mock_fetch/ok.png",
+            headers=headers,
+        )
+        assert resp_hit.status_code == 200
+        assert resp_hit.headers.get("X-Proxy-Cache") == "HIT"
+        assert resp_hit.headers.get("content-type") == "image/png"
 
 
 # =============================================================================

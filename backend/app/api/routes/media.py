@@ -3,7 +3,9 @@
 import hashlib
 import ipaddress
 import logging
+import os
 import socket
+import tempfile
 import urllib.parse
 from pathlib import Path
 from urllib.parse import urlparse
@@ -153,8 +155,36 @@ def media_proxy(
             headers={"Cache-Control": "public, max-age=3600"},
         )
 
-    # Live or mock-tested fetching with HTTPX and strict SSRF redirect handling
+    # Live or mock-tested fetching with HTTPX, streaming size limit, and SSRF redirect handling
     try:
+        data: bytes | None = None
+        content_type = "image/jpeg"
+
+        def _read_bounded_stream(
+            client: httpx.Client, target_url: str
+        ) -> tuple[int, str, str | None, bytes]:
+            with client.stream("GET", target_url) as resp:
+                if resp.status_code in (301, 302, 303, 307, 308):
+                    return resp.status_code, "", resp.headers.get("location"), b""
+                if resp.status_code != 200:
+                    return resp.status_code, "", None, b""
+                ctype = resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip().lower()
+                if ctype not in ALLOWED_CONTENT_TYPES:
+                    return 415, ctype, None, b""
+                raw_len = resp.headers.get("Content-Length")
+                if raw_len and raw_len.isdigit() and int(raw_len) > settings.MEDIA_MAX_BYTES:
+                    raise MediaTooLargeException(
+                        size=int(raw_len), max_bytes=settings.MEDIA_MAX_BYTES
+                    )
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in resp.iter_bytes():
+                    total += len(chunk)
+                    if total > settings.MEDIA_MAX_BYTES:
+                        raise MediaTooLargeException(size=total, max_bytes=settings.MEDIA_MAX_BYTES)
+                    chunks.append(chunk)
+                return resp.status_code, ctype, None, b"".join(chunks)
+
         # Use HTTPX client without automatic cross-host redirects
         with httpx.Client(
             follow_redirects=False,
@@ -169,11 +199,9 @@ def media_proxy(
                 "Accept-Language": "en-US,en;q=0.9",
             },
         ) as client:
-            resp = client.get(u)
+            status_code, content_type, redirect_url, data = _read_bounded_stream(client, u)
 
-            # Check for redirect
-            if resp.status_code in (301, 302, 303, 307, 308):
-                redirect_url = resp.headers.get("location")
+            if status_code in (301, 302, 303, 307, 308):
                 if not redirect_url:
                     return Response(
                         content=PLACEHOLDER_SVG,
@@ -184,34 +212,26 @@ def media_proxy(
                 redirect_host = (redirect_parsed.netloc or "").split(":")[0]
                 if not is_allowed_host(redirect_host):
                     raise MediaForbiddenHostException(redirect_host)
-                # Follow redirect safely
-                resp = client.get(redirect_url)
+                status_code, content_type, _, data = _read_bounded_stream(client, redirect_url)
 
-            if resp.status_code != 200:
+            if status_code != 200 or data is None:
                 return Response(
                     content=PLACEHOLDER_SVG,
                     media_type="image/svg+xml",
                     headers={"Cache-Control": "public, max-age=300"},
                 )
 
-            content_type = (
-                resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip().lower()
-            )
-            if content_type not in ALLOWED_CONTENT_TYPES:
-                # Disallowed content type returns placeholder
-                return Response(
-                    content=PLACEHOLDER_SVG,
-                    media_type="image/svg+xml",
-                    headers={"Cache-Control": "public, max-age=300"},
-                )
-
-            data = resp.content
-            if len(data) > settings.MEDIA_MAX_BYTES:
-                raise MediaTooLargeException(size=len(data), max_bytes=settings.MEDIA_MAX_BYTES)
-
-        # Write to disk cache and database
-        with open(cache_file, "wb") as f:
-            f.write(data)
+        # Write atomically to disk cache and commit metadata to database
+        tmp_path: str | None = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=cache_dir, suffix=".tmp", delete=False) as tmp:
+                tmp.write(data)
+                tmp_path = tmp.name
+            os.replace(tmp_path, cache_file)
+            tmp_path = None
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                os.unlink(tmp_path)
 
         counter_repo.create_media_asset(
             url_hash=url_hash,
@@ -219,6 +239,7 @@ def media_proxy(
             content_type=content_type,
             bytes_count=len(data),
         )
+        db.commit()
 
         return Response(
             content=data,

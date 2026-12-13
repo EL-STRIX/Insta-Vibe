@@ -269,9 +269,7 @@ class CollectionPipeline:
         posts_failed = False
         try:
             raw_posts = provider.fetch_posts(profile.username, limit=posts_limit, strategy=strategy)
-            for p in raw_posts:
-                saved_post = self.col_repo.upsert_post(collection.id, p)
-                collected_posts.append(saved_post)
+            collected_posts = self.col_repo.upsert_posts_batch(collection.id, raw_posts)
 
             # Update snapshot media_count if it was missing from profile header
             if not profile_data.media_count and collected_posts:

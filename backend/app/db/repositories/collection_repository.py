@@ -250,55 +250,77 @@ class CollectionRepository:
             self.db.flush()
         return row
 
+    def upsert_posts_batch(self, collection_id: int, posts: list[PostData]) -> list[Post]:
+        """Idempotently upsert a batch of posts in one query and one flush."""
+        if not posts:
+            return []
+
+        shortcodes = [p.shortcode for p in posts]
+        existing_rows = list(
+            self.db.scalars(
+                select(Post).where(
+                    and_(
+                        Post.collection_id == collection_id,
+                        Post.shortcode.in_(shortcodes),
+                    )
+                )
+            ).all()
+        )
+        by_shortcode: dict[str, Post] = {row.shortcode: row for row in existing_rows}
+
+        result: list[Post] = []
+        new_posts: list[Post] = []
+        for p in posts:
+            meta = {
+                "media_urls": p.media_urls,
+                "video_duration": p.video_duration,
+                "is_pinned": p.is_pinned,
+                "tagged_users": p.tagged_users,
+                "accessibility_caption": p.accessibility_caption,
+                **p.extra_metadata,
+            }
+            thumb = p.media_urls[0] if p.media_urls else None
+            post = by_shortcode.get(p.shortcode)
+            if post is None:
+                post = Post(
+                    collection_id=collection_id,
+                    shortcode=p.shortcode,
+                    post_type=p.post_type,
+                    caption=p.caption,
+                    posted_at=p.posted_at,
+                    likes_count=p.likes_count,
+                    comments_count=p.comments_count,
+                    views_count=p.views_count,
+                    location_name=p.location_name,
+                    hashtags=p.hashtags,
+                    mentions=p.mentions,
+                    thumbnail_source_url=thumb,
+                    media_metadata=meta,
+                )
+                by_shortcode[p.shortcode] = post
+                new_posts.append(post)
+            else:
+                post.post_type = p.post_type
+                post.caption = p.caption
+                post.posted_at = p.posted_at
+                post.likes_count = p.likes_count
+                post.comments_count = p.comments_count
+                post.views_count = p.views_count
+                post.location_name = p.location_name
+                post.hashtags = p.hashtags
+                post.mentions = p.mentions
+                post.thumbnail_source_url = thumb
+                post.media_metadata = meta
+            result.append(post)
+
+        if new_posts:
+            self.db.add_all(new_posts)
+        self.db.flush()
+        return result
+
     def upsert_post(self, collection_id: int, p: PostData) -> Post:
         """Idempotently upsert a post by (collection_id, shortcode)."""
-        stmt = select(Post).where(
-            and_(
-                Post.collection_id == collection_id,
-                Post.shortcode == p.shortcode,
-            )
-        )
-        meta = {
-            "media_urls": p.media_urls,
-            "video_duration": p.video_duration,
-            "is_pinned": p.is_pinned,
-            "tagged_users": p.tagged_users,
-            "accessibility_caption": p.accessibility_caption,
-            **p.extra_metadata,
-        }
-        post = self.db.scalars(stmt).first()
-        if not post:
-            post = Post(
-                collection_id=collection_id,
-                shortcode=p.shortcode,
-                post_type=p.post_type,
-                caption=p.caption,
-                posted_at=p.posted_at,
-                likes_count=p.likes_count,
-                comments_count=p.comments_count,
-                views_count=p.views_count,
-                location_name=p.location_name,
-                hashtags=p.hashtags,
-                mentions=p.mentions,
-                thumbnail_source_url=p.media_urls[0] if p.media_urls else None,
-                media_metadata=meta,
-            )
-            self.db.add(post)
-        else:
-            post.post_type = p.post_type
-            post.caption = p.caption
-            post.posted_at = p.posted_at
-            post.likes_count = p.likes_count
-            post.comments_count = p.comments_count
-            post.views_count = p.views_count
-            post.location_name = p.location_name
-            post.hashtags = p.hashtags
-            post.mentions = p.mentions
-            post.thumbnail_source_url = p.media_urls[0] if p.media_urls else None
-            post.media_metadata = meta
-
-        self.db.flush()
-        return post
+        return self.upsert_posts_batch(collection_id, [p])[0]
 
     def upsert_comment(self, collection_id: int, post_id: int, c: CommentData) -> Comment:
         """Idempotently upsert a comment by (collection_id, post_id, external_id)."""

@@ -187,15 +187,25 @@ class CounterRepository:
         bytes_count: int,
         profile_id: int | None = None,
     ) -> MediaAsset:
-        asset = MediaAsset(
-            url_hash=url_hash,
-            file_path=file_path,
-            content_type=content_type,
-            bytes=bytes_count,
-            profile_id=profile_id,
-            created_at=datetime.now(UTC),
-            last_accessed_at=datetime.now(UTC),
-        )
-        self.db.add(asset)
+        now = datetime.now(UTC)
+        asset = self.get_media_asset(url_hash)
+        if asset:
+            asset.file_path = file_path
+            asset.content_type = content_type
+            asset.bytes = bytes_count
+            if profile_id is not None:
+                asset.profile_id = profile_id
+            asset.last_accessed_at = now
+        else:
+            asset = MediaAsset(
+                url_hash=url_hash,
+                file_path=file_path,
+                content_type=content_type,
+                bytes=bytes_count,
+                profile_id=profile_id,
+                created_at=now,
+                last_accessed_at=now,
+            )
+            self.db.add(asset)
         self.db.flush()
         return asset
