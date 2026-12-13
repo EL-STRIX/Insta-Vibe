@@ -33,7 +33,7 @@ Most "profile analyzer" tools either ask for your Instagram password (a huge sec
 | **Collection** | `InstaloaderProvider` (zero-login public profile & post scraping) |
 | **AI Synthesis** | Groq API (`qwen/qwen3.8-27b` primary, `llama-3.3-70b-versatile` fallback) with 4-level ladder |
 | **Frontend** | Vanilla ES Modules (no build step), CSS Darkroom/Paper themes, Canvas 2D share renderer |
-| **Testing & Lint** | `pytest` (138 tests), `ruff`, `node --check` |
+| **Testing & Lint** | `pytest` (141 tests), `ruff`, `node --check` |
 
 ---
 
@@ -79,7 +79,7 @@ All configuration lives in [config.py](backend/app/core/config.py) via `pydantic
 ## Verification & Quality Checks
 
 ```powershell
-# Run backend test suite (138 tests)
+# Run backend test suite (141 tests)
 .venv\Scripts\pytest.exe backend/tests -q
 
 # Lint & formatting check
