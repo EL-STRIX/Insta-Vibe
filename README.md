@@ -16,7 +16,7 @@ Most "profile analyzer" tools either ask for your Instagram password (a huge sec
 - **3 Tone Modes & 2 Scan Depths:**
   - **Tones:** `Soft` (`wholesome`), `Medium` (`medium`), and `Unhinged` (`unhinged`)
   - **Depths:** `Quick` (up to **24** posts) and `Deep` (up to **50** posts)
-- **Head-to-Head Vibe Battle (`@userA vs @userB`):** Pit two public handles against each other for an Aura Compatibility %, overlaid dual-polygon radar, category superlatives, Gen-Z duo roast, and a 9:16 VS Battle PNG card.
+- **Head-to-Head Vibe Battle (`@userA vs @userB`):** Pit two public handles against each other for an Aura Compatibility %, overlaid dual-polygon radar, category superlatives, Gen-Z duo roast, and a single-page head-to-head breakdown.
 - **The Receipts & Interactive Side Quests:** Surface up to 4 standout grid posts with proxied thumbnails (`Top Hype Drop`, `Hidden-Likes Mystery`, `Caption Story`, `Latest Drop`) and check off Side Quests with a persistent live **Aura XP** bar.
 - **Customizable Share Cards & Rich Link Previews:** Export high-DPI **9:16 Story** or **1:1 Square** PNG cards (`by EL-STRIX`) with a live Roast Picker (`01`/`02`/`03`) and `Darkroom` / `Paper` theme switch, plus dynamic OpenGraph `/share/{vibe_id}` previews for WhatsApp/Discord/DMs.
 - **24-Hour Auto-Wipe Privacy:** Every cached profile, collection, vibe report, and media asset is automatically purged after **24 hours**, with one-click manual deletion also available in Settings.
@@ -31,7 +31,7 @@ Most "profile analyzer" tools either ask for your Instagram password (a huge sec
 | **Background Worker** | Async job loop (`backend.app.worker.main`) + 24h `PurgeService` |
 | **Database** | SQLAlchemy 2 + Alembic (SQLite for local dev, MySQL 8.0+ ready) |
 | **Collection** | `InstaloaderProvider` (zero-login public profile & post scraping) |
-| **AI Synthesis** | Groq API (`qwen/qwen3.8-27b` primary, `llama-3.3-70b-versatile` fallback) with 4-level ladder |
+| **AI Synthesis** | Groq API (`qwen/qwen3.8-27b` primary, `openai/gpt-oss-20b` fallback) with repair ladder |
 | **Frontend** | Vanilla ES Modules (no build step), CSS Darkroom/Paper themes, Canvas 2D share renderer |
 | **Testing & Lint** | `pytest` (141 tests), `ruff`, `node --check` |
 
@@ -63,7 +63,7 @@ All configuration lives in [config.py](backend/app/core/config.py) via `pydantic
 | `DATA_PROVIDER` | `instaloader` | Data collection backend |
 | `GROQ_API_KEY` | `""` | Groq API key (required outside `testing`) |
 | `GROQ_MODEL` | `qwen/qwen3.8-27b` | Primary Groq LLM |
-| `GROQ_FALLBACK_MODEL` | `llama-3.3-70b-versatile` | Fast fallback Groq LLM |
+| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Fast fallback Groq LLM |
 | `QUICK_MAX_POSTS` | `24` | Max posts scanned in Quick mode |
 | `FULL_MAX_POSTS` | `50` | Max posts scanned in Deep mode |
 | `CACHE_TTL_HOURS` | `24` | Cached scan lifetime in hours |

@@ -25,7 +25,7 @@ flowchart LR
 ### 1. Frontend (`frontend/`)
 - **Zero-build Vanilla ES Modules** served directly by FastAPI (`/static` + `/`).
 - **Hash Router** ([router.js](frontend/js/router.js)) coordinating `#/` (Landing + Solo/Battle mode & live cooldown banner), `#/scan/:id` (Developing view), `#/vibe/:id` (Dossier with Receipts + interactive Side Quests & 7-slide Story mode), and `#/battle/:vibeA/:vibeB` (Head-to-Head Vibe Battle).
-- **Canvas Share Card Generator** ([share.js](frontend/js/share.js), [battle.js](frontend/js/views/battle.js)) rendering 9:16 Story (`1080x1920`), 1:1 Square (`1080x1080`), and 9:16 VS Battle PNGs locally in the browser with Roast Picker (`01`/`02`/`03`) and `Darkroom` / `Paper` theme switching.
+- **Canvas Share Card Generator** ([share.js](frontend/js/share.js)) rendering 9:16 Story (`1080x1920`) and 1:1 Square (`1080x1080`) PNGs locally in the browser with Roast Picker (`01`/`02`/`03`) and `Darkroom` / `Paper` theme switching.
 - **Accessible Sheets & A11y** ([sheet.js](frontend/js/components/sheet.js), [a11y.js](frontend/js/a11y.js)) managing focus, `Escape` dismissal, sound synthesis, and reduced-motion preferences.
 
 ### 2. Web API (`backend/app/api/`)
@@ -49,5 +49,5 @@ flowchart LR
 - **Digest Builder ([dossier.py](backend/app/stats/dossier.py)):** Compresses profile evidence into character-capped JSON budgets (`AI_WRITER_CHAR_BUDGET=12000`, `AI_ANALYST_CHAR_BUDGET=24000`, `AI_REVIEW_CHAR_BUDGET=16000`).
 - **AI Synthesis & 4-Level Ladder ([groq_client.py](backend/app/ai/groq_client.py), [ladder.py](backend/app/ai/ladder.py)):**
   - **Level 1:** Primary Groq model (`qwen/qwen3.8-27b`) with strict output token caps (`950`).
-  - **Level 2 / 3:** Fast repair / fallback model (`llama-3.3-70b-versatile`) with smart `429` bailout (`>8s` retry-after skips wasted retries).
+  - **Level 2 / 3:** Fast repair / fallback model (`openai/gpt-oss-20b`) with smart `429` bailout (`>8s` retry-after skips wasted retries).
   - **Level 4:** Deterministic profile-specific fallback builder so users always receive an accurate result even if upstream AI is rate-limited.
