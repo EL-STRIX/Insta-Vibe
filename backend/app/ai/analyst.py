@@ -3,35 +3,16 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+import logging
 from typing import Any
 
 from backend.app.ai.fallback_analysis import build_fallback_analysis
-from backend.app.ai.ladder import execute_ladder, load_prompt
+from backend.app.ai.ladder import execute_ladder, load_few_shot, load_prompt
 from backend.app.ai.validator import validate_analysis
 from backend.app.core.config import get_settings
 
 settings = get_settings()
-
-EXAMPLES_DIR = Path(__file__).resolve().parent / "prompts" / "examples"
-
-
-def load_few_shot(filename: str, output_key: str = "analysis") -> str:
-    path = EXAMPLES_DIR / filename
-    if path.exists():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if data:
-                item = data[0]
-                inp = item.get("input") or item.get("input_summary") or {}
-                out = item.get(output_key) or item.get("output") or {}
-                return (
-                    f"Example Input:\n{json.dumps(inp, separators=(',', ':'))}\n"
-                    f"Example Output:\n{json.dumps(out, separators=(',', ':'))}"
-                )
-        except Exception:
-            return ""
-    return ""
+logger = logging.getLogger(__name__)
 
 
 def run_analyst_pass(
@@ -47,7 +28,7 @@ def run_analyst_pass(
         (analysis_dict, ladder_level, token_usage, latency)
     """
     system_prompt = load_prompt("analyst.txt")
-    few_shot = load_few_shot("analyst_examples.json")
+    few_shot = load_few_shot("analyst_examples.json", "analysis")
     if few_shot:
         system_prompt += f"\n\nFew-shot examples for guidance:\n{few_shot}"
 
@@ -82,19 +63,19 @@ def run_analyst_pass(
                 batch_notes_list.append(b_data)
                 if batch_saver_cb:
                     batch_saver_cb(b_idx, b_data)
-            except Exception:
-                # If a batch fails, continue with fallback notes
-                fallback_note = {
-                    "batch_no": b_idx,
-                    "themes": ["Lifestyle"],
-                    "caption_patterns": "Standard captions",
-                    "standout_posts": [],
-                    "weak_posts": [],
-                    "notes": "Batch processed via fallback.",
-                }
-                batch_notes_list.append(fallback_note)
-                if batch_saver_cb:
-                    batch_saver_cb(b_idx, fallback_note)
+            except Exception as exc:
+                logger.warning("Analyst batch %s/%s failed: %s", b_idx + 1, num_batches, exc)
+                # Do not persist fallback notes via batch_saver_cb so failed batches can be retried
+                batch_notes_list.append(
+                    {
+                        "batch_no": b_idx,
+                        "themes": ["Lifestyle"],
+                        "caption_patterns": "Standard captions",
+                        "standout_posts": [],
+                        "weak_posts": [],
+                        "notes": "Batch processed via fallback.",
+                    }
+                )
 
         # Synthesis call with combined batch notes
         synth_user_prompt = (

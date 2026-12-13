@@ -209,7 +209,7 @@ userLabel.textContent = `@${username}`;
 // Stamps: Backup roast
 stampsBox.innerHTML = '';
 if (report.meta?.fallback) {
-stampsBox.innerHTML += `<span class="stamp-tag safelight">Backup roast</span>`;
+stampsBox.insertAdjacentHTML('beforeend', `<span class="stamp-tag safelight">Backup roast</span>`);
 }
 
 // Tone applied clamp check

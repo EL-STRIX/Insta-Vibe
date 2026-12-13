@@ -535,3 +535,53 @@ def test_groq_client_json_validate_failed_retry_omits_response_format():
     assert len(calls) == 2
     assert parsed == {"ok": True}
     assert usage["total_tokens"] == 15
+
+
+def test_analyst_batch_failure_does_not_persist_fallback():
+    """Failed full-scan batches must not be persisted via batch_saver_cb."""
+    from unittest.mock import MagicMock, patch
+
+    from backend.app.ai.analyst import run_analyst_pass, settings
+
+    batch_size = settings.AI_BATCH_SIZE
+    dossier = {
+        "username": "testuser",
+        "posts": [{"shortcode": f"p{i}", "caption": "hi"} for i in range(batch_size + 2)],
+    }
+
+    mock_client = MagicMock()
+    # Batch 0 succeeds; Batch 1 fails
+    mock_client.generate_json.side_effect = [
+        (
+            {"themes": ["Travel"], "notes": "ok"},
+            {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10},
+        ),
+        RuntimeError("429 rate limited"),
+    ]
+
+    saved_batches: list[tuple[int, dict]] = []
+
+    def save_cb(batch_no: int, data: dict) -> None:
+        saved_batches.append((batch_no, data))
+
+    fake_synth = {"themes": ["Travel"], "vibe_summary": "test"}
+    with patch(
+        "backend.app.ai.analyst.execute_ladder",
+        return_value=(
+            fake_synth,
+            1,
+            {"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
+            0.1,
+        ),
+    ):
+        analysis, level, _, _ = run_analyst_pass(
+            dossier=dossier,
+            depth="full",
+            groq_client=mock_client,
+            batch_saver_cb=save_cb,
+        )
+
+    assert analysis == fake_synth
+    assert level == 1
+    assert [b[0] for b in saved_batches] == [0]
+    assert saved_batches[0][1]["themes"] == ["Travel"]

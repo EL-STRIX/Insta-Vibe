@@ -3,36 +3,15 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
-from backend.app.ai.ladder import execute_ladder, load_prompt
+from backend.app.ai.ladder import execute_ladder, load_few_shot, load_prompt
 from backend.app.ai.rubric import compute_overall_rating
 from backend.app.ai.templates.composer import compose_template_review
 from backend.app.ai.validator import validate_review
 from backend.app.core.config import get_settings
 
 settings = get_settings()
-
-EXAMPLES_DIR = Path(__file__).resolve().parent / "prompts" / "examples"
-
-
-def load_few_shot(filename: str, output_key: str = "review") -> str:
-    path = EXAMPLES_DIR / filename
-    if path.exists():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if data:
-                item = data[0]
-                inp = item.get("input") or item.get("input_summary") or {}
-                out = item.get(output_key) or item.get("output") or {}
-                return (
-                    f"Example Input:\n{json.dumps(inp, separators=(',', ':'))}\n"
-                    f"Example Output:\n{json.dumps(out, separators=(',', ':'))}"
-                )
-        except Exception:
-            return ""
-    return ""
 
 
 def run_review_pass(
@@ -46,7 +25,7 @@ def run_review_pass(
         (review_dict, ladder_level, token_usage, latency)
     """
     system_prompt = load_prompt("review.txt")
-    few_shot = load_few_shot("review_examples.json")
+    few_shot = load_few_shot("review_examples.json", "review")
     if few_shot:
         system_prompt += f"\n\nFew-shot examples for guidance:\n{few_shot}"
 

@@ -6,6 +6,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -16,12 +17,34 @@ settings = get_settings()
 logger = logging.getLogger(__name__)
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+EXAMPLES_DIR = PROMPTS_DIR / "examples"
 
 
+@lru_cache(maxsize=32)
 def load_prompt(name: str) -> str:
     path = PROMPTS_DIR / name
     if path.exists():
         return path.read_text(encoding="utf-8")
+    return ""
+
+
+@lru_cache(maxsize=16)
+def load_few_shot(filename: str, output_key: str = "output") -> str:
+    path = EXAMPLES_DIR / filename
+    if not path.exists():
+        return ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data:
+            item = data[0]
+            inp = item.get("input") or item.get("input_summary") or {}
+            out = item.get(output_key) or item.get("output") or {}
+            return (
+                f"Example Input:\n{json.dumps(inp, separators=(',', ':'))}\n"
+                f"Example Output:\n{json.dumps(out, separators=(',', ':'))}"
+            )
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Failed to load few-shot examples from %s: %s", filename, exc)
     return ""
 
 
