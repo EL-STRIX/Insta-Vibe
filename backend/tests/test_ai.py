@@ -495,3 +495,43 @@ def test_ai_service_quick_scan_and_tone_regeneration(db_session):
         kind=AnalysisStageKind.REVIEW.value,
     )
     assert review_stage is not None
+
+
+def test_groq_client_json_validate_failed_retry_omits_response_format():
+    """On 400 json_validate_failed, GroqClient retries once without response_format and parses fenced JSON."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from backend.app.ai.groq_client import GroqClient
+    from backend.app.core.config import Settings
+
+    settings = Settings(
+        APP_ENV="development",
+        GROQ_API_KEY="gsk_fake_test_key",
+        AI_MAX_RETRIES=2,
+    )
+    calls: list[dict] = []
+
+    def fake_create(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            assert kwargs.get("response_format") == {"type": "json_object"}
+            raise Exception("400 json_validate_failed")
+        assert "response_format" not in kwargs
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(message=SimpleNamespace(content='```json\n{"ok": true}\n```'))
+            ],
+            usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5, total_tokens=15),
+        )
+
+    fake_client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create))
+    )
+
+    with patch("groq.Groq", return_value=fake_client):
+        parsed, usage = GroqClient(settings=settings).generate_json("sys", "user")
+
+    assert len(calls) == 2
+    assert parsed == {"ok": True}
+    assert usage["total_tokens"] == 15

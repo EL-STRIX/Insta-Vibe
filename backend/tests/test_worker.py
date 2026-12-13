@@ -380,3 +380,37 @@ def test_claim_next_job_sqlite_no_double_claim(db_session: Session):
 
     claimed_2 = claim_next_job(db_session, "worker-2")
     assert claimed_2 is None
+
+
+def test_claim_next_job_sqlite_concurrent_race_returns_none(db_session: Session):
+    """Simulate a concurrent worker claiming the job between SELECT and UPDATE (rowcount != 1)."""
+    from sqlalchemy import event
+
+    prof_repo = ProfileRepository(db_session)
+    col_repo = CollectionRepository(db_session)
+    job_repo = JobRepository(db_session)
+
+    prof = prof_repo.create_or_get("race_claim_user")
+    coll = col_repo.create_collection(prof.id, mode=Mode.STANDARD.value, provider="instaloader")
+    job = job_repo.create_job(job_type=JobType.AI_ANALYSIS.value, collection_id=coll.id)
+    db_session.commit()
+
+    engine = db_session.get_bind()
+    simulated = {"done": False}
+
+    def steal_before_update(conn, cursor, statement, parameters, context, executemany):
+        if not simulated["done"] and statement.lstrip().upper().startswith("UPDATE JOBS"):
+            simulated["done"] = True
+            cursor.execute(
+                "UPDATE jobs SET status = ?, locked_by = ? WHERE id = ?",
+                (JobStatus.RUNNING.value, "other-worker", job.id),
+            )
+
+    event.listen(engine, "before_cursor_execute", steal_before_update)
+    try:
+        claimed = claim_next_job(db_session, "worker-loser")
+    finally:
+        event.remove(engine, "before_cursor_execute", steal_before_update)
+
+    assert simulated["done"] is True
+    assert claimed is None
