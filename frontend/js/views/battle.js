@@ -1,4 +1,4 @@
-﻿// InstaVibe — Head-to-Head Vibe Battle View (`#/battle/:vibeA/:vibeB`)
+// InstaVibe — Head-to-Head Vibe Battle View (`#/battle/:vibeA/:vibeB`)
 
 import { api } from '../api.js';
 import { haptics, sound } from '../a11y.js';
@@ -326,7 +326,7 @@ export function renderBattle(container, router, vibeAId, vibeBId) {
 
       <div class="battle-card">
         <div class="battle-card-head"><h3>The Duo Roast</h3><span class="mono" style="font-size:11px;color:var(--muted);">Category winners &amp; verdict</span></div>
-        <div class="battle-superlatives">${battle.superlatives.map((s) => `<div class="battle-sup-pill"><span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(s.label)}</span><strong>${escapeHtml(s.winner)}</strong></div>`).join('')}</div>
+        <div class="battle-superlatives">${battle.superlatives.map((s) => `<div class="battle-sup-pill"><span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(s.label)}</span><strong>${escapeHtml(s.winner)}</strong>${s.detail ? `<span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(s.detail)}</span>` : ''}</div>`).join('')}</div>
         <div class="battle-roast-list">${battle.duo_roast.map((line, idx) => `<div class="battle-roast-item"><span class="mono" style="color:var(--acid);">0${idx + 1}</span><span>${escapeHtml(line)}</span></div>`).join('')}</div>
       </div>
 

@@ -149,18 +149,21 @@ def compute_vibe_battle(
 
     superlatives: list[dict[str, str]] = []
     for key, title in (
-        ("chaos", "More Chaotic"),
-        ("aesthetic", "Higher Aesthetic"),
         ("main_char", "Bigger Main Character"),
+        ("aesthetic", "Higher Aesthetic"),
+        ("consistency", "Steadier Drops"),
+        ("chaos", "More Chaotic"),
+        ("hype", "Higher Hype"),
         ("mystery", "More Mysterious"),
     ):
         row = next(r for r in axis_battles if r["key"] == key)
+        hi, lo = max(row["score_a"], row["score_b"]), min(row["score_a"], row["score_b"])
         if row["winner"] == "a":
-            superlatives.append({"label": title, "winner": f"@{handle_a}"})
+            superlatives.append({"label": title, "winner": f"@{handle_a}", "detail": f"{hi} vs {lo}"})
         elif row["winner"] == "b":
-            superlatives.append({"label": title, "winner": f"@{handle_b}"})
+            superlatives.append({"label": title, "winner": f"@{handle_b}", "detail": f"{hi} vs {lo}"})
         else:
-            superlatives.append({"label": title, "winner": "Dead even"})
+            superlatives.append({"label": title, "winner": "Tie", "detail": f"{row['score_a']} vs {row['score_b']}"})
 
     # 5. Dynamic Gen-Z Duo Verdict & Roast Lines grounded in actual axis data
     gap_winner = handle_a if biggest_gap["winner"] == "a" else handle_b
@@ -172,20 +175,32 @@ def compute_vibe_battle(
     )
 
     roast_1 = (
-        f"@{gap_winner} completely clears @{gap_loser} in {biggest_gap['label']} "
+        f"@{gap_winner} dominates {biggest_gap['label']} "
         f"({max(biggest_gap['score_a'], biggest_gap['score_b'])} vs "
-        f"{min(biggest_gap['score_a'], biggest_gap['score_b'])}) — zero mercy on the grid."
+        f"{min(biggest_gap['score_a'], biggest_gap['score_b'])}) over @{gap_loser} — biggest gap on the board."
     )
-    if closest_axis["delta"] <= 5:
+    # Highlight the other side's strongest category win so both profiles' strengths are clear
+    other_side = "b" if overall_winner == "a" else "a"
+    other_wins = [ax for ax in sorted_by_delta if ax["winner"] == other_side]
+    if other_wins and overall_winner != "tie":
+        best_other = other_wins[0]
+        other_h = handle_b if other_side == "b" else handle_a
         roast_2 = (
-            f"Both of you are literally tied on {closest_axis['label']} "
+            f"@{other_h} still claps back in {best_other['label']} "
+            f"({max(best_other['score_a'], best_other['score_b'])} vs "
+            f"{min(best_other['score_a'], best_other['score_b'])}), so it isn't a total sweep."
+        )
+    elif closest_axis["delta"] <= 5:
+        roast_2 = (
+            f"Both of you are neck-and-neck on {closest_axis['label']} "
             f"({closest_axis['score_a']} vs {closest_axis['score_b']}), "
             f"which explains the {tier_title.lower()} energy."
         )
     else:
         roast_2 = (
-            f"The closest thing you two agree on is {closest_axis['label']}, "
-            f"and even there it's a {closest_axis['delta']}-point standoff."
+            f"The closest matchup is {closest_axis['label']} "
+            f"({closest_axis['score_a']} vs {closest_axis['score_b']}), "
+            f"just {closest_axis['delta']} points apart."
         )
 
     if overall_winner == "tie":
@@ -198,8 +213,8 @@ def compute_vibe_battle(
         win_score = max(score_a, score_b)
         lose_score = min(score_a, score_b)
         roast_3 = (
-            f"{winner_handle} takes the crown ({win_score} vs {lose_score}), "
-            f"leaving @{loser_handle} to explain the vibe shift in the group chat."
+            f"Overall verdict: {winner_handle} takes the crown ({win_score} vs {lose_score}), "
+            f"leaving @{loser_handle} to defend the vibe shift in the group chat."
         )
 
     return {
