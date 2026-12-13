@@ -27,8 +27,12 @@ def mock_default_provider(monkeypatch):
     """Ensure tests run against in-memory mock provider rather than live Instagram network."""
     from backend.tests.mock_provider import TestMockProvider
 
-    monkeypatch.setattr("backend.app.pipeline.collector.get_provider", lambda **kw: TestMockProvider())
-    monkeypatch.setattr("backend.app.providers.factory.get_provider", lambda **kw: TestMockProvider())
+    monkeypatch.setattr(
+        "backend.app.pipeline.collector.get_provider", lambda **kw: TestMockProvider()
+    )
+    monkeypatch.setattr(
+        "backend.app.providers.factory.get_provider", lambda **kw: TestMockProvider()
+    )
 
 
 @pytest.fixture(autouse=True)

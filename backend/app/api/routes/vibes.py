@@ -427,7 +427,9 @@ def get_vibe(
             if not report_row and vibe.collection_id:
                 report_row = db.scalars(
                     select(AIReport)
-                    .where(AIReport.collection_id == vibe.collection_id, AIReport.tone == target_tone)
+                    .where(
+                        AIReport.collection_id == vibe.collection_id, AIReport.tone == target_tone
+                    )
                     .order_by(desc(AIReport.version))
                     .limit(1)
                 ).first()

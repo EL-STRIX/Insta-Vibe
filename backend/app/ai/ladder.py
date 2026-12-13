@@ -60,7 +60,14 @@ def execute_ladder(
             }
 
             arch_raw = dossier.get("archetype") or dossier.get("scores", {}).get("archetype")
-            arch_key = arch_raw if isinstance(arch_raw, str) else ((arch_raw.get("key") if isinstance(arch_raw, dict) else None) or "the_main_character")
+            arch_key = (
+                arch_raw
+                if isinstance(arch_raw, str)
+                else (
+                    (arch_raw.get("key") if isinstance(arch_raw, dict) else None)
+                    or "the_main_character"
+                )
+            )
             from backend.app.stats.scoring import ARCHETYPE_REGISTRY
 
             reg_arch = ARCHETYPE_REGISTRY.get(arch_key, ARCHETYPE_REGISTRY["the_main_character"])
@@ -81,14 +88,26 @@ def execute_ladder(
                 cand["archetype"].setdefault("aura", "dusk-violet")
 
             if "vibe_score" not in cand or cand["vibe_score"] is None:
-                cand["vibe_score"] = int(round(dossier.get("vibe_score") or dossier.get("scores", {}).get("vibe_score", 50)))
+                cand["vibe_score"] = int(
+                    round(
+                        dossier.get("vibe_score") or dossier.get("scores", {}).get("vibe_score", 50)
+                    )
+                )
             elif isinstance(cand["vibe_score"], (int, float)):
                 cand["vibe_score"] = int(round(cand["vibe_score"]))
 
-            if not cand.get("profile_type") or not isinstance(cand.get("profile_type"), dict) or not cand["profile_type"].get("label"):
+            if (
+                not cand.get("profile_type")
+                or not isinstance(cand.get("profile_type"), dict)
+                or not cand["profile_type"].get("label")
+            ):
                 cand["profile_type"] = {
-                    "label": (analysis_for_validation or {}).get("profile_type", {}).get("label", "creator"),
-                    "niche": (analysis_for_validation or {}).get("niche", {}).get("primary", "general"),
+                    "label": (analysis_for_validation or {})
+                    .get("profile_type", {})
+                    .get("label", "creator"),
+                    "niche": (analysis_for_validation or {})
+                    .get("niche", {})
+                    .get("primary", "general"),
                     "confidence": "high",
                 }
             elif not cand["profile_type"].get("niche"):
@@ -102,7 +121,9 @@ def execute_ladder(
                 cand["full_summary"] = cand.get("tldr") or "Grid vibe analyzed."
 
             # Enforce topics covered rule
-            avail_topics = dossier.get("topics_available", ["rhythm", "captions", "hashtags", "limits"])
+            avail_topics = dossier.get(
+                "topics_available", ["rhythm", "captions", "hashtags", "limits"]
+            )
             cand["topics_covered"] = list(avail_topics)
 
             real_handle = str(dossier.get("profile", {}).get("username") or "").lstrip("@")
@@ -181,8 +202,18 @@ def execute_ladder(
                 }
             rating = cand.setdefault("rating", {})
             cats = rating.setdefault("categories", {})
-            baseline_scores = dossier.get("baseline_scores") or dossier.get("scores", {}).get("baseline_category_scores", {})
-            for cat_name in ("bio", "content", "consistency", "engagement", "hashtags", "audience_interaction", "branding"):
+            baseline_scores = dossier.get("baseline_scores") or dossier.get("scores", {}).get(
+                "baseline_category_scores", {}
+            )
+            for cat_name in (
+                "bio",
+                "content",
+                "consistency",
+                "engagement",
+                "hashtags",
+                "audience_interaction",
+                "branding",
+            ):
                 base_val = int(round(baseline_scores.get(cat_name, 50)))
                 if cat_name not in cats or not isinstance(cats[cat_name], dict):
                     cats[cat_name] = {
@@ -257,7 +288,14 @@ def execute_ladder(
             record_usage(usage)
             # If repair model fixed specific fields but omitted existing valid sections, preserve them
             if last_candidate and isinstance(last_candidate, dict) and isinstance(data, dict):
-                for k in ("roast_lines", "red_flags", "green_flags", "quests", "plot_twist", "profile_story"):
+                for k in (
+                    "roast_lines",
+                    "red_flags",
+                    "green_flags",
+                    "quests",
+                    "plot_twist",
+                    "profile_story",
+                ):
                     if not data.get(k) and last_candidate.get(k):
                         data[k] = last_candidate[k]
             last_candidate = data
@@ -265,7 +303,9 @@ def execute_ladder(
             if is_valid:
                 return data, 2, total_tokens, time.time() - start_time
             last_errors = errors
-            logger.warning(f"[{pass_name}] Level 2 repair failed with {len(errors)} errors: {errors[:3]}")
+            logger.warning(
+                f"[{pass_name}] Level 2 repair failed with {len(errors)} errors: {errors[:3]}"
+            )
         except Exception as exc:
             logger.warning(f"[{pass_name}] Level 2 repair call failed: {exc}")
             last_errors.append(f"Level 2 error: {exc}")
@@ -301,7 +341,9 @@ def execute_ladder(
             if is_valid:
                 return data, 3, total_tokens, time.time() - start_time
             last_errors = errors
-            logger.warning(f"[{pass_name}] Level 3 retry failed with {len(errors)} errors: {errors[:3]}")
+            logger.warning(
+                f"[{pass_name}] Level 3 retry failed with {len(errors)} errors: {errors[:3]}"
+            )
         except Exception as exc:
             logger.warning(f"[{pass_name}] Level 3 retry call failed: {exc}")
             last_errors.append(f"Level 3 error: {exc}")
@@ -326,7 +368,14 @@ def execute_ladder(
             record_usage(usage)
             # If repair model fixed specific fields but omitted existing valid sections, preserve them
             if last_candidate and isinstance(last_candidate, dict) and isinstance(data, dict):
-                for k in ("roast_lines", "red_flags", "green_flags", "quests", "plot_twist", "profile_story"):
+                for k in (
+                    "roast_lines",
+                    "red_flags",
+                    "green_flags",
+                    "quests",
+                    "plot_twist",
+                    "profile_story",
+                ):
                     if not data.get(k) and last_candidate.get(k):
                         data[k] = last_candidate[k]
             last_candidate = data

@@ -51,7 +51,9 @@ class ProfileTypeAnalysis(BaseModel):
         if isinstance(data, dict):
             c = data.get("confidence")
             if isinstance(c, (int, float)):
-                data["confidence"] = "high" if c >= 0.7 or c >= 70 else ("low" if c < 0.4 else "medium")
+                data["confidence"] = (
+                    "high" if c >= 0.7 or c >= 70 else ("low" if c < 0.4 else "medium")
+                )
             elif isinstance(c, list):
                 data["confidence"] = "medium"
         return data
@@ -331,7 +333,10 @@ class Report(BaseModel):
 
             # Normalise plot twist
             if "plot_twist" not in data or not data["plot_twist"]:
-                data["plot_twist"] = {"text": "A multifaceted profile with hidden depth.", "evidence": []}
+                data["plot_twist"] = {
+                    "text": "A multifaceted profile with hidden depth.",
+                    "evidence": [],
+                }
             elif isinstance(data["plot_twist"], str):
                 data["plot_twist"] = {"text": data["plot_twist"], "evidence": []}
         return data
@@ -415,9 +420,24 @@ class ImprovementPlan(BaseModel):
             qw = data.get("quick_wins") or []
             if isinstance(qw, list):
                 defaults = [
-                    {"title": "Optimize Bio Hook", "how": "State your clear niche.", "why": "Improve visitor conversion.", "evidence": []},
-                    {"title": "Refine Posting Cadence", "how": "Stick to a 3-day rhythm.", "why": "Build predictability.", "evidence": []},
-                    {"title": "Trim Overused Tags", "how": "Drop generic hashtags.", "why": "Increase discovery quality.", "evidence": []},
+                    {
+                        "title": "Optimize Bio Hook",
+                        "how": "State your clear niche.",
+                        "why": "Improve visitor conversion.",
+                        "evidence": [],
+                    },
+                    {
+                        "title": "Refine Posting Cadence",
+                        "how": "Stick to a 3-day rhythm.",
+                        "why": "Build predictability.",
+                        "evidence": [],
+                    },
+                    {
+                        "title": "Trim Overused Tags",
+                        "how": "Drop generic hashtags.",
+                        "why": "Increase discovery quality.",
+                        "evidence": [],
+                    },
                 ]
                 while len(qw) < 3:
                     qw.append(defaults[len(qw)])
@@ -465,12 +485,22 @@ class Review(BaseModel):
             # If the LLM returned plan fields at root level, move them inside improvement_plan
             if "improvement_plan" not in data or not isinstance(data.get("improvement_plan"), dict):
                 plan = {}
-                for k in ("quick_wins", "thirty_day_plan", "posting_times", "hashtag_strategy", "caption_tips", "content_ideas", "bio_rewrite"):
+                for k in (
+                    "quick_wins",
+                    "thirty_day_plan",
+                    "posting_times",
+                    "hashtag_strategy",
+                    "caption_tips",
+                    "content_ideas",
+                    "bio_rewrite",
+                ):
                     if k in data:
                         plan[k] = data[k]
                 data["improvement_plan"] = plan
             if not data.get("summary"):
-                data["summary"] = "Profile displays strong visual consistency and notable growth opportunities."
+                data["summary"] = (
+                    "Profile displays strong visual consistency and notable growth opportunities."
+                )
         return data
 
 

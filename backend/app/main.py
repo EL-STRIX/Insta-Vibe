@@ -278,9 +278,7 @@ def create_app() -> FastAPI:
                         )
                         score = rdata.get("vibe_score")
                         score_part = (
-                            f" ({int(round(score))}/100)"
-                            if isinstance(score, (int, float))
-                            else ""
+                            f" ({int(round(score))}/100)" if isinstance(score, (int, float)) else ""
                         )
                         og_title = f"@{username} — {arch_name}{score_part} | InstaVibe"
                         tldr = str(rdata.get("tldr") or "").strip()

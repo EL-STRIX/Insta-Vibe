@@ -307,9 +307,7 @@ class CollectionPipeline:
                     "timestamp": datetime.now(UTC).isoformat(),
                 },
             )
-            saved_hashtags = self.col_repo.save_hashtags_from_posts(
-                collection.id, collected_posts
-            )
+            saved_hashtags = self.col_repo.save_hashtags_from_posts(collection.id, collected_posts)
             self.col_repo.update_module_status(
                 collection.id,
                 module_key="hashtags",
@@ -317,8 +315,7 @@ class CollectionPipeline:
                 records_collected=len(saved_hashtags),
                 data={
                     "items": [
-                        {"hashtag": h.hashtag, "usage_count": h.usage_count}
-                        for h in saved_hashtags
+                        {"hashtag": h.hashtag, "usage_count": h.usage_count} for h in saved_hashtags
                     ]
                 },
                 sampling={
@@ -490,7 +487,13 @@ class CollectionPipeline:
             p
             for p in collected_posts
             if p.post_type in ("reel", "video")
-            or (p.media_metadata and (p.media_metadata.get("audio_title") or p.media_metadata.get("product_type") == "clips"))
+            or (
+                p.media_metadata
+                and (
+                    p.media_metadata.get("audio_title")
+                    or p.media_metadata.get("product_type") == "clips"
+                )
+            )
         ]
         self.col_repo.update_module_status(
             collection.id,
@@ -503,12 +506,17 @@ class CollectionPipeline:
                     {
                         "shortcode": p.shortcode,
                         "post_type": p.post_type,
-                        "audio_title": (p.media_metadata or {}).get("audio_title", "Original / Reel Audio"),
+                        "audio_title": (p.media_metadata or {}).get(
+                            "audio_title", "Original / Reel Audio"
+                        ),
                     }
                     for p in audio_posts
                 ]
             },
-            sampling={"method": "derived_from_reels_and_videos", "timestamp": datetime.now(UTC).isoformat()},
+            sampling={
+                "method": "derived_from_reels_and_videos",
+                "timestamp": datetime.now(UTC).isoformat(),
+            },
         )
 
         # Analytics module
@@ -520,7 +528,7 @@ class CollectionPipeline:
             for p in collected_posts
             if (p.media_metadata or {}).get("accessibility_caption")
         ]
-        snap_extra = (snapshot.extra if snapshot and isinstance(snapshot.extra, dict) else {})
+        snap_extra = snapshot.extra if snapshot and isinstance(snapshot.extra, dict) else {}
         saved_stats_count = len(facts) + len(radar.to_dict()) + len(baselines) + 2
         self.col_repo.update_module_status(
             collection.id,

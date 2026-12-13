@@ -271,7 +271,13 @@ class GroqClient:
                     # Non-retryable client/schema errors: fail fast without wasting calls/tokens
                     if any(
                         code in err_msg
-                        for code in ("400", "401", "403", "invalid_request_error", "json_validate_failed")
+                        for code in (
+                            "400",
+                            "401",
+                            "403",
+                            "invalid_request_error",
+                            "json_validate_failed",
+                        )
                     ):
                         raise AIUnavailableException(f"Groq API call failed: {e}") from e
 

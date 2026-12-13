@@ -54,11 +54,20 @@ def _pick_tier(score: int) -> tuple[str, str]:
     if score >= 85:
         return ("Soulmate Algorithm", "Practically sharing one braincell and the same moodboard.")
     if score >= 70:
-        return ("Main Character Duo", "Balanced chaos and aesthetic — the feed crossover people actually want.")
+        return (
+            "Main Character Duo",
+            "Balanced chaos and aesthetic — the feed crossover people actually want.",
+        )
     if score >= 52:
-        return ("Chaotic Situationship", "Different energies colliding in the best (or wildest) way possible.")
+        return (
+            "Chaotic Situationship",
+            "Different energies colliding in the best (or wildest) way possible.",
+        )
     if score >= 35:
-        return ("Parallel Universes", "One is curating cinema while the other is dropping pure impulse.")
+        return (
+            "Parallel Universes",
+            "One is curating cinema while the other is dropping pure impulse.",
+        )
     return ("Oil & Water", "Zero overlap on the grid — pure chaotic contrast if you ever collab.")
 
 
@@ -86,7 +95,9 @@ def compute_vibe_battle(
 
     # 1. Cosine shape similarity (0..1) + L1 proximity (0..1) + Vibe Score closeness (0..1)
     cos_sim = _cosine_similarity(vec_a, vec_b)
-    mean_diff = sum(abs(a - b) for a, b in zip(vec_a, vec_b, strict=True)) / (len(AXIS_LABELS) * 100.0)
+    mean_diff = sum(abs(a - b) for a, b in zip(vec_a, vec_b, strict=True)) / (
+        len(AXIS_LABELS) * 100.0
+    )
     l1_sim = 1.0 - mean_diff
     vibe_closeness = 1.0 - (abs(score_a - score_b) / 100.0)
 
@@ -156,11 +167,17 @@ def compute_vibe_battle(
         row = next(r for r in axis_battles if r["key"] == key)
         hi, lo = max(row["score_a"], row["score_b"]), min(row["score_a"], row["score_b"])
         if row["winner"] == "a":
-            superlatives.append({"label": title, "winner": f"@{handle_a}", "detail": f"{hi} vs {lo}"})
+            superlatives.append(
+                {"label": title, "winner": f"@{handle_a}", "detail": f"{hi} vs {lo}"}
+            )
         elif row["winner"] == "b":
-            superlatives.append({"label": title, "winner": f"@{handle_b}", "detail": f"{hi} vs {lo}"})
+            superlatives.append(
+                {"label": title, "winner": f"@{handle_b}", "detail": f"{hi} vs {lo}"}
+            )
         else:
-            superlatives.append({"label": title, "winner": "Tie", "detail": f"{row['score_a']} vs {row['score_b']}"})
+            superlatives.append(
+                {"label": title, "winner": "Tie", "detail": f"{row['score_a']} vs {row['score_b']}"}
+            )
 
     # 5. Dynamic Gen-Z Duo Verdict & Roast Lines grounded in actual axis data
     gap_winner = handle_a if biggest_gap["winner"] == "a" else handle_b
@@ -191,7 +208,9 @@ def compute_vibe_battle(
     if overall_winner == "tie":
         roast_3 = f"Tied at {score_a}/100 — nobody blinks."
     else:
-        roast_3 = f"{winner_handle} takes the crown ({max(score_a, score_b)} vs {min(score_a, score_b)})."
+        roast_3 = (
+            f"{winner_handle} takes the crown ({max(score_a, score_b)} vs {min(score_a, score_b)})."
+        )
 
     return {
         "compatibility_score": compatibility_score,

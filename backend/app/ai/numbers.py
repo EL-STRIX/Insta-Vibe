@@ -139,7 +139,10 @@ def is_number_verified(
         # Check ratio-to-percentage match (e.g. fact=0.667 vs text='66.7%')
         if 0.0 < fact <= 1.0:
             pct_fact = fact * 100.0
-            if round(num) == round(pct_fact) or abs(num - pct_fact) / pct_fact * 100.0 <= tolerance_pct:
+            if (
+                round(num) == round(pct_fact)
+                or abs(num - pct_fact) / pct_fact * 100.0 <= tolerance_pct
+            ):
                 return True
 
         # Check percentage tolerance (allow up to 5% when LLM uses clean k/M rounding like 2k for 2052)

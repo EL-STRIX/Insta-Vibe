@@ -135,7 +135,12 @@ class InstaloaderProvider(DataSourceProvider):
             return LoginRequired(f"Instagram login or checkpoint required for '{target}'.")
 
         msg = str(exc).lower()
-        if "429" in msg or "too many requests" in msg or "checkpoint_required" in msg or "rate limit" in msg:
+        if (
+            "429" in msg
+            or "too many requests" in msg
+            or "checkpoint_required" in msg
+            or "rate limit" in msg
+        ):
             return RateLimited(f"Instagram rate limit reached while querying '{target}': {exc}")
 
         if isinstance(
@@ -214,8 +219,7 @@ class InstaloaderProvider(DataSourceProvider):
                 raise ProfilePrivate(f"Instagram profile '{username}' is private.")
 
             has_public_story = bool(
-                node.get("has_public_story")
-                or (node.get("latest_reel_media") or 0) > 0
+                node.get("has_public_story") or (node.get("latest_reel_media") or 0) > 0
             )
             igtv_count = (
                 node.get("edge_felix_video_timeline", {}).get("count", 0)
@@ -434,9 +438,8 @@ class InstaloaderProvider(DataSourceProvider):
         if not edges and isinstance(data.get("data"), dict):
             node_dict = data["data"].get("node", {})
             if isinstance(node_dict, dict):
-                conn = (
-                    node_dict.get("polaris_ordered_timeline_connection")
-                    or node_dict.get("edge_owner_to_timeline_media")
+                conn = node_dict.get("polaris_ordered_timeline_connection") or node_dict.get(
+                    "edge_owner_to_timeline_media"
                 )
                 if isinstance(conn, dict):
                     edges = conn.get("edges", [])

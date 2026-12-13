@@ -184,7 +184,10 @@ class WorkerLoop:
         try:
             while self.running:
                 now_mono = time.monotonic()
-                if self._last_purge_at == 0.0 or (now_mono - self._last_purge_at) >= self._purge_interval_seconds:
+                if (
+                    self._last_purge_at == 0.0
+                    or (now_mono - self._last_purge_at) >= self._purge_interval_seconds
+                ):
                     try:
                         from backend.app.worker.purge import PurgeService
 

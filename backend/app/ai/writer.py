@@ -110,7 +110,11 @@ def run_writer_pass(
         (
             f"#{t.lstrip('#')}"
             if isinstance(t, str)
-            else ({**t, "tag": f"#{str(t.get('tag', '')).lstrip('#')}"} if isinstance(t, dict) and "tag" in t else t)
+            else (
+                {**t, "tag": f"#{str(t.get('tag', '')).lstrip('#')}"}
+                if isinstance(t, dict) and "tag" in t
+                else t
+            )
         )
         for t in raw_tags
     ]

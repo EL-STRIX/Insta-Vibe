@@ -162,10 +162,14 @@ class PurgeService:
         del_result = self.db.execute(del_counters_stmt)
         stats["old_counters_purged"] = del_result.rowcount or 0
 
-        del_jobs_stmt = delete(Job).where(
-            Job.created_at < retention_cutoff,
-            Job.status.in_([JobStatus.COMPLETED.value, JobStatus.FAILED.value]),
-        ).execution_options(synchronize_session=False)
+        del_jobs_stmt = (
+            delete(Job)
+            .where(
+                Job.created_at < retention_cutoff,
+                Job.status.in_([JobStatus.COMPLETED.value, JobStatus.FAILED.value]),
+            )
+            .execution_options(synchronize_session=False)
+        )
         job_del_result = self.db.execute(del_jobs_stmt)
         stats["old_jobs_purged"] = job_del_result.rowcount or 0
 

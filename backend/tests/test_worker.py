@@ -88,7 +88,9 @@ def test_collection_pipeline_fixed_order_and_module_progress(db_session: Session
     job_repo = JobRepository(db_session)
 
     profile = prof_repo.create_or_get("luna_frames")
-    collection = col_repo.create_collection(profile.id, mode=Mode.STANDARD.value, provider="instaloader")
+    collection = col_repo.create_collection(
+        profile.id, mode=Mode.STANDARD.value, provider="instaloader"
+    )
     vibe = vibe_repo.create_vibe(
         public_id="vibe-luna-pipeline",
         device_id="dev-uuid-1",
@@ -143,7 +145,9 @@ def test_killed_worker_stale_recovery_and_idempotent_retry(db_session: Session):
     job_repo = JobRepository(db_session)
 
     profile = prof_repo.create_or_get("luna_frames")
-    collection = col_repo.create_collection(profile.id, mode=Mode.STANDARD.value, provider="instaloader")
+    collection = col_repo.create_collection(
+        profile.id, mode=Mode.STANDARD.value, provider="instaloader"
+    )
     job = job_repo.create_job(
         job_type=JobType.COLLECTION.value,
         collection_id=collection.id,
@@ -282,7 +286,9 @@ def test_completed_collection_enqueues_ai_analysis_job(db_session: Session):
     job_repo = JobRepository(db_session)
 
     profile = prof_repo.create_or_get("luna_frames")
-    collection = col_repo.create_collection(profile.id, mode=Mode.STANDARD.value, provider="instaloader")
+    collection = col_repo.create_collection(
+        profile.id, mode=Mode.STANDARD.value, provider="instaloader"
+    )
     vibe = vibe_repo.create_vibe(
         public_id="vibe-ai-enqueue",
         device_id="dev-ai-enqueue",
@@ -328,7 +334,9 @@ def test_private_profile_and_not_found_handling(db_session: Session):
 
     # Private profile
     priv_prof = prof_repo.create_or_get("private_user")
-    c_priv = col_repo.create_collection(priv_prof.id, mode=Mode.STANDARD.value, provider="instaloader")
+    c_priv = col_repo.create_collection(
+        priv_prof.id, mode=Mode.STANDARD.value, provider="instaloader"
+    )
     v_priv = vibe_repo.create_vibe(
         public_id="vibe-private",
         device_id="dev-priv",

@@ -92,7 +92,12 @@ def test_battle_api_rejects_same_handle(api_client: TestClient):
     res = api_client.post(
         "/api/v1/battle",
         headers={"X-Device-Id": DEVICE_A},
-        json={"profile_a": "@same_user", "profile_b": "same_user", "depth": "quick", "tone": "medium"},
+        json={
+            "profile_a": "@same_user",
+            "profile_b": "same_user",
+            "depth": "quick",
+            "tone": "medium",
+        },
     )
     assert res.status_code == 400
     body = res.json()
@@ -104,7 +109,12 @@ def test_battle_api_lifecycle_developing_and_completed(api_client: TestClient, d
     res = api_client.post(
         "/api/v1/battle",
         headers={"X-Device-Id": DEVICE_A},
-        json={"profile_a": "first_creator", "profile_b": "second_creator", "depth": "quick", "tone": "medium"},
+        json={
+            "profile_a": "first_creator",
+            "profile_b": "second_creator",
+            "depth": "quick",
+            "tone": "medium",
+        },
     )
     assert res.status_code == 202
     data = res.json()["data"]
@@ -166,7 +176,12 @@ def test_battle_api_failed_side(api_client: TestClient, db_session: Session):
     res = api_client.post(
         "/api/v1/battle",
         headers={"X-Device-Id": DEVICE_A},
-        json={"profile_a": "good_user", "profile_b": "missing_user", "depth": "quick", "tone": "medium"},
+        json={
+            "profile_a": "good_user",
+            "profile_b": "missing_user",
+            "depth": "quick",
+            "tone": "medium",
+        },
     )
     assert res.status_code == 202
     data = res.json()["data"]

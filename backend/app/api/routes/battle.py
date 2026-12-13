@@ -221,7 +221,12 @@ def get_battle(
         )
 
     in_flight = (JobStatus.QUEUED.value, JobStatus.RUNNING.value)
-    if res_a.status in in_flight or res_b.status in in_flight or not res_a.report or not res_b.report:
+    if (
+        res_a.status in in_flight
+        or res_b.status in in_flight
+        or not res_a.report
+        or not res_b.report
+    ):
         return SuccessResponse(
             data={
                 "status": "developing",
