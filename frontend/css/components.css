@@ -2833,3 +2833,96 @@
     gap: 14px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Battle Result Editorial Polish & Micro-Interactions
+   -------------------------------------------------------------------------- */
+.battle-dossier {
+  gap: 20px;
+}
+
+.battle-hero-card,
+.battle-card {
+  padding: 24px;
+  border-radius: 20px;
+  transition: transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.battle-card:hover {
+  border-color: var(--muted);
+}
+
+.b-profile-card:hover {
+  transform: translateY(-2px);
+}
+
+.b-score-pill strong,
+.battle-compat-score,
+.battle-axis-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-compat-score {
+  font-size: clamp(44px, 6vw, 58px);
+  letter-spacing: -0.03em;
+}
+
+[data-theme="paper"] .battle-compat-score {
+  color: #4C6B00;
+}
+
+[data-theme="paper"] .b-win-pill {
+  background: #141416;
+  color: #F7F5EE;
+}
+
+.b-arch-name {
+  font-size: clamp(18px, 2.2vw, 22px);
+  letter-spacing: -0.02em;
+}
+
+.battle-axis-bars {
+  gap: 5px;
+}
+
+.battle-bar-a,
+.battle-bar-b {
+  height: 7px;
+  border-radius: 999px;
+}
+
+[data-theme="paper"] .battle-bar-a {
+  background: #4C6B00;
+}
+
+[data-theme="paper"] .battle-bar-b {
+  background: #0284C7;
+}
+
+.battle-roast-list {
+  gap: 8px;
+}
+
+.battle-roast-item {
+  align-items: baseline;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+[data-theme="paper"] .battle-roast-item .mono {
+  color: #4C6B00 !important;
+}
+
+.b-open-solo {
+  padding: 7px 14px;
+  transition: transform 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+}
+
+.b-open-solo:hover {
+  border-color: var(--ink);
+}
