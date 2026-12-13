@@ -84,7 +84,7 @@ ARCHETYPE_REGISTRY: dict[str, ArchetypeInfo] = {
         key="the_photo_dump_poet",
         name="The Photo Dump Poet",
         emoji="",
-        tagline="10 slides of glorious unfiltered life moments in every drop",
+        tagline="Unfiltered life moments stacked into every carousel drop",
         description="Master of the carousel archive and aesthetic randomness.",
     ),
     "the_aesthetic_overthinker": ArchetypeInfo(

@@ -93,6 +93,16 @@ def _extract_side_summary(detail: VibeDetailResponseData) -> dict[str, Any]:
 
     arch_title = archetype.get("name") or archetype.get("title") or "Grid Curator"
     profile_type = report.get("profile_type") or {}
+    niche = str(profile_type.get("niche") or profile_type.get("nische") or "").strip()
+    raw_tagline = str(archetype.get("tagline") or "").strip()
+    # Prefer the profile's unique niche/alt_tagline over shared static boilerplate
+    alt_tags = archetype.get("alt_taglines") or []
+    if niche and niche.lower() != "feed signature":
+        arch_tagline = niche
+    elif isinstance(alt_tags, list) and alt_tags:
+        arch_tagline = str(alt_tags[0])
+    else:
+        arch_tagline = raw_tagline
 
     return {
         "vibe_id": detail.vibe_id,
@@ -105,9 +115,9 @@ def _extract_side_summary(detail: VibeDetailResponseData) -> dict[str, Any]:
         "vibe_score": int(round(vibe_score)) if isinstance(vibe_score, (int, float)) else 50,
         "archetype": archetype.get("key") or "the_curator",
         "archetype_title": arch_title,
-        "archetype_tagline": archetype.get("tagline") or "",
+        "archetype_tagline": arch_tagline,
         "profile_type": profile_type.get("label") or "creator",
-        "niche": profile_type.get("niche") or profile_type.get("nische") or "",
+        "niche": niche,
         "tldr": report.get("tldr") or "",
         "roast_line": _first_text(report.get("roast_lines")),
         "green_flag": _first_text(report.get("green_flags")),
