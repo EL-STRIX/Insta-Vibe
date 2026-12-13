@@ -213,13 +213,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 28px;
+  justify-content: safe center;
+  gap: 24px;
   width: 100%;
   max-width: 620px;
   min-width: 0;
-  overflow-x: hidden;
-  margin: auto;
+  overflow: visible;
+  padding: 16px 0;
+  margin: 0 auto;
 }
 
 .landing-hero {
@@ -2103,5 +2104,483 @@
   .battle-scan-grid {
     grid-template-columns: 1fr;
     justify-items: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Battle Result — 6 Swipeable Frames (Gen-Z Story Style)
+   -------------------------------------------------------------------------- */
+.battle-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+}
+
+.battle-frame {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  animation: frameFade 250ms ease;
+}
+
+.battle-frame.active {
+  display: flex;
+}
+
+@keyframes frameFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.battle-frame-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.battle-frame-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.battle-frame-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.battle-profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+  flex: 1;
+}
+
+.battle-profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+}
+
+.battle-profile-avatar-fallback {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.battle-profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.battle-profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.battle-handle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.battle-verified {
+  font-size: 11px;
+  color: var(--acid);
+}
+
+.battle-full-name {
+  font-size: 12px;
+  color: var(--muted-light);
+  font-family: var(--font-body);
+}
+
+.battle-profile-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.battle-score {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--acid);
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-vs-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.battle-verdict-box {
+  margin-top: 4px;
+}
+
+.battle-verdict-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* Frame 2 — Rounds Scoreboard */
+.battle-rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.battle-round {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.battle-round-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.battle-round-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.battle-round-result {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--acid);
+  background: rgba(212, 255, 58, 0.1);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(212, 255, 58, 0.2);
+}
+
+.battle-round-result.tie {
+  color: var(--muted);
+  background: rgba(160, 156, 148, 0.1);
+  border-color: rgba(160, 156, 148, 0.2);
+}
+
+.battle-round-bars {
+  display: flex;
+  gap: 10px;
+}
+
+.battle-round-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.battle-round-bar {
+  height: 8px;
+  border-radius: 999px;
+  flex: 1;
+}
+
+.battle-round-score {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 24px;
+  text-align: center;
+}
+
+.battle-round-line {
+  font-size: 11px;
+  color: var(--muted-light);
+  font-style: italic;
+  text-align: center;
+}
+
+.battle-final-tally {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.battle-tally-sep {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Frame 3 — Roast Duel */
+.battle-roast-duel {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+.battle-roast-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.battle-roast-side-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.battle-roast-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.battle-roast-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.battle-roast-item.empty {
+  color: var(--muted);
+  font-size: 12px;
+  justify-content: center;
+}
+
+.battle-roast-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--acid);
+  font-weight: 600;
+}
+
+.battle-roast-vote {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.battle-roast-vote:hover {
+  border-color: var(--acid);
+  color: var(--acid);
+}
+
+/* Frame 4 — Awards */
+.battle-awards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.battle-award-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.battle-award-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--stamp);
+  font-weight: 600;
+}
+
+.battle-award-label {
+  font-size: 13px;
+  color: var(--ink);
+  flex: 1;
+  margin: 0 12px;
+}
+
+.battle-award-winner {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--acid);
+}
+
+/* Frame 5 — What You Share */
+.battle-shared-grid {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.battle-shared-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  min-width: 110px;
+}
+
+.battle-shared-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.battle-shared-val {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.battle-overlap-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* Frame 6 — Collab & Share */
+.battle-collab-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.battle-collab-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+
+.battle-collab-text {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.battle-actions-frame {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Frame Navigation */
+.battle-frame-nav {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* Mobile responsive */
+@media (max-width: 520px) {
+  .battle-vs-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .battle-profile-card {
+    flex-direction: row;
+    justify-content: center;
+    text-align: left;
+    align-items: center;
+  }
+  .battle-profile-info {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .battle-profile-head {
+    justify-content: flex-start;
+  }
+  .battle-profile-stats {
+    align-items: flex-start;
+  }
+  .battle-verdict-text {
+    text-align: center;
+  }
+  .battle-roast-duel {
+    flex-direction: column;
+  }
+  .battle-round-bar-container {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
