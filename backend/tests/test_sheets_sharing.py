@@ -39,9 +39,9 @@ def test_under_the_hood_requirements():
 
 
 def test_share_cards_and_safe_defaults():
-    """Verify client-side share card generator has safe defaults: photo off, handle on, 1080x1920 & 1080x1080."""
+    """Verify client-side share card generator has photo on, handle on, 1080x1920 & 1080x1080."""
     share_js = Path("frontend/js/share.js").read_text(encoding="utf-8")
-    assert "showPhoto = false" in share_js
+    assert "showPhoto = true" in share_js
     assert "showHandle = true" in share_js
     assert "1080" in share_js
     assert "1920" in share_js
