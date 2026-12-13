@@ -42,12 +42,6 @@ export function renderScan(container, router, vibeId) {
 
   const isReducedMotion = settingsManager.isReducedMotion();
 
-  // Ensure any leftover canvas from previous runs is cleaned
-  const existingConfetti = document.getElementById('confetti-canvas');
-  if (existingConfetti && existingConfetti.parentNode) {
-    existingConfetti.parentNode.removeChild(existingConfetti);
-  }
-
   // Render darkroom contact-sheet scan card
   container.innerHTML = `
     <header class="app-header">
@@ -296,8 +290,6 @@ export function renderScan(container, router, vibeId) {
     destroy: () => {
       stopPolling();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      const c = document.getElementById('confetti-canvas');
-      if (c && c.parentNode) c.parentNode.removeChild(c);
     },
   };
 }

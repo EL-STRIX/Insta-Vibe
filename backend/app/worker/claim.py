@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, select, update
 from sqlalchemy.orm import Session
 
 from backend.app.core.constants import JobStatus, JobType
@@ -61,13 +61,31 @@ def claim_next_job(
 
     job = db.scalars(stmt).first()
     if job:
-        job.status = JobStatus.RUNNING.value
-        job.locked_by = worker_id
-        job.heartbeat_at = now
-        if not job.started_at:
-            job.started_at = now
-        job.attempts += 1
-        db.flush()
+        if is_sqlite:
+            # Atomic compare-and-swap on SQLite so two workers cannot claim the same job
+            upd = (
+                update(Job)
+                .where(and_(Job.id == job.id, Job.status == JobStatus.QUEUED.value))
+                .values(
+                    status=JobStatus.RUNNING.value,
+                    locked_by=worker_id,
+                    heartbeat_at=now,
+                    started_at=job.started_at or now,
+                    attempts=Job.attempts + 1,
+                )
+            )
+            res = db.execute(upd)
+            if res.rowcount != 1:
+                return None
+            db.refresh(job)
+        else:
+            job.status = JobStatus.RUNNING.value
+            job.locked_by = worker_id
+            job.heartbeat_at = now
+            if not job.started_at:
+                job.started_at = now
+            job.attempts += 1
+            db.flush()
         logger.info(
             "Worker '%s' claimed job id=%s type=%s (attempt %s/%s)",
             worker_id,

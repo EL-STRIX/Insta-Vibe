@@ -8,7 +8,6 @@ def test_scan_view_files_exist():
     assert Path("frontend/js/views/scan.js").exists()
     assert Path("frontend/js/views/edge_states.js").exists()
     assert Path("frontend/js/guess.js").exists()
-    assert Path("frontend/js/components/confetti.js").exists()
 
 
 def test_scan_no_percentages_rule():
@@ -47,12 +46,6 @@ def test_guess_game_options_and_storage():
     assert "peakHour" in guess_js
     assert "hashtags" in guess_js
     assert "topEmoji" in guess_js
-
-
-def test_confetti_skips_on_reduced_motion():
-    """Verify confetti explicitly checks prefers-reduced-motion before creating canvas."""
-    confetti_js = Path("frontend/js/components/confetti.js").read_text(encoding="utf-8")
-    assert "prefers-reduced-motion" in confetti_js
 
 
 def test_scan_sharpening_photo_never_backward():

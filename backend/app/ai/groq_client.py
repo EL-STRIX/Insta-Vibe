@@ -227,23 +227,28 @@ class GroqClient:
         )
         max_retries = self.settings.AI_MAX_RETRIES
 
+        use_json_format = True
         for attempt in range(1, max_retries + 1):
             with GroqClient._semaphore:
                 start_time = time.perf_counter()
                 try:
-                    resp = client.chat.completions.create(
-                        model=selected_model,
-                        messages=[
+                    kwargs: dict[str, Any] = {
+                        "model": selected_model,
+                        "messages": [
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": user_message},
                         ],
-                        temperature=temperature,
-                        max_tokens=max_tokens,
-                        response_format={"type": "json_object"},
-                    )
+                        "temperature": temperature,
+                        "max_tokens": max_tokens,
+                    }
+                    if use_json_format:
+                        kwargs["response_format"] = {"type": "json_object"}
+                    resp = client.chat.completions.create(**kwargs)
                     latency_ms = int((time.perf_counter() - start_time) * 1000)
                     choice = resp.choices[0]
-                    content = choice.message.content or "{}"
+                    content = (choice.message.content or "{}").strip()
+                    if content.startswith("```"):
+                        content = content.strip("`").lstrip("json").strip()
                     parsed = json.loads(content)
 
                     usage = {
@@ -268,6 +273,14 @@ class GroqClient:
                 except Exception as e:
                     err_msg = str(e).lower()
                     logger.warning("Groq API call error on attempt %d: %s", attempt, e)
+                    # Retry once without strict response_format if fallback model rejects json_object
+                    if (
+                        "json_validate_failed" in err_msg
+                        and use_json_format
+                        and attempt < max_retries
+                    ):
+                        use_json_format = False
+                        continue
                     # Non-retryable client/schema errors: fail fast without wasting calls/tokens
                     if any(
                         code in err_msg

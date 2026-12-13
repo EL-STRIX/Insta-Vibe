@@ -360,3 +360,23 @@ def test_private_profile_and_not_found_handling(db_session: Session):
     assert j_priv.error_code == "PROFILE_PRIVATE"
     assert v_priv.status == JobStatus.FAILED.value
     assert v_priv.error_code == "PROFILE_PRIVATE"
+
+
+def test_claim_next_job_sqlite_no_double_claim(db_session: Session):
+    """Verify atomic SQLite job claim prevents two workers claiming the same job."""
+    prof_repo = ProfileRepository(db_session)
+    col_repo = CollectionRepository(db_session)
+    job_repo = JobRepository(db_session)
+
+    prof = prof_repo.create_or_get("atomic_claim_user")
+    coll = col_repo.create_collection(prof.id, mode=Mode.STANDARD.value, provider="instaloader")
+    job_repo.create_job(job_type=JobType.AI_ANALYSIS.value, collection_id=coll.id)
+    db_session.commit()
+
+    claimed_1 = claim_next_job(db_session, "worker-1")
+    db_session.commit()
+    assert claimed_1 is not None
+    assert claimed_1.status == JobStatus.RUNNING.value
+
+    claimed_2 = claim_next_job(db_session, "worker-2")
+    assert claimed_2 is None
