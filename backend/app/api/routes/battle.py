@@ -29,13 +29,70 @@ class CreateBattleRequest(BaseModel):
     tone: Tone = Tone.MEDIUM
 
 
+def _first_text(items: Any) -> str:
+    if not isinstance(items, list) or not items:
+        return ""
+    first = items[0]
+    if isinstance(first, str):
+        return first
+    if isinstance(first, dict):
+        return str(first.get("text") or "")
+    return ""
+
+
+def _extract_vibe_dna(facts: dict[str, Any] | None) -> dict[str, str]:
+    f = facts or {}
+    gap = f.get("gap_median_days")
+    if isinstance(gap, (int, float)):
+        g = round(gap)
+        drop_pace = (
+            f"Rare eclipse (~{g}d)"
+            if g >= 21
+            else f"Slow burn (~{g}d)"
+            if g >= 7
+            else f"Steady drip (~{g}d)"
+            if g >= 2
+            else "Daily dropper"
+        )
+    else:
+        drop_pace = "Irregular drops"
+
+    cap_len = f.get("avg_caption_len") or 0
+    caption_style = (
+        "No-caption purist"
+        if cap_len <= 5
+        else "Cryptic one-liner"
+        if cap_len < 30
+        else "Short & punchy"
+        if cap_len < 110
+        else "Storyteller essays"
+    )
+    loc_rate = f.get("location_tag_rate") or 0
+    location_vibe = (
+        "Off the grid"
+        if loc_rate <= 0.05
+        else "Selective spots"
+        if loc_rate < 0.35
+        else "Geo-tagged explorer"
+    )
+    return {
+        "drop_pace": drop_pace,
+        "caption_style": caption_style,
+        "location_vibe": location_vibe,
+    }
+
+
 def _extract_side_summary(detail: VibeDetailResponseData) -> dict[str, Any]:
     report = detail.report or {}
     archetype = report.get("archetype") or {}
     radar = report.get("radar") or {}
+    facts = detail.facts or {}
     vibe_score = report.get("vibe_score")
-    if vibe_score is None and detail.facts:
-        vibe_score = detail.facts.get("vibe_score")
+    if vibe_score is None:
+        vibe_score = facts.get("vibe_score")
+
+    arch_title = archetype.get("name") or archetype.get("title") or "Grid Curator"
+    profile_type = report.get("profile_type") or {}
 
     return {
         "vibe_id": detail.vibe_id,
@@ -45,9 +102,17 @@ def _extract_side_summary(detail: VibeDetailResponseData) -> dict[str, Any]:
         "is_verified": detail.profile.is_verified if detail.profile else False,
         "status": detail.status,
         "stage": detail.stage,
-        "vibe_score": vibe_score if vibe_score is not None else 50,
+        "vibe_score": int(round(vibe_score)) if isinstance(vibe_score, (int, float)) else 50,
         "archetype": archetype.get("key") or "the_curator",
-        "archetype_title": archetype.get("title") or "Grid Curator",
+        "archetype_title": arch_title,
+        "archetype_tagline": archetype.get("tagline") or "",
+        "profile_type": profile_type.get("label") or "creator",
+        "niche": profile_type.get("niche") or profile_type.get("nische") or "",
+        "tldr": report.get("tldr") or "",
+        "roast_line": _first_text(report.get("roast_lines")),
+        "green_flag": _first_text(report.get("green_flags")),
+        "red_flag": _first_text(report.get("red_flags")),
+        "dna": _extract_vibe_dna(facts),
         "radar": radar,
         "error": detail.error.model_dump() if detail.error else None,
     }

@@ -2584,3 +2584,190 @@
     align-items: flex-start;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Battle Result Redesign (Unslopped Darkroom/Paper Dossier)
+   -------------------------------------------------------------------------- */
+.b-matchup-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.b-fighter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.b-fighter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.b-avatar-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.b-avatar,
+.b-avatar-init {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.b-avatar-init {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.b-avatar-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border: 2px solid var(--surface);
+}
+
+.b-score-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.b-handle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.b-handle {
+  font-size: 14px;
+  color: var(--muted-light);
+}
+
+.b-win-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--acid);
+  color: #0B0B0D;
+  font-weight: 700;
+}
+
+.b-arch-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-top: 4px;
+}
+
+.b-arch-tag {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.b-vs-center {
+  display: flex;
+  justify-content: center;
+}
+
+.b-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.b-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.b-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.b-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.b-flags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.b-flag-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-light);
+}
+
+.b-flag-row .dossier-dot {
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.b-dna-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.b-dna-chip {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted-light);
+}
+
+.b-open-solo {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 12px;
+}
+
+@media (max-width: 680px) {
+  .b-matchup-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}

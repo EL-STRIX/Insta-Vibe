@@ -32,10 +32,13 @@ def _clamp_int(val: float, lo: int = 0, hi: int = 100) -> int:
 
 def _normalize_radar(radar: dict[str, Any] | None) -> dict[str, int]:
     raw = radar or {}
-    return {
-        key: _clamp_int(float(raw.get(key, 50) or 0))
-        for key, _ in AXIS_LABELS
-    }
+    out: dict[str, int] = {}
+    for key, _ in AXIS_LABELS:
+        val = raw.get(key)
+        if val is None and key == "main_char":
+            val = raw.get("main_character")
+        out[key] = _clamp_int(float(val if val is not None else 50))
+    return out
 
 
 def _cosine_similarity(vec_a: list[int], vec_b: list[int]) -> float:
