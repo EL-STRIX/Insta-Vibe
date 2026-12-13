@@ -169,53 +169,32 @@ def compute_vibe_battle(
     gap_winner = handle_a if biggest_gap["winner"] == "a" else handle_b
     gap_loser = handle_b if biggest_gap["winner"] == "a" else handle_a
 
-    duo_verdict = (
-        f"@{handle_a} ({arch_a}) meets @{handle_b} ({arch_b}) at {compatibility_score}% aura sync. "
-        f"{tier_tagline}"
-    )
+    duo_verdict = f"@{handle_a} ({arch_a}) × @{handle_b} ({arch_b}) — {tier_tagline}"
 
     roast_1 = (
-        f"@{gap_winner} dominates {biggest_gap['label']} "
+        f"@{gap_winner} clears @{gap_loser} in {biggest_gap['label']} "
         f"({max(biggest_gap['score_a'], biggest_gap['score_b'])} vs "
-        f"{min(biggest_gap['score_a'], biggest_gap['score_b'])}) over @{gap_loser} — biggest gap on the board."
+        f"{min(biggest_gap['score_a'], biggest_gap['score_b'])})."
     )
-    # Highlight the other side's strongest category win so both profiles' strengths are clear
     other_side = "b" if overall_winner == "a" else "a"
     other_wins = [ax for ax in sorted_by_delta if ax["winner"] == other_side]
     if other_wins and overall_winner != "tie":
         best_other = other_wins[0]
         other_h = handle_b if other_side == "b" else handle_a
         roast_2 = (
-            f"@{other_h} still claps back in {best_other['label']} "
+            f"@{other_h} claps back in {best_other['label']} "
             f"({max(best_other['score_a'], best_other['score_b'])} vs "
-            f"{min(best_other['score_a'], best_other['score_b'])}), so it isn't a total sweep."
+            f"{min(best_other['score_a'], best_other['score_b'])})."
         )
     elif closest_axis["delta"] <= 5:
-        roast_2 = (
-            f"Both of you are neck-and-neck on {closest_axis['label']} "
-            f"({closest_axis['score_a']} vs {closest_axis['score_b']}), "
-            f"which explains the {tier_title.lower()} energy."
-        )
+        roast_2 = f"Dead even on {closest_axis['label']} ({closest_axis['score_a']} vs {closest_axis['score_b']})."
     else:
-        roast_2 = (
-            f"The closest matchup is {closest_axis['label']} "
-            f"({closest_axis['score_a']} vs {closest_axis['score_b']}), "
-            f"just {closest_axis['delta']} points apart."
-        )
+        roast_2 = f"Closest fight: {closest_axis['label']} ({closest_axis['score_a']} vs {closest_axis['score_b']})."
 
     if overall_winner == "tie":
-        roast_3 = (
-            f"@{handle_a} and @{handle_b} deadlocked at {score_a}/100 — "
-            f"the algorithm couldn't pick a favorite even if it tried."
-        )
+        roast_3 = f"Tied at {score_a}/100 — nobody blinks."
     else:
-        loser_handle = handle_b if overall_winner == "a" else handle_a
-        win_score = max(score_a, score_b)
-        lose_score = min(score_a, score_b)
-        roast_3 = (
-            f"Overall verdict: {winner_handle} takes the crown ({win_score} vs {lose_score}), "
-            f"leaving @{loser_handle} to defend the vibe shift in the group chat."
-        )
+        roast_3 = f"{winner_handle} takes the crown ({max(score_a, score_b)} vs {min(score_a, score_b)})."
 
     return {
         "compatibility_score": compatibility_score,
