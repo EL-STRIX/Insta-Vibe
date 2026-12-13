@@ -42,6 +42,7 @@ Thumbs.db
 # Agent & skill metadata (never push to GitHub)
 .agent/
 .agents/
+.reticle/
 skills-lock.json
 
 # Project documentation (kept locally, not tracked in git)
