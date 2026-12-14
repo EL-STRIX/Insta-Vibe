@@ -96,7 +96,6 @@ Get-ChildItem -Path "frontend\js" -Recurse -Filter "*.js" | ForEach-Object { nod
 - [SETUP.md](SETUP.md) — Step-by-step local installation and localhost run guide
 - [ARCHITECTURE.md](ARCHITECTURE.md) — System design, 12-module pipeline, scoring engine, and AI fallback ladder
 - [SECURITY.md](SECURITY.md) — Privacy model, 24h auto-purge, PII & prompt-injection guards, and reporting
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Local workflow, code standards, and pull request checklist
 
 ---
 
